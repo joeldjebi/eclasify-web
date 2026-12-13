@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PreacherTile, SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
+import { Avatar } from "@/components/Cover";
+import { Icon } from "@/components/Icon";
+import { ProfileFollow } from "@/components/ProfileFollow";
+import { Grid } from "@/components/Shelf";
+import styles from "@/components/Page.module.css";
+import { getOrganization, getTeachings } from "@/lib/api-server";
+import { truncate } from "@/lib/format";
+
+type Props = { params: Promise<{ slug: string }> };
+export const revalidate = 120;
+
+const valid = (slug: string) => /^[a-z0-9-]{1,120}$/i.test(slug);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const o = valid(slug) ? await getOrganization(slug) : null;
+  if (!o) return { title: "Église introuvable", robots: { index: false } };
+  const description = truncate(o.description || `Les prédications de ${o.name} sur Eclesify.`, 180);
+  return {
+    title: o.name,
+    description,
+    alternates: { canonical: `/e/${o.slug}` },
+    openGraph: { title: o.name, description, images: o.logoUrl ? [{ url: o.logoUrl }] : undefined },
+  };
+}
+
+export default async function ChurchPage({ params }: Props) {
+  const { slug } = await params;
+  if (!valid(slug)) notFound();
+  const o = await getOrganization(slug);
+  if (!o) notFound();
+  const teachings = await getTeachings({ organizationId: o.id, limit: 48 });
+  const items = (teachings?.items ?? []).filter((t) => t.mediaKind);
+  const ratio = ratioFor(items);
+  const cities = [...new Set(o.branches.map((b) => b.city ?? b.name))].join(" · ");
+  return (
+    <div className="page">
+      <header className={styles.profile}>
+        <Avatar src={o.logoUrl} name={o.acronym ?? o.name} size={112} />
+        <div className={styles.profileBody}>
+          <span className={styles.profileKicker}>
+            Église vérifiée <Icon name="checkBadge" size={14} />
+          </span>
+          <h1 className={styles.profileName}>{o.name}</h1>
+          {cities ? <p className="muted">{cities}</p> : null}
+          <div className={styles.profileActions}>
+            <ProfileFollow kind="organizations" id={o.id} detailPath={`catalog/organizations/${o.slug}`} followerCount={o.followerCount} />
+            {items[0] ? (
+              <Link href={`/semer/${items[0].id}`} className="btn btn-soft">
+                <Icon name="seed" size={18} /> Semer
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </header>
+
+      <nav className={styles.tabs} aria-label="Sections">
+        {items.length > 0 ? <a href="#messages" className="chip">Messages</a> : null}
+        {o.series.length > 0 ? <a href="#series" className="chip">Séries</a> : null}
+        {o.preachers.length > 0 ? <a href="#pasteurs" className="chip">Pasteurs</a> : null}
+        <a href="#a-propos" className="chip">À propos</a>
+      </nav>
+
+      {items.length > 0 ? (
+        <section id="messages" className="section" aria-labelledby="m-t">
+          <h2 id="m-t" className="section-title" style={{ marginBottom: 14 }}>
+            Messages
+          </h2>
+          <Grid size={ratio === "wide" ? "wide" : "md"}>
+            {items.map((t) => (
+              <TeachingCard key={t.id} teaching={t} ratio={ratio} queue={items} />
+            ))}
+          </Grid>
+        </section>
+      ) : null}
+
+      {o.series.length > 0 ? (
+        <section id="series" className="section" aria-labelledby="s-t">
+          <h2 id="s-t" className="section-title" style={{ marginBottom: 14 }}>
+            Séries & podcasts
+          </h2>
+          <Grid size="md">
+            {o.series.map((s) => (
+              <SeriesTile key={s.id} series={s} subtitle={o.name} />
+            ))}
+          </Grid>
+        </section>
+      ) : null}
+
+      {o.preachers.length > 0 ? (
+        <section id="pasteurs" className="section" aria-labelledby="p-t">
+          <h2 id="p-t" className="section-title" style={{ marginBottom: 14 }}>
+            Pasteurs
+          </h2>
+          <Grid size="person">
+            {o.preachers.map((p) => (
+              <PreacherTile key={p.id} preacher={p} />
+            ))}
+          </Grid>
+        </section>
+      ) : null}
+
+      <section id="a-propos" className="section" aria-labelledby="a-t">
+        <h2 id="a-t" className="section-title" style={{ marginBottom: 10 }}>
+          À propos
+        </h2>
+        {o.description ? <p className={styles.about}>{o.description}</p> : null}
+        {o.branches.length > 0 ? (
+          <p className="muted" style={{ marginTop: 10 }}>
+            {o.branches.length > 1 ? "Églises locales" : "Église locale"} : {o.branches.map((b) => `${b.name}${b.city && b.city !== b.name ? ` (${b.city})` : ""}`).join(", ")}
+          </p>
+        ) : null}
+      </section>
+    </div>
+  );
+}

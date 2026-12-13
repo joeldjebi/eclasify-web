@@ -1,0 +1,242 @@
+/** Types des réponses de l'API Eclesify (catalogue public, fidèle connecté). */
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface OrgRef {
+  id: string;
+  name: string;
+  slug: string;
+  acronym: string | null;
+  logoUrl: string | null;
+}
+
+export interface BranchRef {
+  id: string;
+  name: string;
+  city?: string | null;
+  organization: OrgRef;
+}
+
+export interface PreacherRef {
+  id: string;
+  firstName: string | null;
+  lastName: string | null;
+  name: string;
+  title: string | null;
+  avatarUrl: string | null;
+}
+
+export interface ThemeRef {
+  id?: string;
+  slug: string;
+  name: string;
+  iconKey?: string | null;
+}
+
+export type MediaKind = "AUDIO" | "VIDEO";
+export type SeriesType = "SERIES" | "PODCAST" | string;
+
+export interface SeriesRef {
+  id: string;
+  title: string;
+  type: SeriesType;
+}
+
+export interface Teaching {
+  id: string;
+  title: string;
+  description: string | null;
+  bibleReferences: string[];
+  episodeNumber: number | null;
+  publishedAt: string | null;
+  commentsEnabled: boolean;
+  branch: BranchRef;
+  preacher: PreacherRef | null;
+  themes: ThemeRef[];
+  likeCount: number;
+  likedByMe: boolean;
+  commentCount: number;
+  series: SeriesRef | null;
+  mediaKind: MediaKind | null;
+  durationSec: number | null;
+  coverUrl?: string | null;
+  coverWideUrl?: string | null;
+  coverSource?: string;
+  /** Lien d'écoute temporaire (audio m4a), fiche détaillée seulement */
+  streamUrl?: string;
+  /** Lien vidéo temporaire (mp4), fiche détaillée seulement */
+  videoUrl?: string;
+}
+
+export interface Progress {
+  positionSec: number;
+  durationSec: number | null;
+  completed: boolean;
+  updatedAt: string;
+}
+
+export type HistoryItem = Teaching & { progress: Progress };
+
+export interface RankingItem extends Teaching {
+  rank: number;
+  metrics: {
+    score: number;
+    listeners: number;
+    likes: number;
+    openedShares: number;
+    previousListeners?: number;
+  };
+}
+
+export type RankingType = "trending" | "most_liked" | "most_shared" | "rising";
+
+export interface Rankings {
+  type: RankingType;
+  days: number;
+  formula: string;
+  generatedAt: string;
+  items: RankingItem[];
+}
+
+export interface ChurchRef extends OrgRef {
+  verified?: boolean;
+}
+
+export interface PreacherCard extends PreacherRef {
+  bio: string | null;
+  churches: ChurchRef[];
+  followerCount: number;
+  followedByMe: boolean;
+  teachingCount: number;
+}
+
+export interface SeriesCard {
+  id: string;
+  title: string;
+  type: SeriesType;
+  description?: string | null;
+  coverUrl?: string | null;
+  coverWideUrl?: string | null;
+  organization?: Omit<OrgRef, "slug"> & { slug?: string };
+  branchId?: string;
+}
+
+export interface PreacherDetail extends PreacherCard {
+  teachings: Teaching[];
+  series: SeriesCard[];
+}
+
+export interface OrganizationCard extends OrgRef {
+  description: string | null;
+  country?: { iso2: string; name: string; currencyCode?: string };
+  followerCount: number;
+  followedByMe: boolean;
+  verified?: boolean;
+}
+
+export interface OrganizationDetail extends OrganizationCard {
+  branches: { id: string; name: string; city: string | null; parentId: string | null }[];
+  preachers: PreacherRef[];
+  series: SeriesCard[];
+}
+
+export interface SeriesDetail {
+  id: string;
+  title: string;
+  description: string | null;
+  type: SeriesType;
+  branch: { id: string; name: string; organization: OrgRef };
+  coverUrl?: string | null;
+  coverWideUrl?: string | null;
+  teachings: Teaching[];
+}
+
+export interface Theme {
+  id: string;
+  slug: string;
+  name: string;
+  iconKey: string | null;
+  teachingCount: number;
+}
+
+export interface Featured {
+  hero: Teaching | null;
+  heroes: Teaching[];
+  collections: {
+    id: string;
+    title: string;
+    slug: string;
+    description: string | null;
+    items: Teaching[];
+  }[];
+}
+
+export type CommentBadge = "PREACHER" | "CHURCH_STAFF" | null;
+
+export interface Comment {
+  id: string;
+  teachingId: string;
+  parentId: string | null;
+  body: string;
+  createdAt: string;
+  editedAt: string | null;
+  likeCount: number;
+  likedByMe: boolean;
+  replyCount: number;
+  isPinned: boolean;
+  isDeleted: boolean;
+  author: { id: string; name: string; badge: CommentBadge } | null;
+  isMine: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+}
+
+export type CommentsPage = Page<Comment> & { commentsEnabled?: boolean };
+
+export interface PaymentMethod {
+  code: string;
+  name: string;
+  type: "CARD" | "MOBILE_MONEY" | string;
+}
+
+export interface Country {
+  iso2: string;
+  name: string;
+  phoneCode: string;
+  phoneLength: number | null;
+  currencyCode: string;
+  currencySymbol: string;
+  flag: string | null;
+  suggestedAmounts: string[];
+  minAmount: string | null;
+  maxAmount: string | null;
+  paymentMethods: PaymentMethod[];
+}
+
+export interface Me {
+  id: string;
+  phone: string | null;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  avatarUrl: string | null;
+  deletionScheduledAt?: string | null;
+  country?: { iso2: string; name: string; currencyCode: string } | null;
+}
+
+export interface Follows {
+  preachers: (PreacherCard & { followedAt: string })[];
+  organizations: (OrganizationCard & { followedAt: string })[];
+}
+
+export interface OtpRequestResult {
+  phone: string;
+  message: string;
+  retryAfterSec?: number;
+  codeLength?: number;
+}

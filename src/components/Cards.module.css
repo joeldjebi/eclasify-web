@@ -1,0 +1,212 @@
+.card {
+  position: relative;
+  min-width: 0;
+  display: block;
+}
+.cardLink {
+  display: block;
+  border-radius: var(--r);
+}
+.media {
+  position: relative;
+}
+.card:hover .media :global(img) {
+  transform: scale(1.03);
+}
+.media :global(img) {
+  transition: transform 0.3s ease;
+}
+.badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(22, 19, 14, 0.78);
+  color: #f6f0e4;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rank {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 800;
+  font-size: 14px;
+}
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.35);
+}
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+.play {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+.card:hover .play,
+.card:focus-within .play {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .play {
+    opacity: 0.95;
+    transform: none;
+    width: 34px;
+    height: 34px;
+  }
+}
+.title {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
+}
+.meta {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--label2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px;
+  border-radius: var(--r);
+}
+.row:hover {
+  background: var(--fill2);
+}
+.rowIndex {
+  width: 26px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--gold-text);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.rowCover {
+  position: relative;
+  width: 64px;
+  flex: none;
+}
+.rowPlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: var(--r);
+  opacity: 0;
+}
+.row:hover .rowPlay,
+.rowPlay:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .rowPlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+.rowBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.rowTitle {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: var(--r);
+  min-width: 0;
+}
+.person:hover {
+  background: var(--fill2);
+}
+.personName {
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 15px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.church {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  background: var(--bg2);
+  border: 1px solid var(--sep);
+  min-width: 0;
+}
+.church:hover {
+  border-color: var(--gold);
+}
+.church .personName {
+  margin: 0;
+}
+.churchBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.verified {
+  color: var(--gold-text);
+  vertical-align: -2px;
+}

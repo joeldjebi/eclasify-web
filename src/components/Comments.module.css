@@ -1,0 +1,178 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sort {
+  display: flex;
+  gap: 6px;
+}
+.list,
+.replies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.replies {
+  margin: 10px 0 0 46px;
+  gap: 10px;
+}
+.thread {
+  display: flex;
+  flex-direction: column;
+}
+.item {
+  display: flex;
+  gap: 10px;
+}
+.deleted {
+  color: var(--label3);
+  font-style: italic;
+  font-size: 14px;
+  padding-left: 46px;
+}
+.body {
+  flex: 1;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 13.5px;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label2);
+}
+.badgeGold {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.pinned {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.text {
+  margin-top: 3px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  margin-left: -8px;
+}
+.small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label2);
+}
+.small:hover {
+  background: var(--fill2);
+}
+.small[aria-pressed="true"] {
+  color: var(--gold-text);
+}
+.more {
+  margin: 4px 0 0 46px;
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-text);
+  min-height: 32px;
+}
+.replyBox {
+  margin: 8px 0 0 46px;
+}
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--sep);
+  background: var(--bg2);
+  resize: vertical;
+  font-size: 15px;
+}
+.textarea:focus {
+  outline: 3px solid var(--gold-soft);
+  border-color: var(--gold);
+}
+.composerRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.counter {
+  margin-right: auto;
+  font-size: 12px;
+  color: var(--label3);
+}
+.login {
+  margin: 0;
+}
+.report {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px;
+  margin-top: 6px;
+  border-radius: var(--r);
+  background: var(--bg2);
+  border: 1px solid var(--sep);
+}
+.reportTitle {
+  width: 100%;
+  font-weight: 600;
+  font-size: 14px;
+}
+.popItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.popItem:hover {
+  background: var(--fill);
+}
+.reply .text {
+  font-size: 14.5px;
+}

@@ -1,0 +1,161 @@
+.card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--r-xl);
+  background: var(--bg2);
+  border: 1px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.title {
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 750;
+}
+.titleSm {
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.legend {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.customRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 8px;
+}
+.method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--sep);
+  background: var(--bg);
+  font-weight: 600;
+  text-align: left;
+}
+.method[aria-checked="true"] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold-soft);
+}
+.method svg:last-child {
+  margin-left: auto;
+}
+.dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+}
+.textarea {
+  min-height: 70px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+.secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--label2);
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--label3);
+}
+.steps li[data-state="done"] {
+  color: var(--label2);
+}
+.steps li[data-state="current"] {
+  color: var(--label);
+  font-weight: 700;
+}
+.timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--label2);
+}
+.demo {
+  font-size: 13px;
+  color: var(--label3);
+  text-align: center;
+}
+.okIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.receipt {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--r);
+  background: var(--fill2);
+}
+.receipt dt {
+  color: var(--label2);
+}
+.receipt dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

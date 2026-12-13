@@ -1,0 +1,47 @@
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
+  font-weight: 600;
+  font-size: 14px;
+}
+.action:hover {
+  background: var(--sep);
+}
+.dark {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6f0e4;
+}
+.dark:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.liked {
+  color: var(--gold-text);
+}
+.popTitle {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--label3);
+  padding: 8px 10px 4px;
+}
+.popItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  text-align: left;
+}
+.popItem:hover,
+.popItem:focus-visible {
+  background: var(--fill);
+}

@@ -1,0 +1,180 @@
+/* Mises en page partagées des pages de l'application */
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 28px;
+  align-items: start;
+}
+.watchMain {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.watchAside {
+  position: sticky;
+  top: calc(var(--topbar-h) + 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.asideTitle {
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 8px;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+}
+.nowTag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-text);
+  flex: none;
+}
+.watchComments {
+  min-width: 0;
+}
+@media (max-width: 1180px) {
+  .watch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .watchAside {
+    position: static;
+  }
+}
+
+/* En-tête de profil (pasteur, église, série) */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 28px);
+  flex-wrap: wrap;
+  padding: clamp(18px, 3vw, 28px);
+  border-radius: var(--r-xl);
+  background: var(--bg2);
+  border: 1px solid var(--sep);
+}
+.profileBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+.profileKicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.profileName {
+  font-size: clamp(26px, 3.4vw, 40px);
+  font-weight: 750;
+}
+.profileActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: 24px 0 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.about {
+  max-width: 760px;
+  white-space: pre-wrap;
+  color: var(--label2);
+}
+.pageTitle {
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 750;
+  margin-bottom: 8px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0;
+}
+.filterGroup {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.select {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sep);
+  background: var(--bg2);
+  font-size: 14px;
+}
+.formula {
+  font-size: 13px;
+  color: var(--label3);
+  margin-top: 16px;
+}
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 46%), 1fr));
+  gap: 12px;
+}
+.themeTile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 108px;
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: var(--bg2);
+  border: 1px solid var(--sep);
+}
+.themeTile:hover {
+  border-color: var(--gold);
+}
+.themeIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+}
+.themeName {
+  font-weight: 700;
+  font-size: 16px;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 48px 16px;
+  color: var(--label2);
+}
+.emptyIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+}
+.emptyTitle {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--label);
+}

@@ -1,0 +1,33 @@
+# Site public Eclesify (Next.js, sortie « standalone »), compte cPanel « eclesify »
+# Installation (root) :
+#   cp /home/eclesify/app/web/deploy/systemd/eclesify-web.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now eclesify-web
+[Unit]
+Description=Eclesify Web (Next.js)
+After=network.target eclesify-api.service
+
+[Service]
+Type=simple
+User=eclesify
+Group=eclesify
+# Version en service : lien symbolique vers la dernière version compilée (voir deploy.sh)
+WorkingDirectory=/home/eclesify/app/web-current
+EnvironmentFile=/home/eclesify/app/web/.env
+Environment=NODE_ENV=production
+Environment=PORT=3601
+# Next « standalone » lit HOSTNAME ; HOST est gardé pour mémoire
+Environment=HOSTNAME=127.0.0.1
+Environment=HOST=127.0.0.1
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/home/eclesify/app/node/bin/node server.js
+Restart=always
+RestartSec=5
+# Sécurité : système en lecture seule, écriture limitée au dossier de l'app (cache ISR de Next)
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/eclesify/app
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

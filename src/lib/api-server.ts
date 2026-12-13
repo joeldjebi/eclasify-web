@@ -1,0 +1,84 @@
+/**
+ * Lecture du catalogue public pendant le rendu serveur (SSR/ISR). Toujours anonyme :
+ * l'état personnel (J'aime, abonnements) est complété ensuite côté navigateur.
+ * Une API injoignable ne casse jamais la page : on renvoie `null` et la page affiche un état doux.
+ */
+import { serverApiBase } from "./bff/core";
+import type {
+  CommentsPage,
+  Country,
+  Featured,
+  OrganizationCard,
+  OrganizationDetail,
+  Page,
+  PreacherCard,
+  PreacherDetail,
+  Rankings,
+  RankingType,
+  SeriesDetail,
+  Teaching,
+  Theme,
+} from "./types";
+
+/** Secondes de cache des pages publiques (les liens signés des médias durent 6 h). */
+export const REVALIDATE = 120;
+
+export function qs(params: Record<string, string | number | boolean | undefined | null>): string {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") sp.set(k, String(v));
+  }
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+export async function serverGet<T>(path: string, revalidate: number = REVALIDATE): Promise<T | null> {
+  try {
+    const res = await fetch(`${serverApiBase()}/${path}`, {
+      headers: { accept: "application/json" },
+      next: { revalidate },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+export const getTeaching = (id: string) =>
+  // Fiche détaillée : liens signés (6 h), cache court
+  serverGet<Teaching>(`catalog/teachings/${encodeURIComponent(id)}`, 60);
+
+export const getTeachings = (p: Record<string, string | number | undefined> = {}) =>
+  serverGet<Page<Teaching>>(`catalog/teachings${qs(p)}`);
+
+export const getRankings = (type: RankingType, days = 7, limit = 20, extra: Record<string, string | undefined> = {}) =>
+  serverGet<Rankings>(`catalog/rankings${qs({ type, days, limit, ...extra })}`);
+
+export const getFeatured = () => serverGet<Featured>("catalog/featured");
+
+export const getPreachers = (p: Record<string, string | number | undefined> = {}) =>
+  serverGet<Page<PreacherCard>>(`catalog/preachers${qs(p)}`);
+
+export const getPreacher = (id: string) => serverGet<PreacherDetail>(`catalog/preachers/${encodeURIComponent(id)}`);
+
+export const getOrganizations = (p: Record<string, string | number | undefined> = {}) =>
+  serverGet<Page<OrganizationCard>>(`catalog/organizations${qs(p)}`);
+
+export const getOrganization = (slug: string) =>
+  serverGet<OrganizationDetail>(`catalog/organizations/${encodeURIComponent(slug)}`);
+
+export const getSeries = (id: string) => serverGet<SeriesDetail>(`catalog/series/${encodeURIComponent(id)}`);
+
+export const getThemes = () => serverGet<Theme[]>("catalog/themes", 600);
+
+export const getCountries = () => serverGet<Country[]>("countries", 3600);
+
+export const getComments = (id: string) =>
+  serverGet<CommentsPage>(`catalog/teachings/${encodeURIComponent(id)}/comments?sort=top`, 30);
+
+/** Identifiant valide pour les routes /catalog/…/:id (évite un appel inutile). */
+export function isUuid(s: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+}

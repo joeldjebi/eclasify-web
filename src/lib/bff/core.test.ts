@@ -1,0 +1,111 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  clientIp,
+  forwardHeaders,
+  isAllowedOrigin,
+  isProxyAllowed,
+  isSecureRequest,
+  jwtExpiry,
+  refreshCookieName,
+  refreshCookieOptions,
+  resetRotationCache,
+  rotateOnce,
+} from "./core";
+
+const h = (init: Record<string, string>) => new Headers(init);
+
+describe("CSRF : vérification de l'origine", () => {
+  it("laisse passer les lectures", () => {
+    expect(isAllowedOrigin("GET", h({}))).toBe(true);
+  });
+  it("accepte la même origine (derrière Apache)", () => {
+    expect(isAllowedOrigin("POST", h({ origin: "https://front.3virgules.online", "x-forwarded-host": "front.3virgules.online", host: "127.0.0.1:3601" }))).toBe(true);
+    expect(isAllowedOrigin("POST", h({ origin: "http://localhost:3002", host: "localhost:3002" }))).toBe(true);
+  });
+  it("refuse une autre origine, l'origine null et l'absence d'indice", () => {
+    expect(isAllowedOrigin("POST", h({ origin: "https://evil.example", host: "front.3virgules.online" }))).toBe(false);
+    expect(isAllowedOrigin("DELETE", h({ origin: "null", host: "front.3virgules.online" }))).toBe(false);
+    expect(isAllowedOrigin("POST", h({ host: "front.3virgules.online" }))).toBe(false);
+    expect(isAllowedOrigin("POST", h({ host: "front.3virgules.online", "sec-fetch-site": "cross-site" }))).toBe(false);
+  });
+  it("accepte Sec-Fetch-Site same-origin sans Origin, et les origines déclarées", () => {
+    expect(isAllowedOrigin("POST", h({ host: "x", "sec-fetch-site": "same-origin" }))).toBe(true);
+    expect(isAllowedOrigin("POST", h({ origin: "https://front.3virgules.online", host: "127.0.0.1:3601" }), ["https://front.3virgules.online"])).toBe(true);
+  });
+});
+
+describe("liste blanche du relais", () => {
+  it("autorise le catalogue et les routes du fidèle", () => {
+    expect(isProxyAllowed("GET", "catalog/teachings")).toBe(true);
+    expect(isProxyAllowed("POST", "catalog/teachings/abc/listens/qualify")).toBe(true);
+    expect(isProxyAllowed("PUT", "me/progress/abc")).toBe(true);
+    expect(isProxyAllowed("DELETE", "me/follows/preachers/abc")).toBe(true);
+    expect(isProxyAllowed("POST", "teachings/abc/comments")).toBe(true);
+    expect(isProxyAllowed("PATCH", "comments/abc")).toBe(true);
+    expect(isProxyAllowed("POST", "auth/me/avatar")).toBe(true);
+    expect(isProxyAllowed("DELETE", "auth/me")).toBe(true);
+  });
+  it("refuse la session, l'administration et les chemins piégés", () => {
+    expect(isProxyAllowed("POST", "auth/refresh")).toBe(false);
+    expect(isProxyAllowed("POST", "auth/otp/verify")).toBe(false);
+    expect(isProxyAllowed("GET", "admin/users")).toBe(false);
+    expect(isProxyAllowed("GET", "catalog/../admin")).toBe(false);
+    expect(isProxyAllowed("DELETE", "catalog/teachings")).toBe(false);
+    expect(isProxyAllowed("PATCH", "organizations/abc")).toBe(false);
+  });
+});
+
+describe("en-têtes transmis à l'API", () => {
+  it("garde la dernière IP (ajoutée par Apache) et un Bearer valide seulement", () => {
+    expect(clientIp(h({ "x-forwarded-for": "1.1.1.1, 2.2.2.2" }))).toBe("2.2.2.2");
+    expect(clientIp(h({}))).toBeNull();
+    const out = forwardHeaders(h({ authorization: "Bearer abc.def", "x-forwarded-for": "9.9.9.9", cookie: "secret=1" }));
+    expect(out.get("authorization")).toBe("Bearer abc.def");
+    expect(out.get("x-forwarded-for")).toBe("9.9.9.9");
+    expect(out.get("cookie")).toBeNull();
+    expect(forwardHeaders(h({ authorization: "Basic xyz" })).get("authorization")).toBeNull();
+  });
+});
+
+describe("cookie de session", () => {
+  it("httpOnly, SameSite=Lax, Secure et préfixe __Host- en HTTPS", () => {
+    expect(refreshCookieName(true)).toBe("__Host-ecl_rt");
+    expect(refreshCookieName(false)).toBe("ecl_rt");
+    const o = refreshCookieOptions(true);
+    expect(o).toMatchObject({ httpOnly: true, secure: true, sameSite: "lax", path: "/" });
+    expect(o.maxAge).toBeGreaterThan(86_400);
+    expect(isSecureRequest(h({ "x-forwarded-proto": "https" }), "http://127.0.0.1:3601/")).toBe(true);
+    expect(isSecureRequest(h({}), "http://localhost:3002/")).toBe(false);
+  });
+});
+
+describe("rotation unique du refresh token", () => {
+  afterEach(() => resetRotationCache());
+  it("partage le résultat entre requêtes simultanées", async () => {
+    const rotate = vi.fn(async () => ({ accessToken: "a", refreshToken: "r2" }));
+    const [x, y] = await Promise.all([rotateOnce("tok", rotate), rotateOnce("tok", rotate)]);
+    expect(rotate).toHaveBeenCalledTimes(1);
+    expect(x).toEqual(y);
+  });
+  it("oublie un échec pour permettre un nouvel essai", async () => {
+    const rotate = vi.fn().mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce({ accessToken: "a", refreshToken: "b" });
+    await expect(rotateOnce("t2", rotate)).rejects.toThrow();
+    await expect(rotateOnce("t2", rotate)).resolves.toEqual({ accessToken: "a", refreshToken: "b" });
+  });
+  it("expire après le délai de grâce", async () => {
+    let now = 0;
+    const rotate = vi.fn(async () => ({ accessToken: "a", refreshToken: "b" }));
+    await rotateOnce("t3", rotate, () => now);
+    now = 60_000;
+    await rotateOnce("t3", rotate, () => now);
+    expect(rotate).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("jwtExpiry", () => {
+  it("lit exp", () => {
+    const payload = Buffer.from(JSON.stringify({ exp: 1_800_000_000 })).toString("base64url");
+    expect(jwtExpiry(`h.${payload}.s`)).toBe(1_800_000_000_000);
+    expect(jwtExpiry("pas-un-jwt")).toBeNull();
+  });
+});

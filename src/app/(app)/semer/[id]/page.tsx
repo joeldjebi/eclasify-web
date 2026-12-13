@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SeedFlow } from "@/components/SeedFlow";
+import { getCountries, getTeaching, isUuid } from "@/lib/api-server";
+import { DEFAULT_COUNTRY } from "@/lib/config";
+
+type Props = { params: Promise<{ id: string }> };
+
+export const metadata: Metadata = { title: "Semer", robots: { index: false } };
+
+export default async function SemerPage({ params }: Props) {
+  const { id } = await params;
+  if (!isUuid(id)) notFound();
+  const [t, countries] = await Promise.all([getTeaching(id), getCountries()]);
+  if (!t) notFound();
+  const country = countries?.find((c) => c.iso2 === DEFAULT_COUNTRY) ?? countries?.[0] ?? null;
+  return (
+    <div className="page">
+      <SeedFlow teaching={t} country={country} />
+    </div>
+  );
+}

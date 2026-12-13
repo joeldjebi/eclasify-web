@@ -1,0 +1,188 @@
+/**
+ * BFF (backend for frontend) : logique pure, testée, utilisée par les route handlers
+ * `src/app/api/**`. Le refresh token ne quitte jamais le serveur Next : il vit dans un cookie
+ * httpOnly ; le navigateur ne garde que le jeton d'accès, en mémoire.
+ */
+import { createHash } from "node:crypto";
+import { API_URL } from "../config";
+
+/** Adresse de l'API vue par le serveur (API_INTERNAL_URL sur le serveur de production). */
+export function serverApiBase(): string {
+  const internal = process.env.API_INTERNAL_URL?.trim();
+  return (internal || API_URL).replace(/\/+$/, "");
+}
+
+export const REFRESH_TTL_DAYS = Number(process.env.REFRESH_COOKIE_DAYS || 30);
+
+/** Nom du cookie : préfixe `__Host-` en HTTPS (domaine exact, Path=/, Secure obligatoires). */
+export function refreshCookieName(secure: boolean): string {
+  return secure ? "__Host-ecl_rt" : "ecl_rt";
+}
+
+/** Cookie lisible par le script, sans valeur sensible : « une session existe, tente un refresh ». */
+export const SESSION_HINT_COOKIE = "ecl_session";
+
+export interface CookieOptions {
+  httpOnly: boolean;
+  secure: boolean;
+  sameSite: "lax" | "strict";
+  path: string;
+  maxAge: number;
+}
+
+export function refreshCookieOptions(secure: boolean, maxAgeSec = REFRESH_TTL_DAYS * 86_400): CookieOptions {
+  return { httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: maxAgeSec };
+}
+
+export function hintCookieOptions(secure: boolean, maxAgeSec = REFRESH_TTL_DAYS * 86_400): CookieOptions {
+  return { httpOnly: false, secure, sameSite: "lax", path: "/", maxAge: maxAgeSec };
+}
+
+/** HTTPS ? (derrière Apache : X-Forwarded-Proto). */
+export function isSecureRequest(headers: Headers, url: string): boolean {
+  const proto = headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (proto) return proto === "https";
+  return url.startsWith("https:");
+}
+
+/** Hôte public de la requête (X-Forwarded-Host derrière Apache, sinon Host). */
+export function requestHost(headers: Headers): string | null {
+  const xfh = headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  return xfh || headers.get("host");
+}
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+/**
+ * Protection CSRF des routes qui changent un état : en plus du cookie SameSite=Lax, on exige que
+ * l'en-tête Origin (ou à défaut Sec-Fetch-Site) désigne ce site.
+ */
+export function isAllowedOrigin(method: string, headers: Headers, extraOrigins: string[] = []): boolean {
+  if (SAFE_METHODS.has(method.toUpperCase())) return true;
+  const origin = headers.get("origin");
+  if (origin) {
+    if (origin === "null") return false;
+    let host: string;
+    try {
+      host = new URL(origin).host;
+    } catch {
+      return false;
+    }
+    if (host === requestHost(headers)) return true;
+    return extraOrigins.some((o) => {
+      try {
+        return new URL(o).host === host;
+      } catch {
+        return false;
+      }
+    });
+  }
+  // Sans Origin (rare pour un POST moderne) : seule une requête du même site est acceptée
+  return headers.get("sec-fetch-site") === "same-origin";
+}
+
+/**
+ * Adresse IP du fidèle à transmettre à l'API (limites par adresse, empreinte d'écoute).
+ * Derrière Apache, la dernière valeur de X-Forwarded-For est celle ajoutée par Apache : la seule fiable.
+ */
+export function clientIp(headers: Headers): string | null {
+  const xff = headers.get("x-forwarded-for");
+  if (xff) {
+    const parts = xff.split(",").map((p) => p.trim()).filter(Boolean);
+    const last = parts[parts.length - 1];
+    if (last) return last;
+  }
+  return headers.get("x-real-ip");
+}
+
+/** En-têtes envoyés à l'API depuis le BFF. */
+export function forwardHeaders(incoming: Headers, extra: Record<string, string> = {}): Headers {
+  const h = new Headers();
+  h.set("accept", "application/json");
+  const ct = incoming.get("content-type");
+  if (ct) h.set("content-type", ct);
+  const auth = incoming.get("authorization");
+  if (auth && /^Bearer\s+\S+$/i.test(auth)) h.set("authorization", auth);
+  const ip = clientIp(incoming);
+  if (ip) h.set("x-forwarded-for", ip);
+  const ua = incoming.get("user-agent");
+  if (ua) h.set("user-agent", ua);
+  const lang = incoming.get("accept-language");
+  if (lang) h.set("accept-language", lang);
+  for (const [k, v] of Object.entries(extra)) h.set(k, v);
+  return h;
+}
+
+/**
+ * Chemins de l'API que le navigateur peut joindre via le relais `/api/proxy/…`.
+ * Les routes de session (otp, refresh, logout) ont leurs propres handlers ; l'administration est exclue.
+ */
+const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
+  { re: /^catalog(\/[\w\-./]*)?$/, methods: ["GET", "POST"] },
+  { re: /^countries(\/[A-Za-z]{2})?$/, methods: ["GET"] },
+  { re: /^me\/(likes|follows|progress|history)(\/[\w\-/]*)?$/, methods: ["GET", "PUT", "DELETE"] },
+  { re: /^teachings\/[\w-]+\/comments$/, methods: ["POST"] },
+  { re: /^comments\/[\w-]+$/, methods: ["PATCH", "DELETE"] },
+  { re: /^comments\/[\w-]+\/(like|report)$/, methods: ["PUT", "DELETE", "POST"] },
+  { re: /^auth\/me$/, methods: ["GET", "PATCH", "DELETE"] },
+  { re: /^auth\/me\/avatar$/, methods: ["POST", "DELETE"] },
+  { re: /^auth\/me\/deletion\/(request|cancel)$/, methods: ["POST"] },
+];
+
+export function isProxyAllowed(method: string, path: string): boolean {
+  if (path.includes("..") || path.includes("//")) return false;
+  const m = method.toUpperCase();
+  return PROXY_RULES.some((r) => r.re.test(path) && r.methods.includes(m));
+}
+
+// ── Rafraîchissements simultanés ─────────────────────────────
+// L'API révoque un refresh token dès qu'il est utilisé. Si deux onglets rafraîchissent en même
+// temps avec le même cookie, le second échouerait et déconnecterait le fidèle : on garde donc
+// quelques secondes le résultat de la rotation, indexé par l'empreinte de l'ancien jeton.
+
+export interface TokenPair {
+  accessToken: string;
+  refreshToken: string;
+}
+
+const GRACE_MS = 20_000;
+const inflight = new Map<string, { at: number; promise: Promise<TokenPair> }>();
+
+export function tokenFingerprint(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+export async function rotateOnce(
+  refreshToken: string,
+  rotate: (t: string) => Promise<TokenPair>,
+  now: () => number = Date.now,
+): Promise<TokenPair> {
+  const key = tokenFingerprint(refreshToken);
+  const t = now();
+  for (const [k, v] of inflight) if (t - v.at > GRACE_MS) inflight.delete(k);
+  const existing = inflight.get(key);
+  if (existing) return existing.promise;
+  const promise = rotate(refreshToken);
+  inflight.set(key, { at: t, promise });
+  promise.catch(() => inflight.delete(key));
+  return promise;
+}
+
+/** Pour les tests. */
+export function resetRotationCache() {
+  inflight.clear();
+}
+
+/** Expiration (ms epoch) lue dans un JWT, sans vérifier la signature (usage d'affichage seulement). */
+export function jwtExpiry(token: string): number | null {
+  const part = token.split(".")[1];
+  if (!part) return null;
+  try {
+    const json = JSON.parse(Buffer.from(part.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8")) as {
+      exp?: number;
+    };
+    return typeof json.exp === "number" ? json.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}

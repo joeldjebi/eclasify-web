@@ -1,0 +1,129 @@
+/**
+ * Données locales non sensibles : identifiant anonyme d'appareil, reprise de lecture des
+ * visiteurs, recherches récentes, préférences. Jamais de jeton ici.
+ */
+import { newestProgress } from "../playback-rules";
+
+const K = {
+  device: "ecl.deviceId",
+  progress: "ecl.progress",
+  recent: "ecl.recentSearches",
+  theme: "ecl.theme",
+  seeds: "ecl.demoSeeds",
+  likes: "ecl.guestLikes",
+};
+
+function read<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Stockage plein ou navigation privée : sans conséquence
+  }
+}
+
+/** Identifiant anonyme stable (8 à 128 caractères, lettres/chiffres/-/_ : format attendu par l'API). */
+export function getDeviceId(): string {
+  let id: string | null = null;
+  try {
+    id = localStorage.getItem(K.device);
+  } catch {
+    // ignoré
+  }
+  if (id && /^[\w-]{8,128}$/.test(id)) return id;
+  const rnd =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  id = `web-${rnd}`;
+  try {
+    localStorage.setItem(K.device, id);
+  } catch {
+    // ignoré
+  }
+  return id;
+}
+
+export interface LocalProgress {
+  positionSec: number;
+  durationSec: number | null;
+  completed: boolean;
+  updatedAt: string;
+  /** Copie minimale pour l'étagère « Reprendre » des visiteurs */
+  title?: string;
+  coverUrl?: string | null;
+  preacher?: string | null;
+  mediaKind?: string | null;
+}
+
+const MAX_LOCAL = 200;
+
+export function getAllProgress(): Record<string, LocalProgress> {
+  return read<Record<string, LocalProgress>>(K.progress, {});
+}
+
+export function getLocalProgress(id: string): LocalProgress | null {
+  return getAllProgress()[id] ?? null;
+}
+
+export function saveLocalProgress(id: string, p: LocalProgress) {
+  const all = getAllProgress();
+  const merged = newestProgress(all[id] ?? null, p) ?? p;
+  all[id] = { ...all[id], ...merged };
+  const entries = Object.entries(all).sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt));
+  write(K.progress, Object.fromEntries(entries.slice(0, MAX_LOCAL)));
+}
+
+export function removeLocalProgress(id: string) {
+  const all = getAllProgress();
+  delete all[id];
+  write(K.progress, all);
+}
+
+export function getRecentSearches(): string[] {
+  return read<string[]>(K.recent, []);
+}
+
+export function addRecentSearch(q: string) {
+  const t = q.trim();
+  if (!t) return;
+  const list = [t, ...getRecentSearches().filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 8);
+  write(K.recent, list);
+}
+
+export function clearRecentSearches() {
+  write(K.recent, []);
+}
+
+export type ThemePref = "system" | "light" | "dark";
+export function getThemePref(): ThemePref {
+  const v = read<string>(K.theme, "system");
+  return v === "light" || v === "dark" ? v : "system";
+}
+export function setThemePref(v: ThemePref) {
+  write(K.theme, v);
+}
+
+export interface DemoSeed {
+  reference: string;
+  title: string;
+  orgName: string;
+  amount: number;
+  symbol: string;
+  method: string;
+  at: string;
+}
+export function getDemoSeeds(): DemoSeed[] {
+  return read<DemoSeed[]>(K.seeds, []);
+}
+export function addDemoSeed(s: DemoSeed) {
+  write(K.seeds, [s, ...getDemoSeeds()].slice(0, 100));
+}

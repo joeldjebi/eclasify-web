@@ -1,0 +1,57 @@
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 16px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--gutter);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 10px;
+  scrollbar-width: thin;
+}
+.track::-webkit-scrollbar {
+  height: 6px;
+}
+.track::-webkit-scrollbar-thumb {
+  background: var(--sep);
+  border-radius: 3px;
+}
+.item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.sm {
+  grid-auto-columns: clamp(130px, 28vw, 160px);
+}
+.md {
+  grid-auto-columns: clamp(150px, 40vw, 196px);
+}
+.lg {
+  grid-auto-columns: clamp(220px, 70vw, 300px);
+}
+.wide {
+  grid-auto-columns: clamp(240px, 72vw, 320px);
+}
+.person {
+  grid-auto-columns: clamp(120px, 32vw, 148px);
+}
+.grid {
+  display: grid;
+  gap: 20px 16px;
+}
+.g_sm {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.g_md {
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 44%), 1fr));
+}
+.g_wide {
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+.g_person {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+.g_church {
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+}

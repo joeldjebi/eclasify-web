@@ -1,0 +1,39 @@
+.wrap {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 200;
+  pointer-events: none;
+  padding: 0 12px;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--chrome);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid var(--sep);
+  box-shadow: var(--shadow);
+  font-size: 15px;
+  font-weight: 500;
+  animation: drop 0.25s ease;
+}
+.action {
+  font-weight: 700;
+  color: var(--gold-text);
+  white-space: nowrap;
+}
+@keyframes drop {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}

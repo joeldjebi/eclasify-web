@@ -1,0 +1,34 @@
+import type { MetadataRoute } from "next";
+import { getOrganizations, getPreachers, getTeachings } from "@/lib/api-server";
+import { SITE_URL } from "@/lib/config";
+
+export const revalidate = 3600;
+
+/** Plan du site : pages publiques + enseignements, pasteurs et églises (catalogue public). */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const fixed: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
+    { url: `${SITE_URL}/accueil`, lastModified: now, changeFrequency: "hourly", priority: 0.9 },
+    { url: `${SITE_URL}/explorer`, changeFrequency: "daily", priority: 0.7 },
+    { url: `${SITE_URL}/tendances`, changeFrequency: "daily", priority: 0.7 },
+    { url: `${SITE_URL}/cgu`, changeFrequency: "yearly", priority: 0.1 },
+    { url: `${SITE_URL}/confidentialite`, changeFrequency: "yearly", priority: 0.1 },
+  ];
+  const [teachings, preachers, orgs] = await Promise.all([
+    getTeachings({ limit: 100 }),
+    getPreachers({ limit: 100 }),
+    getOrganizations({ limit: 100 }),
+  ]);
+  return [
+    ...fixed,
+    ...(teachings?.items ?? []).map((t) => ({
+      url: `${SITE_URL}/t/${t.id}`,
+      lastModified: t.publishedAt ? new Date(t.publishedAt) : undefined,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...(preachers?.items ?? []).map((p) => ({ url: `${SITE_URL}/p/${p.id}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+    ...(orgs?.items ?? []).map((o) => ({ url: `${SITE_URL}/e/${o.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
+  ];
+}

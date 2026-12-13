@@ -1,0 +1,74 @@
+.wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card {
+  padding: 20px;
+  border-radius: var(--r-xl);
+  background: var(--bg2);
+  border: 1px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cardTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.identityBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.name {
+  font-size: 26px;
+  font-weight: 750;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.form label {
+  width: 100%;
+}
+.label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label2);
+  margin-bottom: 6px;
+}
+.segment {
+  display: flex;
+  gap: 6px;
+}
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font-weight: 600;
+  width: 100%;
+  text-align: left;
+}
+.linkRow svg:last-child {
+  margin-left: auto;
+  color: var(--label3);
+}
