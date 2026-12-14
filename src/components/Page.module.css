@@ -1,48 +1,72 @@
 /* Mises en page partagées des pages de l'application */
 .watch {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr) 402px;
+  gap: 24px;
   align-items: start;
+  max-width: 1754px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
 }
 .watchMain {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 .watchAside {
-  position: sticky;
-  top: calc(var(--topbar-h) + 16px);
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
 }
+.episodes {
+  border: 1px solid var(--sep);
+  border-radius: 12px;
+  padding: 12px 8px;
+  margin-bottom: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+}
 .asideTitle {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
-  padding: 0 8px;
+  padding: 0 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.asideSub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label2);
 }
 .list {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 .nowTag {
   font-size: 12px;
   font-weight: 700;
-  color: var(--gold-text);
+  color: var(--accent-text);
   flex: none;
 }
 .watchComments {
   min-width: 0;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1099px) {
   .watch {
     grid-template-columns: minmax(0, 1fr);
+    padding: 0 var(--gutter) 32px;
   }
-  .watchAside {
-    position: static;
+  .watchMain {
+    padding-top: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .watchMain {
+    padding-top: 0;
   }
 }
 
@@ -69,7 +93,10 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-text);
+  color: var(--label2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 .profileName {
   font-size: clamp(26px, 3.4vw, 40px);
@@ -140,7 +167,7 @@
   border: 1px solid var(--sep);
 }
 .themeTile:hover {
-  border-color: var(--gold);
+  background: var(--fill2);
 }
 .themeIcon {
   width: 40px;
@@ -148,8 +175,8 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--gold-soft);
-  color: var(--gold-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .themeName {
   font-weight: 700;
@@ -170,8 +197,8 @@
   border-radius: 20px;
   display: grid;
   place-items: center;
-  background: var(--gold-soft);
-  color: var(--gold-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .emptyTitle {
   font-size: 19px;

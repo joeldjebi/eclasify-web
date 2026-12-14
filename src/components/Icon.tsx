@@ -54,6 +54,13 @@ const PATHS: Record<string, string> = {
   android: "M6 10v7a1 1 0 0 0 1 1h1v3h2v-3h4v3h2v-3h1a1 1 0 0 0 1-1v-7zM3.5 10v6M20.5 10v6M6 9a6 6 0 0 1 12 0zM8 4l1.5 2M16 4l-1.5 2",
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z",
   lock: "M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11",
+  menu: "M3.5 6.5h17M3.5 12h17M3.5 17.5h17",
+  arrowLeft: "M20 12H4M10 6l-6 6 6 6",
+  kebab: "M12 5h.01M12 12h.01M12 19h.01",
+  thumbUp: "M7 21H4.5a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1H7zM7 10.5 11 3a2.5 2.5 0 0 1 2.5 2.5V9h5.3a2 2 0 0 1 2 2.3l-1.3 7.5a2.6 2.6 0 0 1-2.6 2.2H7",
+  history: "M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4M12 8v4.5l3 2",
+  bolt: "M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z",
+  verified: "M12 2.5l2.4 1.8 3-.1.9 2.9 2.4 1.7-1 2.8 1 2.8-2.4 1.7-.9 2.9-3-.1L12 21.5l-2.4-1.8-3 .1-.9-2.9-2.4-1.7 1-2.8-1-2.8 2.4-1.7.9-2.9 3 .1z",
 };
 
 export type IconName = keyof typeof PATHS;
@@ -83,6 +90,7 @@ export function Icon({
     >
       {title ? <title>{title}</title> : null}
       <path d={PATHS[name]} />
+      {name === "verified" ? <path d="m8.6 12.2 2.3 2.3 4.6-4.7" fill="none" stroke={filled ? "var(--bg, #fff)" : "currentColor"} strokeWidth={2.2} /> : null}
     </svg>
   );
 }

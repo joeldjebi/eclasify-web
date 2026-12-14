@@ -66,7 +66,7 @@ export default async function Recherche({ searchParams }: Props) {
       {nothing ? (
         <EmptyState icon="search" title="Aucun résultat pour le moment">
           <p>Essayez un autre mot, le nom d&apos;un pasteur ou d&apos;une église, ou parcourez les thèmes.</p>
-          <Link href="/explorer" className="btn btn-gold">
+          <Link href="/explorer" className="btn btn-primary">
             Explorer
           </Link>
         </EmptyState>

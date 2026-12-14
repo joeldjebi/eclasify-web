@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChurchTile, PreacherTile, TeachingCard } from "@/components/Cards";
+import { ChurchTile, PreacherTile } from "@/components/Cards";
 import { Cover } from "@/components/Cover";
 import { Icon, type IconName } from "@/components/Icon";
-import { LogoMark } from "@/components/Logo";
+import { Thumb, VideoCard } from "@/components/feed/VideoCard";
 import { StoreButtons } from "@/components/StoreButtons";
 import styles from "@/components/site/Site.module.css";
 import { getFeatured, getOrganizations, getPreachers, getRankings, getTeachings } from "@/lib/api-server";
+import { formatClock } from "@/lib/format";
 import { PRO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/config";
 import type { Teaching } from "@/lib/types";
 
@@ -74,12 +75,13 @@ export default async function Landing() {
   const [featured, trending, latest, preachers, orgs] = await Promise.all([
     getFeatured(),
     getRankings("trending", 7, 12),
-    getTeachings({ limit: 12 }),
+    getTeachings({ limit: 16 }),
     getPreachers({ limit: 8 }),
     getOrganizations({ limit: 6 }),
   ]);
-  const picks = uniqueMedia([featured?.heroes, trending?.items, latest?.items], 8);
-  const hero = picks.slice(0, 4);
+  const picks = uniqueMedia([featured?.heroes, trending?.items, latest?.items], 12);
+  const hero = picks.slice(0, 8);
+  const now = new Date();
 
   const jsonLd = [
     {
@@ -109,35 +111,35 @@ export default async function Landing() {
 
       <section className={styles.hero}>
         <div className={styles.heroText}>
-          <LogoMark size={64} />
-          <p className={styles.kicker}>Prédications audio et vidéo</p>
+          <p className={styles.kicker}>Prédications audio et vidéo · Côte d&apos;Ivoire</p>
           <h1 className={styles.heroTitle}>{SITE_TAGLINE}</h1>
           <p className={styles.heroLead}>
             Écoutez les messages de vos pasteurs, reprenez là où vous vous étiez arrêté, partagez-les sur WhatsApp et
             soutenez votre église. Sur votre téléphone comme sur ordinateur.
           </p>
           <div className={styles.heroCtas}>
-            <Link href="/accueil" className="btn btn-gold btn-lg">
+            <Link href="/accueil" className="btn btn-primary btn-lg">
               <Icon name="play" size={18} /> Écouter sur le web
             </Link>
             <a href={PRO_URL} className="btn btn-soft btn-lg">
               Inscrire mon église
             </a>
           </div>
-          <StoreButtons />
         </div>
         <div className={styles.heroArt} aria-hidden="true">
-          {hero.length > 0
-            ? hero.map((t, i) => (
-                <div key={t.id} className={`${styles.heroTile} ${styles[`tile${i}`]}`}>
-                  <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} priority={i === 0} />
+          {(hero.length > 0 ? hero : []).map((t, i) => (
+            <div key={t.id} className={styles.heroTile}>
+              <Thumb t={t} priority={i < 4} />
+              {t.durationSec ? <span className={styles.heroDur}>{formatClock(t.durationSec)}</span> : null}
+            </div>
+          ))}
+          {hero.length === 0
+            ? ["La foi qui déplace les montagnes", "Marcher dans la paix", "La famille selon Dieu", "Un cœur reconnaissant"].map((title) => (
+                <div key={title} className={styles.heroTile}>
+                  <Cover title={title} ratio="wide" rounded={false} />
                 </div>
               ))
-            : [0, 1, 2, 3].map((i) => (
-                <div key={i} className={`${styles.heroTile} ${styles[`tile${i}`]}`}>
-                  <Cover title={["La foi qui déplace les montagnes", "Marcher dans la paix", "La famille selon Dieu", "Un cœur reconnaissant"][i]} />
-                </div>
-              ))}
+            : null}
         </div>
       </section>
 
@@ -152,8 +154,8 @@ export default async function Landing() {
             </Link>
           </div>
           <div className={styles.cardGrid}>
-            {picks.map((t, i) => (
-              <TeachingCard key={t.id} teaching={t} queue={picks} priority={i < 2} />
+            {picks.slice(0, 8).map((t, i) => (
+              <VideoCard key={t.id} teaching={t} priority={i < 2} now={now} />
             ))}
           </div>
         </section>
@@ -183,7 +185,7 @@ export default async function Landing() {
                 </li>
               ))}
             </ol>
-            <Link href="/accueil" className="btn btn-gold">
+            <Link href="/accueil" className="btn btn-primary">
               Commencer à écouter
             </Link>
           </div>
@@ -202,7 +204,7 @@ export default async function Landing() {
                 </li>
               ))}
             </ol>
-            <a href={PRO_URL} className="btn btn-gold">
+            <a href={PRO_URL} className="btn btn-primary">
               Inscrire mon église
             </a>
           </div>

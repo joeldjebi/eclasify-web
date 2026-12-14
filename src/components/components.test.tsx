@@ -5,6 +5,7 @@ import type { Teaching } from "@/lib/types";
 import { ratioFor, TeachingCard } from "./Cards";
 import { Cover } from "./Cover";
 import { EmptyState } from "./EmptyState";
+import { statsLine, VideoCard } from "./feed/VideoCard";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; prefetch?: boolean }) => (
@@ -12,6 +13,11 @@ vi.mock("next/link", () => ({
       {children}
     </a>
   ),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  usePathname: () => "/accueil",
 }));
 
 afterEach(cleanup);
@@ -65,5 +71,30 @@ describe("cartes", () => {
   it("état vide rassurant", () => {
     render(<EmptyState title="Pas encore de favoris">Touchez J&apos;aime</EmptyState>);
     expect(screen.getByText("Pas encore de favoris")).toBeTruthy();
+  });
+
+  it("carte façon YouTube : vignette 16:9, durée, badge Audio, progression, pasteur · église, menu", () => {
+    const now = new Date("2026-12-16T01:40:47.537Z");
+    const { container } = render(
+      <VideoCard teaching={teaching({ mediaKind: "AUDIO", coverUrl: "https://img/c.jpg", durationSec: 2535 })} progress={0.3} now={now} />,
+    );
+    expect(screen.getByRole("heading", { name: "La croix" })).toBeTruthy();
+    expect(screen.getByText("42:15")).toBeTruthy();
+    expect(screen.getByText("Audio")).toBeTruthy();
+    expect(screen.getByText("Grâce Bamba · ASV")).toBeTruthy();
+    expect(screen.getByText("2 j'aime · il y a 3 jours")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Voir Grâce Bamba" }).getAttribute("href")).toBe("/p/p");
+    expect(screen.getByRole("button", { name: "Plus d'actions : La croix" })).toBeTruthy();
+    // Pochette carrée centrée sur sa version floutée
+    expect(container.querySelectorAll("img").length).toBe(2);
+    expect((container.querySelector("[style*='width: 30%']") as HTMLElement | null)?.style.width).toBe("30%");
+    // Jamais de lecture automatique au survol
+    expect(container.querySelector("video, audio")).toBeNull();
+  });
+
+  it("ligne de statistiques : écoutes connues (classements) avant les J'aime", () => {
+    const now = new Date("2026-12-14T01:40:47.537Z");
+    const ranked = { ...teaching(), metrics: { listeners: 1234, score: 1, likes: 2, openedShares: 0 } } as Teaching;
+    expect(statsLine(ranked, now)).toBe("1,2 k écoutes · hier");
   });
 });

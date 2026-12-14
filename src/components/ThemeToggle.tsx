@@ -14,6 +14,8 @@ export function applyTheme(pref: ThemePref) {
   setThemePref(pref);
   const dark = pref === "dark" || (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  // Barre du navigateur (mobile) assortie au thème choisi
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", dark ? "#0F1115" : "#FFFFFF"));
 }
 
 /** Bascule rapide clair/sombre (le Profil propose aussi « Automatique »). */

@@ -99,7 +99,7 @@ export function ChurchTile({ org }: { org: OrganizationCard }) {
       <Avatar src={org.logoUrl} name={org.acronym ?? org.name} size={56} />
       <span className={styles.churchBody}>
         <span className={styles.personName}>
-          {org.name} <Icon name="checkBadge" size={15} className={styles.verified} title="Église vérifiée" />
+          {org.name} <Icon name="verified" size={15} filled className={styles.verified} title="Église vérifiée" />
         </span>
         <span className={styles.meta}>{plural(org.followerCount ?? 0, "abonné", "abonnés")}</span>
       </span>

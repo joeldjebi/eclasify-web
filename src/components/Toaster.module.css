@@ -28,7 +28,7 @@
 }
 .action {
   font-weight: 700;
-  color: var(--gold-text);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 @keyframes drop {

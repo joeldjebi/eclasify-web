@@ -1,77 +1,105 @@
-/* Eclesify — design system web (même identité que l'app mobile : lib/ui/tokens.dart) */
+/* Eclesify — design system web, direction A « Blanc épuré » : blanc pur, gris froids, un bleu
+   franc pour les actions ; ce sont les pochettes qui apportent la couleur. */
 
 :root {
   color-scheme: light;
-  --bg: #fbf7ee;
+  --bg: #ffffff;
   --bg2: #ffffff;
-  --bg3: #f0e8d7;
-  --label: #1d1912;
-  --label2: #574e3f;
-  --label3: #6b6250;
-  --sep: #e4dac6;
-  --fill: #f0e8d7;
-  --fill2: rgba(240, 232, 215, 0.6);
-  --gold: #f2b544;
-  --gold-text: #8a5d00;
-  --on-gold: #1f1606;
-  --gold-soft: rgba(242, 181, 68, 0.2);
-  --chrome: rgba(255, 253, 248, 0.85);
-  --shadow: 0 8px 30px rgba(60, 40, 10, 0.12);
-  --shadow-sm: 0 1px 3px rgba(60, 40, 10, 0.1);
-  --focus: #8a5d00;
+  --bg3: #f2f4f7;
+  --label: #0e1116;
+  --label2: #596170;
+  --label3: #667085;
+  --sep: #e4e7ec;
+  --fill: #f2f4f7;
+  --fill-hover: #e4e7ec;
+  --fill2: rgba(14, 17, 22, 0.05);
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-text: #1d4ed8;
+  --on-accent: #ffffff;
+  --accent-soft: #eef3ff;
+  --chip-on: #0e1116;
+  --chip-on-text: #ffffff;
+  --track: #d0d5dd;
+  --verified: #2563eb;
+  --chrome: rgba(255, 255, 255, 0.94);
+  --overlay: rgba(14, 17, 22, 0.45);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.1);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1);
+  --focus: #2563eb;
 
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "New York", ui-serif, Georgia, "Noto Serif", "Times New Roman", serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   --r-sm: 8px;
   --r: 12px;
-  --r-lg: 18px;
-  --r-xl: 24px;
+  --r-lg: 16px;
+  --r-xl: 20px;
 
-  --sidebar-w: 232px;
-  --topbar-h: 60px;
+  --sidebar-w: 240px;
+  --rail-w: 72px;
+  --topbar-h: 56px;
   --player-h: 76px;
   --tabbar-h: 58px;
-  --gutter: clamp(16px, 3vw, 32px);
+  --gutter: clamp(16px, 2.4vw, 24px);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #16130e;
-  --bg2: #211d16;
-  --bg3: #2d281f;
-  --label: #f6f0e4;
-  --label2: #bdb29d;
-  --label3: #a39882;
-  --sep: #3a3428;
-  --fill: #2d281f;
-  --fill2: rgba(45, 40, 31, 0.6);
-  --gold-text: #f2b544;
-  --gold-soft: #3a2e12;
-  --chrome: rgba(27, 24, 18, 0.85);
+  --bg: #0f1115;
+  --bg2: #0f1115;
+  --bg3: #1b1f26;
+  --label: #f3f5f8;
+  --label2: #a6adba;
+  --label3: #8d95a3;
+  --sep: #2a2f38;
+  --fill: #1b1f26;
+  --fill-hover: #2a2f38;
+  --fill2: rgba(255, 255, 255, 0.06);
+  --accent: #8ab4ff;
+  --accent-hover: #a8c7ff;
+  --accent-text: #8ab4ff;
+  --on-accent: #0f1115;
+  --accent-soft: #1b2540;
+  --chip-on: #f3f5f8;
+  --chip-on-text: #0f1115;
+  --track: #3a404b;
+  --verified: #8ab4ff;
+  --chrome: rgba(15, 17, 21, 0.94);
+  --overlay: rgba(0, 0, 0, 0.6);
   --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --focus: #f2b544;
+  --focus: #8ab4ff;
 }
 
 /* Sans JavaScript : suivre le réglage du système */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    color-scheme: dark;
-    --bg: #16130e;
-    --bg2: #211d16;
-    --bg3: #2d281f;
-    --label: #f6f0e4;
-    --label2: #bdb29d;
-    --label3: #a39882;
-    --sep: #3a3428;
-    --fill: #2d281f;
-    --fill2: rgba(45, 40, 31, 0.6);
-    --gold-text: #f2b544;
-    --gold-soft: #3a2e12;
-    --chrome: rgba(27, 24, 18, 0.85);
-    --focus: #f2b544;
+  color-scheme: dark;
+  --bg: #0f1115;
+  --bg2: #0f1115;
+  --bg3: #1b1f26;
+  --label: #f3f5f8;
+  --label2: #a6adba;
+  --label3: #8d95a3;
+  --sep: #2a2f38;
+  --fill: #1b1f26;
+  --fill-hover: #2a2f38;
+  --fill2: rgba(255, 255, 255, 0.06);
+  --accent: #8ab4ff;
+  --accent-hover: #a8c7ff;
+  --accent-text: #8ab4ff;
+  --on-accent: #0f1115;
+  --accent-soft: #1b2540;
+  --chip-on: #f3f5f8;
+  --chip-on-text: #0f1115;
+  --track: #3a404b;
+  --verified: #8ab4ff;
+  --chrome: rgba(15, 17, 21, 0.94);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --focus: #8ab4ff;
   }
 }
 
@@ -145,7 +173,7 @@ button {
 }
 
 ::selection {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
 }
 
 .sr-only {
@@ -165,8 +193,8 @@ button {
   left: 12px;
   top: -60px;
   z-index: 1000;
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--accent);
+  color: var(--on-accent);
   padding: 10px 16px;
   border-radius: var(--r);
   font-weight: 600;
@@ -196,19 +224,26 @@ button {
   opacity: 0.55;
   cursor: default;
 }
-.btn-gold {
-  background: var(--gold);
-  color: var(--on-gold);
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
 }
-.btn-gold:hover {
-  background: #f5c463;
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+.btn-dark {
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+}
+.btn-dark:hover {
+  opacity: 0.86;
 }
 .btn-soft {
   background: var(--fill);
   color: var(--label);
 }
 .btn-soft:hover {
-  background: var(--sep);
+  background: var(--fill-hover);
 }
 .btn-ghost {
   color: var(--label);
@@ -239,16 +274,20 @@ button {
   background: var(--fill2);
 }
 .icon-btn[aria-pressed="true"] {
-  color: var(--gold-text);
+  color: var(--accent-text);
+}
+.icon-btn-sm {
+  width: 40px;
+  height: 40px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
   background: var(--fill);
   color: var(--label);
   font-size: 14px;
@@ -256,13 +295,14 @@ button {
   white-space: nowrap;
 }
 .chip:hover {
-  background: var(--sep);
+  background: var(--fill-hover);
 }
 .chip[aria-pressed="true"],
 .chip[aria-selected="true"],
 .chip[aria-current="page"] {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+  font-weight: 600;
 }
 
 .input {
@@ -276,8 +316,8 @@ button {
   font-size: 16px;
 }
 .input:focus {
-  outline: 3px solid var(--gold-soft);
-  border-color: var(--gold);
+  outline: 3px solid var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .muted {
@@ -286,8 +326,13 @@ button {
 .faint {
   color: var(--label3);
 }
-.gold-text {
-  color: var(--gold-text);
+.accent-text {
+  color: var(--accent-text);
+}
+.verified {
+  color: var(--verified);
+  flex: none;
+  vertical-align: -2px;
 }
 
 .page {
@@ -314,7 +359,7 @@ button {
 .section-link {
   font-size: 14px;
   font-weight: 600;
-  color: var(--gold-text);
+  color: var(--accent-text);
 }
 .section-link:hover {
   text-decoration: underline;
@@ -323,7 +368,7 @@ button {
 .notice {
   padding: 16px 18px;
   border-radius: var(--r);
-  background: var(--gold-soft);
+  background: var(--fill);
   color: var(--label);
 }
 

@@ -2,8 +2,8 @@
 
 Landing page + application web d'écoute (front.3virgules.online) : accueil, explorer, tendances,
 recherche, pages prédication / pasteur / église / série / thème, bibliothèque, profil, connexion
-par SMS, semence (démonstration en attendant FineoPay). Interface en français, identité de l'app
-mobile (or `#F2B544`, anthracite chaud, ivoire), clair/sombre selon le système.
+par SMS, semence (démonstration en attendant FineoPay). Interface en français, direction visuelle
+« A — Blanc épuré » (blanc, gris froids, bleu d'action `#2563EB`), accueil façon YouTube, clair/sombre.
 
 ## Pile
 

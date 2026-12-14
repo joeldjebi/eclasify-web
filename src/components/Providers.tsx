@@ -97,5 +97,5 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Script inline (avant affichage) : applique le thème choisi sans flash. */
-export const THEME_SCRIPT = `(function(){try{var q=new URLSearchParams(location.search).get('theme');var p=(q==='light'||q==='dark')?q:JSON.parse(localStorage.getItem('ecl.theme')||'"system"');var d=p==='dark'||(p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();`;
+/** Script inline (avant affichage) : applique le thème choisi et l'état de la barre latérale sans flash. */
+export const THEME_SCRIPT = `(function(){var r=document.documentElement;try{var q=new URLSearchParams(location.search).get('theme');var p=(q==='light'||q==='dark')?q:JSON.parse(localStorage.getItem('ecl.theme')||'"system"');var d=p==='dark'||(p!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=d?'dark':'light';}catch(e){}try{var sb=new URLSearchParams(location.search).get('sidebar');r.dataset.sidebar=(sb==='mini'||sb==='expanded')?sb:JSON.parse(localStorage.getItem('ecl.sidebar')||'"expanded"')==='mini'?'mini':'expanded';}catch(e){r.dataset.sidebar='expanded';}})();`;

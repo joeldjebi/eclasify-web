@@ -72,7 +72,7 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
           <dd>{reference}</dd>
         </dl>
         <p className={styles.demo}>Démonstration : aucun paiement réel n&apos;a été effectué.</p>
-        <Link href={`/t/${teaching.id}`} className="btn btn-gold btn-lg">
+        <Link href={`/t/${teaching.id}`} className="btn btn-primary btn-lg">
           Reprendre l&apos;écoute
         </Link>
       </div>
@@ -103,7 +103,7 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
         <p className={styles.timer} aria-live="polite">
           {left > 0 ? `En attente de votre validation · ${mm}:${ss}` : "La demande a expiré. Aucun montant n'a été débité."}
         </p>
-        <button type="button" className="btn btn-gold btn-lg" onClick={confirmDemo}>
+        <button type="button" className="btn btn-primary btn-lg" onClick={confirmDemo}>
           Simuler la confirmation du paiement
         </button>
         <button type="button" className="btn btn-soft" onClick={() => setLeft(120)}>
@@ -183,7 +183,7 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
                   {m.type === "CARD" ? <Icon name="lock" size={14} /> : null}
                 </span>
                 {m.name}
-                {method === m.code ? <Icon name="check" size={18} className="gold-text" /> : null}
+                {method === m.code ? <Icon name="check" size={18} className="accent-text" /> : null}
               </button>
             ))}
           </div>
@@ -196,7 +196,7 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
       </label>
 
       {problem && (custom || total) ? <p className="notice">{problem}</p> : null}
-      <button type="submit" className="btn btn-gold btn-lg" disabled={!!problem || !method}>
+      <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || !method}>
         <Icon name="seed" size={18} /> Semer {Number.isFinite(total) && total > 0 ? formatAmount(total, symbol) : ""}
       </button>
       <p className={styles.secure}>

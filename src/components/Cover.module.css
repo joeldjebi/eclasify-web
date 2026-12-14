@@ -24,10 +24,10 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 12%;
-  color: #f6f0e4;
+  color: #ffffff;
 }
 .genTitle {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: clamp(14px, 1.6vw, 22px);
   line-height: 1.15;
   font-weight: 600;
@@ -40,7 +40,7 @@
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f2b544;
+  color: rgba(255, 255, 255, 0.75);
   font-weight: 700;
 }
 .avatar {
@@ -48,8 +48,8 @@
   place-items: center;
   border-radius: 999px;
   overflow: hidden;
-  background: var(--gold-soft);
-  color: var(--gold-text);
+  background: #475467;
+  color: #ffffff;
   font-weight: 700;
   flex: none;
 }

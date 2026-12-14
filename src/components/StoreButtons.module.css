@@ -10,9 +10,9 @@
   min-height: 52px;
   padding: 8px 18px 8px 14px;
   border-radius: 14px;
-  background: #16130e;
-  color: #f6f0e4;
-  border: 1px solid #3a3428;
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+  border: 1px solid transparent;
 }
 .store small {
   display: block;
@@ -26,7 +26,7 @@
   line-height: 1.2;
 }
 a.store:hover {
-  border-color: #f2b544;
+  opacity: 0.86;
 }
 .soon {
   opacity: 0.75;

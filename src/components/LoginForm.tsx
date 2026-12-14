@@ -120,7 +120,7 @@ export function LoginForm() {
             />
           </div>
           {message ? <p className={styles.message} role="status">{message}</p> : null}
-          <button type="submit" className="btn btn-gold btn-lg" disabled={busy || phone.trim().length < 6}>
+          <button type="submit" className="btn btn-primary btn-lg" disabled={busy || phone.trim().length < 6}>
             {busy ? "Envoi…" : "Recevoir le code par SMS"}
           </button>
           <p className={styles.small}>
@@ -163,7 +163,7 @@ export function LoginForm() {
             style={{ letterSpacing: "0.5em" }}
           />
           {message ? <p className={styles.message} role="status">{message}</p> : null}
-          <button type="submit" className="btn btn-gold btn-lg" disabled={busy || code.length !== codeLength}>
+          <button type="submit" className="btn btn-primary btn-lg" disabled={busy || code.length !== codeLength}>
             {busy ? "Vérification…" : "Se connecter"}
           </button>
           <p className={styles.small} aria-live="polite">

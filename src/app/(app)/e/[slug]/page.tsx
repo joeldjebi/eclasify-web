@@ -43,14 +43,14 @@ export default async function ChurchPage({ params }: Props) {
         <Avatar src={o.logoUrl} name={o.acronym ?? o.name} size={112} />
         <div className={styles.profileBody}>
           <span className={styles.profileKicker}>
-            Église vérifiée <Icon name="checkBadge" size={14} />
+            Église vérifiée <Icon name="verified" size={14} filled className="verified" />
           </span>
           <h1 className={styles.profileName}>{o.name}</h1>
           {cities ? <p className="muted">{cities}</p> : null}
           <div className={styles.profileActions}>
             <ProfileFollow kind="organizations" id={o.id} detailPath={`catalog/organizations/${o.slug}`} followerCount={o.followerCount} />
             {items[0] ? (
-              <Link href={`/semer/${items[0].id}`} className="btn btn-soft">
+              <Link href={`/semer/${items[0].id}`} className="btn btn-primary">
                 <Icon name="seed" size={18} /> Semer
               </Link>
             ) : null}

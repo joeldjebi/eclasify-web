@@ -1,7 +1,8 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- fond flouté de la pochette (lien signé déjà redimensionné) */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatClock, formatDuration, formatRelative, seriesLabel } from "@/lib/format";
+import { formatClock, formatCount, formatDuration, formatRelative, plural, seriesLabel } from "@/lib/format";
 import { useMounted, usePlayer, useSession } from "@/lib/client/hooks";
 import { play, setAudioOnly, skip, toggle } from "@/lib/client/player";
 import { api } from "@/lib/client/session";
@@ -16,12 +17,13 @@ import { Seekbar } from "./player/Seekbar";
 import { VideoHost } from "./player/VideoHost";
 import styles from "./TeachingView.module.css";
 
-export function TeachingView({ teaching: initial, upNext }: { teaching: Teaching; upNext: Teaching[] }) {
+export function TeachingView({ teaching: initial, upNext, followerCount = null }: { teaching: Teaching; upNext: Teaching[]; followerCount?: number | null }) {
   const s = useSession();
   const p = usePlayer();
   const mounted = useMounted();
   const [t, setT] = useState(initial);
   const [preacherFollowed, setPreacherFollowed] = useState<boolean | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const isCurrent = p.current?.id === t.id;
   const isVideo = t.mediaKind === "VIDEO";
@@ -78,7 +80,10 @@ export function TeachingView({ teaching: initial, upNext }: { teaching: Teaching
             </div>
           ) : (
             <div className={styles.audioArt}>
-              <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} priority />
+              {t.coverUrl ?? t.coverWideUrl ? <img src={(t.coverUrl ?? t.coverWideUrl)!} alt="" aria-hidden="true" className={styles.audioBlur} /> : null}
+              <div className={styles.audioCover}>
+                <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} priority />
+              </div>
             </div>
           )}
 
@@ -128,7 +133,7 @@ export function TeachingView({ teaching: initial, upNext }: { teaching: Teaching
                 </>
               ) : (
                 <div className={styles.startRow}>
-                  <button type="button" className="btn btn-gold btn-lg" onClick={start}>
+                  <button type="button" className={`btn ${styles.startBtn}`} onClick={start}>
                     <Icon name="play" size={18} />
                     {resumeAt > 0 ? `Reprendre à ${formatClock(resumeAt)}` : isVideo ? "Regarder" : "Écouter"}
                   </button>
@@ -150,70 +155,74 @@ export function TeachingView({ teaching: initial, upNext }: { teaching: Teaching
         </div>
 
         <div className={styles.info}>
-          {t.series ? (
-            <Link href={`/serie/${t.series.id}`} className={styles.series}>
-              {seriesLabel(t.series.type)} · {t.series.title}
-              {t.episodeNumber ? ` · Épisode ${t.episodeNumber}` : ""}
-            </Link>
-          ) : null}
           <h1 className={styles.title}>{t.title}</h1>
-          <p className="muted">
-            {[formatRelative(t.publishedAt), t.branch.city ?? t.branch.name, t.themes.map((th) => th.name).join(", ")].filter(Boolean).join(" · ")}
-          </p>
 
-          <div className={styles.actions}>
-            <LikeButton teachingId={t.id} liked={t.likedByMe} count={t.likeCount} onChange={(liked, likeCount) => setT((o) => ({ ...o, likedByMe: liked, likeCount }))} />
-            <ShareButton teachingId={t.id} title={t.title} />
-            <a href="#commentaires-section" className={styles.action}>
-              <Icon name="comment" size={20} />
-              {t.commentCount > 0 ? t.commentCount : "Commenter"}
-            </a>
-            <Link href={`/semer/${t.id}`} className="btn btn-gold">
-              <Icon name="seed" size={18} /> Semer
-            </Link>
+          <div className={styles.ownerRow}>
+            <div className={styles.owner}>
+              <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ownerAvatar} aria-label={`Voir ${t.preacher?.name ?? org.name}`}>
+                <Avatar src={t.preacher?.avatarUrl ?? org.logoUrl} name={t.preacher?.name ?? org.name} size={40} />
+              </Link>
+              <div className={styles.ownerText}>
+                <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ownerName}>
+                  {t.preacher?.name ?? org.name}
+                </Link>
+                <span className={styles.ownerMeta}>
+                  <Link href={`/e/${org.slug}`} className={styles.ownerChurch}>
+                    {org.name}
+                  </Link>
+                  <Icon name="verified" size={13} filled className="verified" title="Église vérifiée" />
+                  {followerCount !== null ? <span className={styles.ownerSubs}>· {plural(followerCount, "abonné", "abonnés")}</span> : null}
+                </span>
+              </div>
+              {t.preacher ? <FollowButton kind="preachers" id={t.preacher.id} followed={preacherFollowed ?? false} small /> : null}
+              <Link href={`/semer/${t.id}`} className="btn btn-primary btn-sm">
+                <Icon name="seed" size={18} /> Semer
+              </Link>
+            </div>
+            <div className={styles.actions}>
+              <LikeButton teachingId={t.id} liked={t.likedByMe} count={t.likeCount} onChange={(liked, likeCount) => setT((o) => ({ ...o, likedByMe: liked, likeCount }))} />
+              <ShareButton teachingId={t.id} title={t.title} />
+              {t.commentsEnabled ? (
+                <a href="#commentaires-section" className={styles.action}>
+                  <Icon name="comment" size={20} />
+                  {t.commentCount > 0 ? formatCount(t.commentCount) : "Commenter"}
+                </a>
+              ) : null}
+            </div>
           </div>
 
-          <div className={styles.preacher}>
-            {t.preacher ? (
-              <Link href={`/p/${t.preacher.id}`} className={styles.preacherLink}>
-                <Avatar src={t.preacher.avatarUrl} name={t.preacher.name} size={48} />
-                <span>
-                  <strong>{t.preacher.name}</strong>
-                  <span className="muted">{t.preacher.title ?? "Prédicateur"}</span>
-                </span>
+          <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label="Description">
+            <p className={styles.descStats}>
+              {[t.durationSec ? formatDuration(t.durationSec) : null, t.mediaKind === "AUDIO" ? "Audio" : t.mediaKind === "VIDEO" ? "Vidéo" : null, formatRelative(t.publishedAt), t.branch.city ?? t.branch.name]
+                .filter(Boolean)
+                .join(" · ")}
+              {t.themes.length > 0 ? (
+                <>
+                  {" "}
+                  {t.themes.map((th) => (
+                    <Link key={th.slug} href={`/theme/${th.slug}`} className={styles.tag}>
+                      #{th.name.replace(/\s+/g, "")}
+                    </Link>
+                  ))}
+                </>
+              ) : null}
+            </p>
+            {t.series ? (
+              <Link href={`/serie/${t.series.id}`} className={styles.series}>
+                {seriesLabel(t.series.type)} · {t.series.title}
+                {t.episodeNumber ? ` · Épisode ${t.episodeNumber}` : ""}
               </Link>
             ) : null}
-            <Link href={`/e/${org.slug}`} className={styles.preacherLink}>
-              <Avatar src={org.logoUrl} name={org.acronym ?? org.name} size={t.preacher ? 32 : 48} />
-              <span>
-                <strong>
-                  {org.name} <Icon name="checkBadge" size={14} className="gold-text" title="Église vérifiée" />
-                </strong>
-                <span className="muted">{t.branch.name}</span>
-              </span>
-            </Link>
-            {t.preacher ? (
-              <span className={styles.follow}>
-                <FollowButton kind="preachers" id={t.preacher.id} followed={preacherFollowed ?? false} small />
-              </span>
-            ) : null}
-          </div>
-
-          {t.description || t.bibleReferences.length > 0 ? (
-            <details className={styles.desc} open>
-              <summary>Description</summary>
-              {t.bibleReferences.length > 0 ? (
-                <p className={styles.refs}>
-                  {t.bibleReferences.map((r) => (
-                    <span key={r} className="chip">
-                      {r}
-                    </span>
-                  ))}
-                </p>
-              ) : null}
+            <div className={styles.descBody} id="description-texte">
+              {t.bibleReferences.length > 0 ? <p className={styles.refs}>{t.bibleReferences.join(" ; ")}</p> : null}
               {t.description ? <p className={styles.descText}>{t.description}</p> : null}
-            </details>
-          ) : null}
+            </div>
+            {t.description && t.description.length > 160 ? (
+              <button type="button" className={styles.more} onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} aria-controls="description-texte">
+                {expanded ? "Afficher moins" : "Afficher plus"}
+              </button>
+            ) : null}
+          </section>
         </div>
       </div>
     </div>

@@ -39,25 +39,25 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
           alignItems: "center",
           gap: 56,
           padding: 64,
-          background: "linear-gradient(135deg, #2D281F 0%, #16130E 70%)",
-          color: "#F6F0E4",
+          background: "#FFFFFF",
+          color: "#0E1116",
         }}
       >
         {coverData ? (
           <img src={coverData} width={420} height={420} style={{ borderRadius: 28, objectFit: "cover" }} alt="" />
         ) : (
-          <div style={{ width: 420, height: 420, borderRadius: 28, background: "#F2B544", display: "flex", alignItems: "center", justifyContent: "center", color: "#1F1606", fontSize: 64, fontWeight: 800 }}>
+          <div style={{ width: 420, height: 420, borderRadius: 28, background: "#F2F4F7", display: "flex", alignItems: "center", justifyContent: "center", color: "#0E1116", fontSize: 64, fontWeight: 800 }}>
             Eclesify
           </div>
         )}
         <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 20 }}>
-          <div style={{ display: "flex", fontSize: 26, color: "#F2B544", fontWeight: 700, letterSpacing: 2 }}>
+          <div style={{ display: "flex", fontSize: 26, color: "#1D4ED8", fontWeight: 700, letterSpacing: 2 }}>
             {t?.mediaKind === "VIDEO" ? "VIDÉO" : "PRÉDICATION"}
             {t?.durationSec ? ` · ${formatDuration(t.durationSec)}` : ""}
           </div>
           <div style={{ display: "flex", fontSize: title.length > 60 ? 48 : 62, fontWeight: 700, lineHeight: 1.1 }}>{title}</div>
-          <div style={{ display: "flex", fontSize: 30, color: "#BDB29D" }}>{by}</div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 26, color: "#F6F0E4" }}>Écouter sur Eclesify</div>
+          <div style={{ display: "flex", fontSize: 30, color: "#596170" }}>{by}</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 26, color: "#1D4ED8" }}>Écouter sur Eclesify</div>
         </div>
       </div>
     ),

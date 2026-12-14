@@ -15,7 +15,7 @@ export function SiteHeader() {
         </nav>
         <div className={styles.headerActions}>
           <ThemeToggle />
-          <Link href="/accueil" className="btn btn-gold btn-sm">
+          <Link href="/accueil" className="btn btn-primary btn-sm">
             Écouter sur le web
           </Link>
         </div>

@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
   background: var(--fill);
@@ -11,17 +11,17 @@
   font-size: 14px;
 }
 .action:hover {
-  background: var(--sep);
+  background: var(--fill-hover);
 }
 .dark {
   background: rgba(255, 255, 255, 0.1);
-  color: #f6f0e4;
+  color: #ffffff;
 }
 .dark:hover {
   background: rgba(255, 255, 255, 0.18);
 }
 .liked {
-  color: var(--gold-text);
+  color: var(--accent-text);
 }
 .popTitle {
   font-size: 12px;

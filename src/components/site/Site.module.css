@@ -8,7 +8,7 @@
   border-bottom: 1px solid var(--sep);
 }
 .headerInner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   height: 64px;
   padding: 0 var(--gutter);
@@ -33,38 +33,39 @@
   gap: 8px;
 }
 .hero {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: clamp(36px, 7vw, 88px) var(--gutter) 40px;
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: clamp(28px, 5vw, 64px);
-  align-items: center;
+  padding: clamp(40px, 8vw, 104px) var(--gutter) 24px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(32px, 5vw, 56px);
 }
 .heroText {
   display: flex;
   flex-direction: column;
   gap: 22px;
+  max-width: 980px;
 }
 .kicker,
 .panelKicker {
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-weight: 650;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold-text);
+  color: var(--label2);
 }
 .heroTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 5.6vw, 64px);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 6.6vw, 88px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
 }
 .heroLead {
-  font-size: clamp(17px, 1.6vw, 20px);
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.5;
   color: var(--label2);
-  max-width: 34em;
+  max-width: 40em;
 }
 .heroCtas {
   display: flex;
@@ -72,22 +73,38 @@
   gap: 12px;
 }
 .heroArt {
-  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 .heroTile {
-  border-radius: var(--r-lg);
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: var(--shadow);
+  background: var(--fill);
 }
-.tile1,
-.tile3 {
-  transform: translateY(28px);
+.heroTile > div {
+  height: 100%;
+}
+.heroTile:nth-child(4n + 2),
+.heroTile:nth-child(4n + 4) {
+  transform: translateY(24px);
+}
+.heroDur {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .block {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: clamp(28px, 5vw, 56px) var(--gutter);
 }
@@ -108,8 +125,8 @@
 }
 .cardGrid {
   display: grid;
-  gap: 22px 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 44%), 1fr));
+  gap: 40px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
 }
 .peopleGrid {
   display: grid;
@@ -138,15 +155,11 @@
   align-items: flex-start;
 }
 .panelDark {
-  background: #211d16;
-  border-color: #3a3428;
-  color: #f6f0e4;
-}
-.panelDark .panelKicker {
-  color: #f2b544;
+  background: var(--fill);
+  border-color: transparent;
 }
 .panelMuted {
-  color: #bdb29d;
+  color: var(--label2);
 }
 .panel:not(.panelDark) .panelMuted {
   color: var(--label2);
@@ -175,12 +188,11 @@
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: var(--gold-soft);
-  color: var(--gold-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .panelDark .stepIcon {
-  background: #3a2e12;
-  color: #f2b544;
+  background: var(--bg);
 }
 .seedBand,
 .appBand {
@@ -193,15 +205,16 @@
   border-radius: var(--r-xl);
 }
 .seedBand {
-  background: var(--gold-soft);
+  background: var(--accent-soft);
+}
+.seedBand .panelKicker {
+  color: var(--accent-text);
 }
 .seedBand > div:first-child {
   max-width: 560px;
 }
 .appBand {
-  background: #16130e;
-  color: #f6f0e4;
-  border: 1px solid #3a3428;
+  background: var(--fill);
 }
 .amounts {
   display: flex;
@@ -236,7 +249,7 @@
   padding: 40px var(--gutter) calc(28px + var(--player-h));
 }
 .footerInner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
@@ -263,7 +276,7 @@
   margin-bottom: 4px;
 }
 .copy {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 28px auto 0;
   font-size: 13px;
   color: var(--label3);
@@ -285,11 +298,11 @@
 }
 
 @media (max-width: 900px) {
-  .hero {
-    grid-template-columns: 1fr;
-  }
   .heroArt {
-    max-width: 460px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .heroTile:nth-child(n + 5) {
+    display: none;
   }
   .twoCols {
     grid-template-columns: 1fr;

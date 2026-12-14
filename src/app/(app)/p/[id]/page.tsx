@@ -46,10 +46,10 @@ export default async function PreacherPage({ params }: Props) {
             {p.churches.map((c, i) => (
               <span key={c.id}>
                 {i > 0 ? " · " : ""}
-                <Link href={`/e/${c.slug}`} className="gold-text">
+                <Link href={`/e/${c.slug}`} className="accent-text">
                   {c.name}
                 </Link>
-                {c.verified ? <Icon name="checkBadge" size={14} className="gold-text" title="Église vérifiée" /> : null}
+                {c.verified ? <Icon name="verified" size={14} filled className="verified" title="Église vérifiée" /> : null}
               </span>
             ))}
             {" · "}
@@ -58,7 +58,7 @@ export default async function PreacherPage({ params }: Props) {
           <div className={styles.profileActions}>
             <ProfileFollow kind="preachers" id={p.id} detailPath={`catalog/preachers/${p.id}`} followerCount={p.followerCount} />
             {latest ? (
-              <Link href={`/semer/${latest.id}`} className="btn btn-soft">
+              <Link href={`/semer/${latest.id}`} className="btn btn-primary">
                 <Icon name="seed" size={18} /> Semer
               </Link>
             ) : null}

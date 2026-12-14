@@ -30,7 +30,7 @@ function LoginPrompt({ text }: { text: string }) {
   return (
     <EmptyState icon="user" title="Connectez-vous">
       <p>{text}</p>
-      <Link href={`/connexion?next=${encodeURIComponent(here)}`} className="btn btn-gold">
+      <Link href={`/connexion?next=${encodeURIComponent(here)}`} className="btn btn-primary">
         Se connecter
       </Link>
     </EmptyState>
@@ -158,7 +158,7 @@ function Abonnements() {
     return (
       <EmptyState icon="church" title="Aucun abonnement">
         <p>Suivez une église ou un pasteur pour retrouver ici leurs nouveaux messages.</p>
-        <Link href="/explorer#eglises" className="btn btn-gold">
+        <Link href="/explorer#eglises" className="btn btn-primary">
           Trouver mon église
         </Link>
       </EmptyState>

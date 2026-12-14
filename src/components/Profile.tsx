@@ -155,7 +155,7 @@ function Identity({ me }: { me: Me }) {
           <span className={styles.label}>Nom</span>
           <input className="input" value={last} onChange={(e) => setLast(e.target.value)} maxLength={80} autoComplete="family-name" />
         </label>
-        <button type="submit" className="btn btn-gold" disabled={busy}>
+        <button type="submit" className="btn btn-primary" disabled={busy}>
           Enregistrer
         </button>
       </form>
@@ -282,7 +282,7 @@ export function Profile() {
       <div className="page">
         <EmptyState icon="user" title="Votre profil">
           <p>Connectez-vous pour personnaliser votre profil et retrouver vos favoris partout.</p>
-          <Link href="/connexion?next=/profil" className="btn btn-gold">
+          <Link href="/connexion?next=/profil" className="btn btn-primary">
             Se connecter
           </Link>
         </EmptyState>

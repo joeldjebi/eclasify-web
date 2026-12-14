@@ -36,7 +36,7 @@ export default async function SeriesPage({ params }: Props) {
           <span className={styles.profileKicker}>{seriesLabel(s.type)}</span>
           <h1 className={styles.profileName}>{s.title}</h1>
           <p className="muted">
-            <Link href={`/e/${s.branch.organization.slug}`} className="gold-text">
+            <Link href={`/e/${s.branch.organization.slug}`} className="accent-text">
               {s.branch.organization.name}
             </Link>
             {" · "}
@@ -46,7 +46,7 @@ export default async function SeriesPage({ params }: Props) {
           {s.description ? <p className={styles.about}>{s.description}</p> : null}
           {first ? (
             <div className={styles.profileActions}>
-              <PlayButton teaching={first} queue={eps.slice(1)} className="btn btn-gold" label="Lire depuis le début" size={18} />
+              <PlayButton teaching={first} queue={eps.slice(1)} className="btn btn-primary" label="Lire depuis le début" size={18} />
             </div>
           ) : null}
         </div>

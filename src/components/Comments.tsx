@@ -22,7 +22,7 @@ const REASONS: { code: string; label: string }[] = [
 ];
 
 function Badge({ badge }: { badge: CommentBadge }) {
-  if (badge === "PREACHER") return <span className={`${styles.badge} ${styles.badgeGold}`}>Pasteur</span>;
+  if (badge === "PREACHER") return <span className={`${styles.badge} ${styles.badgeAccent}`}>Pasteur</span>;
   if (badge === "CHURCH_STAFF") return <span className={styles.badge}>Équipe de l&apos;église</span>;
   return null;
 }
@@ -76,7 +76,7 @@ function Composer({
             Annuler
           </button>
         ) : null}
-        <button type="submit" className="btn btn-gold btn-sm" disabled={!body.trim() || busy}>
+        <button type="submit" className="btn btn-primary btn-sm" disabled={!body.trim() || busy}>
           {submitLabel}
         </button>
       </div>

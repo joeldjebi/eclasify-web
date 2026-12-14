@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TeachingRow } from "@/components/Cards";
+import { CompactCard } from "@/components/feed/VideoCard";
 import { Comments } from "@/components/Comments";
 import { TeachingView } from "@/components/TeachingView";
 import styles from "@/components/Page.module.css";
-import { getComments, getSeries, getTeaching, getTeachings, isUuid } from "@/lib/api-server";
+import { getComments, getPreacher, getSeries, getTeaching, getTeachings, isUuid } from "@/lib/api-server";
 import { SITE_URL } from "@/lib/config";
 import { truncate } from "@/lib/format";
 import type { Teaching } from "@/lib/types";
@@ -43,10 +43,12 @@ export default async function TeachingPage({ params }: Props) {
   const t = await load(id);
   if (!t) notFound();
 
-  const [series, comments, byPreacher] = await Promise.all([
+  const [series, comments, byPreacher, preacher, discover] = await Promise.all([
     t.series ? getSeries(t.series.id) : Promise.resolve(null),
     t.commentsEnabled ? getComments(t.id) : Promise.resolve(null),
     t.preacher ? getTeachings({ preacherId: t.preacher.id, limit: 12 }) : getTeachings({ organizationId: t.branch.organization.id, limit: 12 }),
+    t.preacher ? getPreacher(t.preacher.id) : Promise.resolve(null),
+    getTeachings({ seed: `suivre-${t.id.slice(0, 8)}`, limit: 16 }),
   ]);
 
   // « À suivre » : épisodes suivants de la série, sinon autres messages du pasteur
@@ -59,6 +61,9 @@ export default async function TeachingPage({ params }: Props) {
   }
   const more = (byPreacher?.items ?? []).filter((x) => x.id !== t.id && x.mediaKind && !upNext.some((u) => u.id === x.id));
   if (upNext.length === 0) upNext = more;
+  // Complété par d'autres messages du catalogue (ordre aléatoire stable), comme la colonne de YouTube
+  const others = (discover?.items ?? []).filter((x) => x.id !== t.id && x.mediaKind && !upNext.some((u) => u.id === x.id) && !episodes.some((e) => e.id === x.id));
+  const sideList = [...(series && episodes.length > 1 ? [] : upNext), ...others].slice(0, 20);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -74,44 +79,38 @@ export default async function TeachingPage({ params }: Props) {
   };
 
   return (
-    <div className={`page ${styles.watch}`}>
+    <div className={styles.watch}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className={styles.watchMain}>
-        <TeachingView teaching={t} upNext={upNext} />
+        <TeachingView teaching={t} upNext={upNext} followerCount={preacher?.followerCount ?? null} />
         <div className={styles.watchComments}>
           <Comments teachingId={t.id} initial={comments} enabled={t.commentsEnabled} />
         </div>
       </div>
       <aside className={styles.watchAside} aria-labelledby="a-suivre">
         {series && episodes.length > 1 ? (
-          <>
-            <h2 id="a-suivre" className={styles.asideTitle}>
-              Épisodes · {series.title}
+          <section className={styles.episodes} aria-labelledby="episodes">
+            <h2 id="episodes" className={styles.asideTitle}>
+              {series.title}
+              <span className={styles.asideSub}>
+                {episodes.findIndex((e) => e.id === t.id) + 1} / {episodes.length}
+              </span>
             </h2>
             <div className={styles.list}>
-              {episodes.map((e) => (
-                <TeachingRow
-                  key={e.id}
-                  teaching={e}
-                  index={e.episodeNumber ?? undefined}
-                  queue={episodes.slice(episodes.indexOf(e) + 1)}
-                  extra={e.id === t.id ? <span className={styles.nowTag}>En cours</span> : undefined}
-                />
+              {episodes.map((e, i) => (
+                <CompactCard key={e.id} teaching={e} index={i + 1} active={e.id === t.id} />
               ))}
             </div>
-          </>
-        ) : upNext.length > 0 ? (
-          <>
-            <h2 id="a-suivre" className={styles.asideTitle}>
-              À suivre
-            </h2>
-            <div className={styles.list}>
-              {upNext.slice(0, 12).map((e, i) => (
-                <TeachingRow key={e.id} teaching={e} queue={upNext.slice(i + 1)} />
-              ))}
-            </div>
-          </>
+          </section>
         ) : null}
+        <h2 id="a-suivre" className={styles.asideTitle}>
+          À suivre
+        </h2>
+        <div className={styles.list}>
+          {sideList.map((e) => (
+            <CompactCard key={e.id} teaching={e} />
+          ))}
+        </div>
       </aside>
     </div>
   );

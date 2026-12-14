@@ -1,0 +1,230 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- pochettes signées déjà redimensionnées par l'API (voir Cover.tsx) */
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { formatClock, formatCount, formatRelative } from "@/lib/format";
+import { messageOf } from "@/lib/errors";
+import { api } from "@/lib/client/session";
+import { getDeviceId } from "@/lib/client/storage";
+import { toast } from "@/lib/client/toast";
+import { SITE_URL } from "@/lib/config";
+import type { Teaching } from "@/lib/types";
+import { Avatar, Cover } from "../Cover";
+import { useRequireAuth } from "../Engagement";
+import { Icon } from "../Icon";
+import styles from "./Feed.module.css";
+
+/** Écoutes connues (classements) : sinon on n'invente pas de chiffre. */
+function listenersOf(t: Teaching): number | null {
+  const m = (t as Teaching & { metrics?: { listeners?: number } }).metrics;
+  return typeof m?.listeners === "number" ? m.listeners : null;
+}
+
+/** Ligne « 1,2 k écoutes · il y a 3 jours » (ou J'aime à défaut d'écoutes connues). */
+export function statsLine(t: Teaching, now?: Date): string {
+  const l = listenersOf(t);
+  const parts: string[] = [];
+  if (l !== null) parts.push(`${formatCount(l)} écoute${l > 1 ? "s" : ""}`);
+  else if (t.likeCount > 0) parts.push(`${formatCount(t.likeCount)} j'aime`);
+  const when = formatRelative(t.publishedAt, now);
+  if (when) parts.push(when);
+  return parts.join(" · ");
+}
+
+/** Vignette 16:9 : pochette large, sinon pochette carrée centrée sur une version floutée d'elle-même. */
+export function Thumb({ t, priority = false }: { t: Teaching; priority?: boolean }) {
+  if (t.coverWideUrl) return <Cover src={t.coverWideUrl} title={t.title} ratio="wide" priority={priority} rounded={false} />;
+  if (t.coverUrl) {
+    return (
+      <div className={styles.blurThumb}>
+        <img src={t.coverUrl} alt="" aria-hidden="true" className={styles.blurBg} loading="lazy" decoding="async" />
+        <img src={t.coverUrl} alt="" className={styles.blurFg} loading={priority ? "eager" : "lazy"} decoding="async" />
+      </div>
+    );
+  }
+  return <Cover title={t.title} ratio="wide" rounded={false} />;
+}
+
+/** Menu « ⋮ » d'une carte : J'aime, Partager, Voir le pasteur, Voir l'église. */
+export function CardMenu({ t }: { t: Teaching }) {
+  const [open, setOpen] = useState(false);
+  const [liked, setLiked] = useState(t.likedByMe);
+  const ref = useRef<HTMLDivElement>(null);
+  const requireAuth = useRequireAuth();
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDoc);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const like = async () => {
+    setOpen(false);
+    if (!requireAuth("Connectez-vous pour aimer ce message et le retrouver dans vos favoris.")) return;
+    const next = !liked;
+    setLiked(next);
+    try {
+      const r = await api<{ likedByMe: boolean }>(`me/likes/${t.id}`, { method: next ? "PUT" : "DELETE", auth: true });
+      setLiked(r.likedByMe);
+      toast(r.likedByMe ? "Ajouté à vos favoris" : "Retiré de vos favoris");
+    } catch (e) {
+      setLiked(!next);
+      toast(messageOf(e));
+    }
+  };
+  const share = async () => {
+    setOpen(false);
+    let url = `${SITE_URL}/t/${t.id}`;
+    const canNative = typeof navigator.share === "function";
+    try {
+      const r = await api<{ url: string }>(`catalog/teachings/${t.id}/shares`, {
+        method: "POST",
+        body: { channel: canNative ? "OTHER" : "COPY", deviceId: getDeviceId() },
+      });
+      url = r.url || url;
+    } catch {
+      // lien de la page
+    }
+    if (canNative) {
+      try {
+        await navigator.share({ title: t.title, text: `Écoutez « ${t.title} » sur Eclesify`, url });
+      } catch {
+        // partage annulé
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Lien copié. Collez-le où vous voulez !");
+    } catch {
+      window.prompt("Copiez ce lien :", url);
+    }
+  };
+
+  const org = t.branch.organization;
+  return (
+    <div className={styles.menuWrap} ref={ref} data-open={open || undefined}>
+      <button type="button" className={styles.kebab} aria-label={`Plus d'actions : ${t.title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Icon name="kebab" size={20} strokeWidth={3} />
+      </button>
+      {open ? (
+        <div className={styles.menu} role="menu">
+          <button type="button" role="menuitem" className={styles.menuItem} onClick={() => void like()}>
+            <Icon name="thumbUp" size={20} filled={liked} /> {liked ? "Je n'aime plus" : "J'aime"}
+          </button>
+          <button type="button" role="menuitem" className={styles.menuItem} onClick={() => void share()}>
+            <Icon name="share" size={20} /> Partager
+          </button>
+          {t.preacher ? (
+            <Link role="menuitem" href={`/p/${t.preacher.id}`} className={styles.menuItem} prefetch={false}>
+              <Icon name="user" size={20} /> Voir le pasteur
+            </Link>
+          ) : null}
+          <Link role="menuitem" href={`/e/${org.slug}`} className={styles.menuItem} prefetch={false}>
+            <Icon name="church" size={20} /> Voir l&apos;église
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Carte façon YouTube : vignette 16:9 (durée, badge Audio, progression), avatar du pasteur,
+ * titre sur deux lignes, « Pasteur · Église ✓ », écoutes et date ; menu ⋮ au survol.
+ * Aucune lecture automatique au survol (économie de données).
+ */
+export function VideoCard({ teaching: t, progress, priority, now }: { teaching: Teaching; progress?: number; priority?: boolean; now?: Date }) {
+  const org = t.branch.organization;
+  const who = t.preacher?.name ?? org.name;
+  const church = t.preacher ? org.acronym ?? org.name : null;
+  const href = `/t/${t.id}`;
+  return (
+    <article className={styles.card}>
+      <Link href={href} className={styles.thumb} prefetch={false} tabIndex={-1} aria-hidden="true">
+        <Thumb t={t} priority={priority} />
+        {t.mediaKind === "AUDIO" ? (
+          <span className={styles.audioBadge}>
+            <Icon name="headphones" size={14} /> Audio
+          </span>
+        ) : null}
+        {t.durationSec ? <span className={`${styles.duration} ${progress ? styles.durationUp : ""}`}>{formatClock(t.durationSec)}</span> : null}
+        {progress !== undefined && progress > 0 ? (
+          <span className={styles.progress}>
+            <span style={{ width: `${Math.min(100, Math.max(3, progress * 100))}%` }} />
+          </span>
+        ) : null}
+      </Link>
+      <div className={styles.details}>
+        <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.avatar} prefetch={false} aria-label={`Voir ${who}`}>
+          <Avatar src={t.preacher?.avatarUrl ?? org.logoUrl} name={who} size={36} />
+        </Link>
+        <div className={styles.text}>
+          <h3 className={styles.title}>
+            <Link href={href} prefetch={false} title={t.title}>
+              {t.title}
+            </Link>
+          </h3>
+          <p className={styles.meta}>
+            <span className={styles.ellipsis}>
+              {who}
+              {church ? ` · ${church}` : ""}
+            </span>
+            <Icon name="verified" size={14} filled className="verified" title="Église vérifiée" />
+          </p>
+          <p className={styles.meta}>{statsLine(t, now)}</p>
+        </div>
+        <CardMenu t={t} />
+      </div>
+    </article>
+  );
+}
+
+/** Carte fantôme pendant le chargement. */
+export function SkeletonCard() {
+  return (
+    <div className={styles.card} aria-hidden="true" data-skeleton="">
+      <div className={`${styles.thumb} ${styles.skel}`} />
+      <div className={styles.details}>
+        <span className={`${styles.skel} ${styles.skelAvatar}`} />
+        <div className={styles.text}>
+          <span className={`${styles.skel} ${styles.skelLine}`} />
+          <span className={`${styles.skel} ${styles.skelLine} ${styles.skelShort}`} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Carte compacte (colonne « À suivre » de la page de lecture). */
+export function CompactCard({ teaching: t, active = false, index }: { teaching: Teaching; active?: boolean; index?: number }) {
+  const org = t.branch.organization;
+  return (
+    <Link href={`/t/${t.id}`} className={styles.compact} prefetch={false} aria-current={active ? "true" : undefined}>
+      {index !== undefined ? <span className={styles.compactIndex}>{active ? <Icon name="play" size={12} /> : index}</span> : null}
+      <span className={styles.compactThumb}>
+        <Thumb t={t} />
+        {t.durationSec ? <span className={styles.duration}>{formatClock(t.durationSec)}</span> : null}
+      </span>
+      <span className={styles.compactText}>
+        <span className={styles.compactTitle}>{t.title}</span>
+        <span className={styles.metaSm}>
+          <span className={styles.ellipsis}>
+            {t.preacher?.name ?? org.name}
+            {t.preacher ? ` · ${org.acronym ?? org.name}` : ""}
+          </span>
+          <Icon name="verified" size={12} filled className="verified" />
+        </span>
+        <span className={styles.metaSm}>
+          {t.mediaKind === "AUDIO" ? "Audio · " : ""}
+          {statsLine(t)}
+        </span>
+      </span>
+    </Link>
+  );
+}

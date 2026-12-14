@@ -64,7 +64,7 @@ export function LikeButton({
   };
   return (
     <button type="button" className={`${styles.action} ${dark ? styles.dark : ""}`} aria-pressed={liked} onClick={click}>
-      <Icon name="heart" filled={liked} size={20} className={liked ? styles.liked : undefined} />
+      <Icon name="thumbUp" filled={liked} size={20} className={liked ? styles.liked : undefined} />
       <span>{count > 0 ? formatCount(count) : "J'aime"}</span>
       <span className="sr-only">{liked ? " (vous aimez ce message)" : ""}</span>
     </button>
@@ -108,7 +108,7 @@ export function FollowButton({
     }
   };
   return (
-    <button type="button" className={`btn ${state ? "btn-soft" : "btn-gold"} ${small ? "btn-sm" : ""}`} aria-pressed={state} onClick={click}>
+    <button type="button" className={`btn ${state ? "btn-soft" : "btn-dark"} ${small ? "btn-sm" : ""}`} aria-pressed={state} onClick={click}>
       {state ? (
         <>
           <Icon name="check" size={16} /> Abonné

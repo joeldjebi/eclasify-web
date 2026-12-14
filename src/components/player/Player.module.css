@@ -104,7 +104,7 @@
 }
 .volRange {
   width: 90px;
-  accent-color: var(--gold);
+  accent-color: var(--accent);
 }
 .softError {
   position: absolute;
@@ -135,7 +135,7 @@
   text-align: center;
 }
 .onDark .time {
-  color: rgba(246, 240, 228, 0.8);
+  color: rgba(255, 255, 255, 0.8);
 }
 .rangeWrap {
   position: relative;
@@ -151,10 +151,10 @@
   right: 0;
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--gold) var(--pct), var(--sep) var(--pct), var(--sep) var(--buf), var(--fill) var(--buf));
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--sep) var(--pct), var(--sep) var(--buf), var(--fill) var(--buf));
 }
 .onDark .rangeWrap::before {
-  background: linear-gradient(to right, var(--gold) var(--pct), rgba(255, 255, 255, 0.35) var(--pct), rgba(255, 255, 255, 0.35) var(--buf), rgba(255, 255, 255, 0.18) var(--buf));
+  background: linear-gradient(to right, var(--accent) var(--pct), rgba(255, 255, 255, 0.35) var(--pct), rgba(255, 255, 255, 0.35) var(--buf), rgba(255, 255, 255, 0.18) var(--buf));
 }
 .range {
   position: relative;
@@ -180,7 +180,7 @@
   height: 14px;
   margin-top: -5px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--accent);
   border: 0;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
@@ -188,7 +188,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--accent);
   border: 0;
 }
 .seekCompact .range::-webkit-slider-thumb {
@@ -206,7 +206,7 @@
 .line span {
   display: block;
   height: 100%;
-  background: var(--gold);
+  background: var(--accent);
 }
 
 /* Menus */
@@ -230,7 +230,7 @@
   font-variant-numeric: tabular-nums;
 }
 .activeIcon {
-  color: var(--gold-text);
+  color: var(--accent-text);
 }
 .pop {
   position: absolute;

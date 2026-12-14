@@ -25,8 +25,8 @@
   gap: 4px;
   padding: 3px 7px;
   border-radius: 6px;
-  background: rgba(22, 19, 14, 0.78);
-  color: #f6f0e4;
+  background: rgba(0, 0, 0, 0.78);
+  color: #ffffff;
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -40,11 +40,12 @@
   padding: 0 8px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
-  background: var(--gold);
-  color: var(--on-gold);
+  border-radius: 8px;
+  background: var(--chip-on);
+  color: var(--chip-on-text);
   font-weight: 800;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 .progress {
   position: absolute;
@@ -57,7 +58,7 @@
 .progress span {
   display: block;
   height: 100%;
-  background: var(--gold);
+  background: var(--accent);
 }
 .play {
   position: absolute;
@@ -68,8 +69,8 @@
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: var(--gold);
-  color: var(--on-gold);
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
   box-shadow: var(--shadow-sm);
   opacity: 0;
   transform: translateY(4px);
@@ -122,7 +123,7 @@
   width: 26px;
   text-align: center;
   font-weight: 700;
-  color: var(--gold-text);
+  color: var(--label);
   font-variant-numeric: tabular-nums;
   flex: none;
 }
@@ -196,7 +197,7 @@
   min-width: 0;
 }
 .church:hover {
-  border-color: var(--gold);
+  background: var(--fill2);
 }
 .church .personName {
   margin: 0;
@@ -207,6 +208,6 @@
   min-width: 0;
 }
 .verified {
-  color: var(--gold-text);
+  color: var(--verified);
   vertical-align: -2px;
 }
