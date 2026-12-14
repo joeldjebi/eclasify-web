@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatCount } from "@/lib/format";
+import { actionLabel, formatCount } from "@/lib/format";
 import { messageOf } from "@/lib/errors";
 import { useSession } from "@/lib/client/hooks";
 import { patchCurrent, getPlayerState } from "@/lib/client/player";
@@ -62,13 +62,25 @@ export function LikeButton({
       setBusy(false);
     }
   };
+  const label = actionLabel("J’aime", count, "J’aime", "J’aime");
   return (
-    <button type="button" className={`${styles.action} ${dark ? styles.dark : ""}`} aria-pressed={liked} onClick={click}>
-      <Icon name="thumbUp" filled={liked} size={20} className={liked ? styles.liked : undefined} />
-      <span>{count > 0 ? formatCount(count) : "J'aime"}</span>
-      <span className="sr-only">{liked ? " (vous aimez ce message)" : ""}</span>
+    <button
+      type="button"
+      className={`${styles.action} ${dark ? styles.dark : ""}`}
+      aria-pressed={liked}
+      aria-label={label}
+      title={liked ? "Je n’aime plus" : "J’aime"}
+      onClick={click}
+    >
+      <Icon name="heart" filled={liked} size={20} className={liked ? styles.liked : undefined} />
+      <CountText n={count} />
     </button>
   );
+}
+
+/** Compteur visible d'une pastille (masqué à 0 : l'icône seule suffit). */
+export function CountText({ n }: { n: number | null | undefined }) {
+  return n && n > 0 ? <span aria-hidden="true">{formatCount(n)}</span> : null;
 }
 
 export function FollowButton({
@@ -120,8 +132,23 @@ export function FollowButton({
   );
 }
 
-/** Partager : lien suivi créé par l'API (/s/<code>), sinon lien de la page. */
-export function ShareButton({ teachingId, title, dark = false }: { teachingId: string; title: string; dark?: boolean }) {
+/**
+ * Partager : lien suivi créé par l'API (/s/<code>), sinon lien de la page.
+ * `count` : partages déjà comptés ; `onShared` est appelé après chaque lien créé (compteur optimiste +1).
+ */
+export function ShareButton({
+  teachingId,
+  title,
+  count = 0,
+  onShared,
+  dark = false,
+}: {
+  teachingId: string;
+  title: string;
+  count?: number;
+  onShared?: () => void;
+  dark?: boolean;
+}) {
   const fallback = `${SITE_URL}/t/${teachingId}`;
   const link = async (channel: "WHATSAPP" | "FACEBOOK" | "COPY" | "OTHER") => {
     try {
@@ -129,6 +156,7 @@ export function ShareButton({ teachingId, title, dark = false }: { teachingId: s
         method: "POST",
         body: { channel, deviceId: getDeviceId() },
       });
+      onShared?.();
       return r.url || fallback;
     } catch {
       return fallback;
@@ -166,13 +194,14 @@ export function ShareButton({ teachingId, title, dark = false }: { teachingId: s
   const canNative = typeof navigator !== "undefined" && typeof navigator.share === "function";
   return (
     <Popover
-      label="Partager"
+      label={actionLabel("Partager", count, "partage", "partages")}
+      title="Partager"
       up={false}
       align="left"
       button={
         <span className={`${styles.action} ${dark ? styles.dark : ""}`}>
           <Icon name="share" size={20} />
-          <span>Partager</span>
+          <CountText n={count} />
         </span>
       }
     >

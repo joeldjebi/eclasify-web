@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- fond flouté de la pochette (lien signé déjà redimensionné) */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatClock, formatCount, formatDuration, formatListens, formatRelative, plural, seriesLabel } from "@/lib/format";
+import { actionLabel, formatClock, formatDuration, formatListens, formatRelative, plural, seriesLabel } from "@/lib/format";
 import { useMounted, usePlayer, useSession } from "@/lib/client/hooks";
 import { play, setAudioOnly, skip, toggle } from "@/lib/client/player";
 import { api } from "@/lib/client/session";
@@ -10,7 +10,7 @@ import { getLocalProgress } from "@/lib/client/storage";
 import { resumePosition } from "@/lib/playback-rules";
 import type { Teaching } from "@/lib/types";
 import { Avatar, Cover } from "./Cover";
-import { FollowButton, LikeButton, ShareButton } from "./Engagement";
+import { CountText, FollowButton, LikeButton, ShareButton } from "./Engagement";
 import { Icon } from "./Icon";
 import { SleepMenu, SpeedMenu } from "./player/Menus";
 import { Seekbar } from "./player/Seekbar";
@@ -181,11 +181,21 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
             </div>
             <div className={styles.actions}>
               <LikeButton teachingId={t.id} liked={t.likedByMe} count={t.likeCount} onChange={(liked, likeCount) => setT((o) => ({ ...o, likedByMe: liked, likeCount }))} />
-              <ShareButton teachingId={t.id} title={t.title} />
+              <ShareButton
+                teachingId={t.id}
+                title={t.title}
+                count={t.shareCount ?? 0}
+                onShared={() => setT((o) => ({ ...o, shareCount: (o.shareCount ?? 0) + 1 }))}
+              />
               {t.commentsEnabled ? (
-                <a href="#commentaires-section" className={styles.action}>
+                <a
+                  href="#commentaires-section"
+                  className={styles.action}
+                  aria-label={actionLabel("Commenter", t.commentCount, "commentaire", "commentaires")}
+                  title="Commenter"
+                >
                   <Icon name="comment" size={20} />
-                  {t.commentCount > 0 ? formatCount(t.commentCount) : "Commenter"}
+                  <CountText n={t.commentCount} />
                 </a>
               ) : null}
             </div>

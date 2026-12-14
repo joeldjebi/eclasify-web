@@ -61,6 +61,10 @@ export interface Teaching {
   likeCount: number;
   likedByMe: boolean;
   commentCount: number;
+  /** Liens de partage créés (équipe de l'église exclue). Facultatif pour rester robuste face à une API plus ancienne. */
+  shareCount?: number;
+  /** Personnes distinctes ayant téléchargé le message hors ligne (équipe exclue). Facultatif, comme shareCount. */
+  downloadCount?: number;
   /**
    * Écoutes qualifiées depuis la publication (≥ 25 % ou 10 min, une par auditeur et par jour,
    * équipe de l'église exclue). Facultatif : absent tant que l'API en production ne l'envoie pas.

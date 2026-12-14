@@ -9,12 +9,15 @@ import styles from "./Player.module.css";
 /** Petit menu déroulant accessible (Échap pour fermer, clic extérieur). */
 export function Popover({
   label,
+  title,
   button,
   children,
   align = "right",
   up = true,
 }: {
   label: string;
+  /** Info-bulle facultative du bouton. */
+  title?: string;
   button: React.ReactNode;
   children: (close: () => void) => React.ReactNode;
   align?: "left" | "right";
@@ -37,7 +40,7 @@ export function Popover({
   }, [open]);
   return (
     <div className={styles.popWrap} ref={ref}>
-      <button type="button" className={styles.popBtn} aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className={styles.popBtn} aria-label={label} title={title} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {button}
       </button>
       {open ? (

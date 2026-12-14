@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatClock, formatCount, formatDuration, formatRelative, greeting, initials, truncate } from "../format";
+import { actionLabel, formatAmount, formatClock, formatCount, formatDuration, formatRelative, greeting, initials, truncate } from "../format";
 
 describe("formatClock", () => {
   it("affiche minutes:secondes et heures", () => {
@@ -23,11 +23,40 @@ describe("formatDuration", () => {
 });
 
 describe("formatCount", () => {
-  it("compacte les grands nombres à la française", () => {
-    expect(formatCount(950)).toBe("950");
+  it("compacte les grands nombres à la française (arrondi, comme l’app)", () => {
+    expect(formatCount(0)).toBe("0");
+    expect(formatCount(12)).toBe("12");
+    expect(formatCount(999)).toBe("999");
+    expect(formatCount(1000)).toBe("1 k");
     expect(formatCount(1250)).toBe("1,3 k");
+    expect(formatCount(1299)).toBe("1,3 k");
+    expect(formatCount(9999)).toBe("10 k");
     expect(formatCount(12000)).toBe("12 k");
+    expect(formatCount(12_900)).toBe("12,9 k");
+    expect(formatCount(999_999)).toBe("1 M");
+    expect(formatCount(1_000_000)).toBe("1 M");
+    expect(formatCount(1_200_000)).toBe("1,2 M");
     expect(formatCount(2_500_000)).toBe("2,5 M");
+    expect(formatCount(12_345_678)).toBe("12,3 M");
+  });
+
+  it("reste robuste face aux valeurs absentes ou invalides", () => {
+    expect(formatCount(undefined)).toBe("0");
+    expect(formatCount(null)).toBe("0");
+    expect(formatCount(-5)).toBe("0");
+    expect(formatCount(Number.NaN)).toBe("0");
+  });
+});
+
+describe("actionLabel", () => {
+  it("nomme l'action et accorde le compteur", () => {
+    expect(actionLabel("Partager", 0, "partage", "partages")).toBe("Partager");
+    expect(actionLabel("Partager", undefined, "partage", "partages")).toBe("Partager");
+    expect(actionLabel("Partager", 1, "partage", "partages")).toBe("Partager, 1 partage");
+    expect(actionLabel("Partager", 12, "partage", "partages")).toBe("Partager, 12 partages");
+    expect(actionLabel("Télécharger", 1, "téléchargement", "téléchargements")).toBe("Télécharger, 1 téléchargement");
+    expect(actionLabel("J’aime", 3, "J’aime", "J’aime")).toBe("J’aime, 3 J’aime");
+    expect(actionLabel("Partager", 1250, "partage", "partages")).toBe("Partager, 1,3 k partages");
   });
 });
 
