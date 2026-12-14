@@ -4,6 +4,7 @@
  * Une API injoignable ne casse jamais la page : on renvoie `null` et la page affiche un état doux.
  */
 import { serverApiBase } from "./bff/core";
+import type { LivePublic } from "./lives";
 import { isShortTeaching } from "./rows";
 import type {
   CommentsPage,
@@ -101,6 +102,18 @@ export const getCountries = () => serverGet<Country[]>("countries", 3600);
 
 export const getComments = (id: string) =>
   serverGet<CommentsPage>(`catalog/teachings/${encodeURIComponent(id)}/comments?sort=top`, 30);
+
+// ── Lives (cache court : le temps réel complète côté navigateur) ──
+export const LIVE_REVALIDATE = 30;
+
+/** `revalidate` : l'accueil garde son cache de 2 min (la rangée « En direct » se recharge côté navigateur). */
+export const getLives = (status?: "LIVE" | "SCHEDULED", revalidate: number = LIVE_REVALIDATE) =>
+  serverGet<{ items: LivePublic[] }>(`lives${qs({ status })}`, revalidate);
+
+export const getLive = (id: string) => serverGet<LivePublic>(`lives/${encodeURIComponent(id)}`, LIVE_REVALIDATE);
+
+export const getOrganizationLives = (orgId: string) =>
+  serverGet<{ items: LivePublic[] }>(`organizations/${encodeURIComponent(orgId)}/lives`, LIVE_REVALIDATE);
 
 /** Identifiant valide pour les routes /catalog/…/:id (évite un appel inutile). */
 export function isUuid(s: string): boolean {

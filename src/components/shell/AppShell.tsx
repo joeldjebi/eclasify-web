@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { closeDrawer, useSidebar } from "@/lib/client/sidebar";
+import { LiveNotifier } from "../live/LiveNotifier";
 import { PlayerBar } from "../player/PlayerBar";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
@@ -46,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <PlayerBar />
       <TabBar />
+      <LiveNotifier />
     </div>
   );
 }

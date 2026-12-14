@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatAmount } from "@/lib/format";
 import { addDemoSeed } from "@/lib/client/storage";
-import { amountProblem, demoReference, METHOD_COLORS, sortMethods } from "@/lib/seed";
-import type { Country, Teaching } from "@/lib/types";
+import { amountProblem, demoReference, METHOD_COLORS, sortMethods, type SeedTarget } from "@/lib/seed";
+import type { Country } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Icon } from "./Icon";
 import styles from "./SeedFlow.module.css";
@@ -21,7 +21,7 @@ import styles from "./SeedFlow.module.css";
 
 type Step = "form" | "pending" | "done";
 
-export function SeedFlow({ teaching, country }: { teaching: Teaching; country: Country | null }) {
+export function SeedFlow({ target, country }: { target: SeedTarget; country: Country | null }) {
   const symbol = country?.currencySymbol ?? "FCFA";
   const suggested = (country?.suggestedAmounts ?? ["500", "1000", "2000", "5000"]).map(Number).filter((n) => n > 0);
   const methods = sortMethods(country?.paymentMethods ?? []);
@@ -36,7 +36,7 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
   const total = custom ? Number(custom) : amount;
   const problem = amountProblem(total, country, symbol);
   const methodName = methods.find((m) => m.code === method)?.name ?? "Mobile money";
-  const org = teaching.branch.organization;
+  const org = { name: target.orgName };
 
   useEffect(() => {
     if (step !== "pending" || left <= 0) return;
@@ -47,7 +47,7 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
   const confirmDemo = () => {
     const ref = demoReference();
     setReference(ref);
-    addDemoSeed({ reference: ref, title: teaching.title, orgName: org.name, amount: total, symbol, method: methodName, at: new Date().toISOString() });
+    addDemoSeed({ reference: ref, title: target.title, orgName: org.name, amount: total, symbol, method: methodName, at: new Date().toISOString() });
     setStep("done");
   };
 
@@ -65,15 +65,15 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
           <dt>Bénéficiaire</dt>
           <dd>{org.name}</dd>
           <dt>Pour</dt>
-          <dd>{teaching.title}</dd>
+          <dd>{target.title}</dd>
           <dt>Moyen</dt>
           <dd>{methodName}</dd>
           <dt>Référence</dt>
           <dd>{reference}</dd>
         </dl>
         <p className={styles.demo}>Démonstration : aucun paiement réel n&apos;a été effectué.</p>
-        <Link href={`/t/${teaching.id}`} className="btn btn-primary btn-lg">
-          Reprendre l&apos;écoute
+        <Link href={target.backHref} className="btn btn-primary btn-lg">
+          {target.backLabel}
         </Link>
       </div>
     );
@@ -129,11 +129,11 @@ export function SeedFlow({ teaching, country }: { teaching: Teaching; country: C
     >
       <div className={styles.head}>
         <div style={{ width: 64, flex: "none" }}>
-          <Cover src={teaching.coverUrl} title={teaching.title} />
+          <Cover src={target.coverUrl} title={target.title} />
         </div>
         <div style={{ minWidth: 0 }}>
-          <p className={styles.kicker}>Semer pour ce message</p>
-          <h1 className={styles.titleSm}>{teaching.title}</h1>
+          <p className={styles.kicker}>{target.kicker}</p>
+          <h1 className={styles.titleSm}>{target.title}</h1>
           <p className="muted" style={{ fontSize: 14 }}>
             Au bénéfice de {org.name}
           </p>

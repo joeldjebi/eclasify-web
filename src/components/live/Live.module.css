@@ -1,0 +1,277 @@
+/* Lives : cartes, badge LIVE (seul rouge accepté de l'interface), lecteur, page église. */
+
+/* ── Badges ── */
+.badgeLive {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: #e11d2a;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.badgeLive::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badgeLive::before {
+    animation: none;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.badgeSoon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.badgeEnded {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--label2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ── Carte ── */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.card:hover .thumb,
+.card:focus-visible .thumb {
+  box-shadow: var(--shadow);
+}
+.thumbLogo {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+}
+.thumbBadge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+}
+.thumbPlatform {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+}
+.cardMeta {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cardSub {
+  font-size: 13px;
+  color: var(--label2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Bouton « Me prévenir » ── */
+.alertNote {
+  font-size: 13px;
+  color: var(--label2);
+}
+.headAction {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Page /live/[id] ── */
+.watch {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px var(--gutter) 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #000;
+}
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+}
+.stageTitle {
+  font-size: clamp(18px, 2.6vw, 26px);
+  font-weight: 700;
+  max-width: 34ch;
+}
+.stageText {
+  font-size: 15px;
+  opacity: 0.9;
+  max-width: 44ch;
+}
+.stage :global(.btn-soft) {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0e1116;
+}
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.title {
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 700;
+}
+.ownerRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.owner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+}
+.ownerName {
+  font-weight: 600;
+}
+.ownerSub {
+  display: block;
+  font-size: 13px;
+  color: var(--label2);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.desc {
+  background: var(--fill);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  font-size: 14px;
+  white-space: pre-line;
+}
+.statusLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--label2);
+}
+
+/* ── Page église ── */
+.churchLives {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.churchHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.liveLink {
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

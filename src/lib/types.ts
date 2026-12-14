@@ -146,9 +146,15 @@ export interface OrganizationCard extends OrgRef {
   followerCount: number;
   followedByMe: boolean;
   verified?: boolean;
+  /** Un live est en cours (facultatif : absent sur une API plus ancienne). */
+  isLive?: boolean;
 }
 
 export interface OrganizationDetail extends OrganizationCard {
+  /** Chaînes de l'église (liens publics), null si non renseignées. */
+  youtubeChannelUrl?: string | null;
+  facebookPageUrl?: string | null;
+  tiktokUsername?: string | null;
   branches: { id: string; name: string; city: string | null; parentId: string | null }[];
   preachers: PreacherRef[];
   series: SeriesCard[];

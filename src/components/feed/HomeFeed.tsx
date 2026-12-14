@@ -6,9 +6,11 @@ import { capRow } from "@/lib/rows";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress } from "@/lib/client/storage";
+import type { LivePublic } from "@/lib/lives";
 import type { Featured, Follows, HistoryItem, Page, Teaching, Theme } from "@/lib/types";
 import { Avatar, Cover } from "../Cover";
 import { Icon, type IconName } from "../Icon";
+import { LiveRow } from "../live/LiveRow";
 import { SeeAllTile, TitleLink } from "../SeeAll";
 import { ChipsBar, type Chip } from "./ChipsBar";
 import { audienceLabel, SkeletonCard, VideoCard } from "./VideoCard";
@@ -192,6 +194,7 @@ export function HomeFeed({
   shortsTotal = null,
   trending = [],
   collections,
+  lives = [],
   renderedAt,
 }: {
   seed: string;
@@ -203,6 +206,8 @@ export function HomeFeed({
   /** Tendances de la semaine (11 au plus : le 11e signale qu'il y en a d'autres) */
   trending?: Teaching[];
   collections: Collection[];
+  /** Lives en cours et programmés (rangée « En direct », masquée s'il n'y en a pas) */
+  lives?: LivePublic[];
   renderedAt: string;
 }) {
   const s = useSession();
@@ -325,6 +330,7 @@ export function HomeFeed({
     <div className={styles.feed}>
       <ChipsBar chips={chips} active={filter} onChange={choose} />
       <div className={styles.body}>
+        {isAll ? <LiveRow initial={lives} /> : null}
         {isAll && resume.length > 0 ? (
           <RowSection id="reprendre" title="Reprendre la lecture" icon="history" href="/bibliotheque" items={resume} progress={progress} now={now} />
         ) : null}

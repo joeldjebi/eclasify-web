@@ -1,5 +1,6 @@
 /** Règles de la semence (montants, référence), partagées et testées. */
-import type { Country, PaymentMethod } from "./types";
+import type { LivePublic } from "./lives";
+import type { Country, PaymentMethod, Teaching } from "./types";
 
 const ORDER = ["ORANGE_MONEY", "MTN_MOMO", "MOOV_MONEY", "WAVE"];
 
@@ -36,3 +37,36 @@ export const METHOD_COLORS: Record<string, string> = {
   MOOV_MONEY: "#0066B3",
   WAVE: "#1DC8F2",
 };
+
+/** Ce pour quoi le fidèle sème : un message ou un live (même parcours, même église bénéficiaire). */
+export interface SeedTarget {
+  title: string;
+  orgName: string;
+  coverUrl: string | null;
+  /** « Semer pour ce message », « Semer pendant ce live » */
+  kicker: string;
+  backHref: string;
+  backLabel: string;
+}
+
+export function teachingSeedTarget(t: Teaching): SeedTarget {
+  return {
+    title: t.title,
+    orgName: t.branch.organization.name,
+    coverUrl: t.coverUrl ?? null,
+    kicker: "Semer pour ce message",
+    backHref: `/t/${t.id}`,
+    backLabel: "Reprendre l'écoute",
+  };
+}
+
+export function liveSeedTarget(l: LivePublic): SeedTarget {
+  return {
+    title: l.title,
+    orgName: l.org.name,
+    coverUrl: l.org.logoUrl,
+    kicker: l.status === "LIVE" ? "Semer pendant ce live" : "Semer pour ce live",
+    backHref: `/live/${l.id}`,
+    backLabel: l.status === "LIVE" ? "Revenir au direct" : "Revenir au live",
+  };
+}

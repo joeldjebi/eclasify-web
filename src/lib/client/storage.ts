@@ -11,6 +11,7 @@ const K = {
   theme: "ecl.theme",
   seeds: "ecl.demoSeeds",
   likes: "ecl.guestLikes",
+  liveAlerts: "ecl.liveAlerts",
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -126,4 +127,44 @@ export function getDemoSeeds(): DemoSeed[] {
 }
 export function addDemoSeed(s: DemoSeed) {
   write(K.seeds, [s, ...getDemoSeeds()].slice(0, 100));
+}
+
+// ── « Me prévenir » : églises dont le fidèle veut être averti quand un live commence ──
+const alertListeners = new Set<() => void>();
+const EMPTY_ALERTS: string[] = [];
+let alertsCache: { raw: string | null; list: string[] } | null = null;
+
+/** Liste locale des églises à surveiller (identifiants d'organisation). Référence stable tant qu'elle ne change pas. */
+export function getLiveAlertOrgs(): string[] {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(K.liveAlerts);
+  } catch {
+    return EMPTY_ALERTS;
+  }
+  if (alertsCache && alertsCache.raw === raw) return alertsCache.list;
+  let list = EMPTY_ALERTS;
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) list = parsed.filter((x): x is string => typeof x === "string").slice(0, 200);
+  } catch {
+    // Valeur abîmée : on repart d'une liste vide
+  }
+  alertsCache = { raw, list };
+  return list;
+}
+
+export function setLiveAlertOrgs(list: string[]) {
+  write(K.liveAlerts, list.slice(-200));
+  alertListeners.forEach((l) => l());
+}
+
+export function subscribeLiveAlerts(l: () => void): () => void {
+  alertListeners.add(l);
+  const onStorage = (e: StorageEvent) => e.key === K.liveAlerts && l();
+  window.addEventListener("storage", onStorage);
+  return () => {
+    alertListeners.delete(l);
+    window.removeEventListener("storage", onStorage);
+  };
 }

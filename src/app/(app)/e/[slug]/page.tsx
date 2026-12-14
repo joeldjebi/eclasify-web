@@ -6,9 +6,13 @@ import { Avatar } from "@/components/Cover";
 import { Icon } from "@/components/Icon";
 import { ProfileFollow } from "@/components/ProfileFollow";
 import { Grid } from "@/components/Shelf";
+import { ChurchLiveBadge, ChurchLives } from "@/components/live/ChurchLives";
+import { LiveAlertButton } from "@/components/live/LiveAlertButton";
 import styles from "@/components/Page.module.css";
-import { getOrganization, getTeachings } from "@/lib/api-server";
+import liveStyles from "@/components/live/Live.module.css";
+import { getOrganization, getOrganizationLives, getTeachings } from "@/lib/api-server";
 import { truncate } from "@/lib/format";
+import { safeExternalUrl, tiktokProfileUrl, visibleLives } from "@/lib/lives";
 
 type Props = { params: Promise<{ slug: string }> };
 export const revalidate = 120;
@@ -33,7 +37,14 @@ export default async function ChurchPage({ params }: Props) {
   if (!valid(slug)) notFound();
   const o = await getOrganization(slug);
   if (!o) notFound();
-  const teachings = await getTeachings({ organizationId: o.id, limit: 48 });
+  const [teachings, livesRes] = await Promise.all([getTeachings({ organizationId: o.id, limit: 48 }), getOrganizationLives(o.id)]);
+  const lives = livesRes?.items ?? [];
+  const hasLives = visibleLives(lives, new Date(), Number.POSITIVE_INFINITY).length > 0;
+  const channels = [
+    { key: "youtube", label: "YouTube", icon: "youtube" as const, href: safeExternalUrl(o.youtubeChannelUrl) },
+    { key: "facebook", label: "Facebook", icon: "facebook" as const, href: safeExternalUrl(o.facebookPageUrl) },
+    { key: "tiktok", label: "TikTok", icon: "tiktok" as const, href: tiktokProfileUrl(o.tiktokUsername) },
+  ].filter((c) => c.href);
   const items = (teachings?.items ?? []).filter((t) => t.mediaKind);
   const ratio = ratioFor(items);
   const cities = [...new Set(o.branches.map((b) => b.city ?? b.name))].join(" · ");
@@ -45,7 +56,9 @@ export default async function ChurchPage({ params }: Props) {
           <span className={styles.profileKicker}>
             Église vérifiée <Icon name="verified" size={14} filled className="verified" />
           </span>
-          <h1 className={styles.profileName}>{o.name}</h1>
+          <h1 className={styles.profileName}>
+            {o.name} <ChurchLiveBadge orgId={o.id} initial={lives} isLive={!!o.isLive} />
+          </h1>
           {cities ? <p className="muted">{cities}</p> : null}
           <div className={styles.profileActions}>
             <ProfileFollow kind="organizations" id={o.id} detailPath={`catalog/organizations/${o.slug}`} followerCount={o.followerCount} />
@@ -54,16 +67,20 @@ export default async function ChurchPage({ params }: Props) {
                 <Icon name="seed" size={18} /> Semer
               </Link>
             ) : null}
+            <LiveAlertButton orgId={o.id} orgName={o.name} />
           </div>
         </div>
       </header>
 
       <nav className={styles.tabs} aria-label="Sections">
+        {hasLives ? <a href="#lives" className="chip">Lives</a> : null}
         {items.length > 0 ? <a href="#messages" className="chip">Messages</a> : null}
         {o.series.length > 0 ? <a href="#series" className="chip">Séries</a> : null}
         {o.preachers.length > 0 ? <a href="#pasteurs" className="chip">Pasteurs</a> : null}
         <a href="#a-propos" className="chip">À propos</a>
       </nav>
+
+      <ChurchLives orgId={o.id} initial={lives} />
 
       {items.length > 0 ? (
         <section id="messages" className="section" aria-labelledby="m-t">
@@ -113,6 +130,15 @@ export default async function ChurchPage({ params }: Props) {
           <p className="muted" style={{ marginTop: 10 }}>
             {o.branches.length > 1 ? "Églises locales" : "Église locale"} : {o.branches.map((b) => `${b.name}${b.city && b.city !== b.name ? ` (${b.city})` : ""}`).join(", ")}
           </p>
+        ) : null}
+        {channels.length > 0 ? (
+          <div className={liveStyles.channels} aria-label="Chaînes de l'église">
+            {channels.map((c) => (
+              <a key={c.key} href={c.href!} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm">
+                <Icon name={c.icon} size={18} /> {c.label}
+              </a>
+            ))}
+          </div>
         ) : null}
       </section>
     </div>

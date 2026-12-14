@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HomeFeed } from "@/components/feed/HomeFeed";
 import { FEED_PAGE_SIZE } from "@/lib/layout";
-import { getFeatured, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
+import { getFeatured, getLives, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
 import { ROW_MAX } from "@/lib/rows";
 
 export const revalidate = 120;
@@ -20,13 +20,15 @@ function daySeed(now: Date) {
 export default async function Accueil() {
   const now = new Date();
   const seed = daySeed(now);
-  const [first, featured, themes, shorts, trending] = await Promise.all([
+  const [first, featured, themes, shorts, trending, lives] = await Promise.all([
     getTeachings({ seed, page: 1, limit: FEED_PAGE_SIZE }),
     getFeatured(),
     getThemes(),
     getShortTeachings(`${seed}-courts`),
     // Un de plus que la rangée : signale qu'il y en a d'autres (tuile « Voir tout »)
     getRankings("trending", 7, ROW_MAX + 1),
+    // Rangée « En direct » : lives en cours et programmés (7 jours), complétée en temps réel
+    getLives(undefined, revalidate),
   ]);
 
   return (
@@ -40,6 +42,7 @@ export default async function Accueil() {
         shortsTotal={shorts?.complete ? shorts.items.length : null}
         trending={(trending?.items ?? []).filter((t) => t.mediaKind)}
         collections={(featured?.collections ?? []).filter((c) => c.items.some((t) => t.mediaKind))}
+        lives={lives?.items ?? []}
         renderedAt={now.toISOString()}
       />
     </>

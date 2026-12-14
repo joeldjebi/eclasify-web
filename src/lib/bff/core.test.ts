@@ -53,6 +53,16 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("DELETE", "catalog/teachings")).toBe(false);
     expect(isProxyAllowed("PATCH", "organizations/abc")).toBe(false);
   });
+  it("autorise la lecture des lives (et rien d'autre)", () => {
+    expect(isProxyAllowed("GET", "lives")).toBe(true);
+    expect(isProxyAllowed("GET", "lives/3f2c9a1e-0000-4000-8000-000000000001")).toBe(true);
+    expect(isProxyAllowed("GET", "organizations/3f2c9a1e-0000-4000-8000-000000000001/lives")).toBe(true);
+    expect(isProxyAllowed("POST", "lives")).toBe(false);
+    expect(isProxyAllowed("DELETE", "lives/abc")).toBe(false);
+    expect(isProxyAllowed("GET", "lives/abc/admin")).toBe(false);
+    expect(isProxyAllowed("GET", "organizations/abc")).toBe(false);
+    expect(isProxyAllowed("GET", "organizations/abc/members")).toBe(false);
+  });
 });
 
 describe("en-têtes transmis à l'API", () => {
