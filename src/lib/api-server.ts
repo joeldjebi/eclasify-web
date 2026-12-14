@@ -4,6 +4,7 @@
  * Une API injoignable ne casse jamais la page : on renvoie `null` et la page affiche un état doux.
  */
 import { serverApiBase } from "./bff/core";
+import { isShortTeaching } from "./rows";
 import type {
   CommentsPage,
   Country,
@@ -55,6 +56,29 @@ export const getTeachings = (p: Record<string, string | number | undefined> = {}
 
 export const getRankings = (type: RankingType, days = 7, limit = 20, extra: Record<string, string | undefined> = {}) =>
   serverGet<Rankings>(`catalog/rankings${qs({ type, days, limit, ...extra })}`);
+
+/** Pages parcourues au plus pour trouver les courts messages (100 par page, plafond de l'API). */
+const SHORTS_SCAN_PAGES = 5;
+
+/**
+ * Courts messages (< 10 min). L'API n'ayant pas de filtre de durée, on parcourt le catalogue
+ * (500 messages au plus, pages mises en cache) et on filtre ici. `complete` : tout le catalogue a été vu,
+ * donc `items.length` est le total exact. Avec `seed` : ordre aléatoire stable, sinon les plus récents.
+ */
+export async function getShortTeachings(seed?: string): Promise<{ items: Teaching[]; complete: boolean } | null> {
+  const first = await getTeachings({ seed, page: 1, limit: 100 });
+  if (!first) return null;
+  const pages = Math.min(SHORTS_SCAN_PAGES, Math.ceil(first.total / 100));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => getTeachings({ seed, page: i + 2, limit: 100 })));
+  const seen = new Set<string>();
+  const items: Teaching[] = [];
+  for (const t of [first, ...rest].flatMap((p) => p?.items ?? [])) {
+    if (seen.has(t.id) || !isShortTeaching(t)) continue;
+    seen.add(t.id);
+    items.push(t);
+  }
+  return { items, complete: first.total <= pages * 100 && rest.every(Boolean) };
+}
 
 export const getFeatured = () => serverGet<Featured>("catalog/featured");
 

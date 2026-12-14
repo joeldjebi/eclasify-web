@@ -271,6 +271,11 @@
   border: 1px solid var(--sep);
   box-shadow: var(--shadow);
 }
+/* Rangée horizontale (défilement = découpe verticale) : le menu s'ouvre vers le haut, sur la vignette */
+.rowTrack .menu {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
 .menuItem {
   width: 100%;
   display: flex;
@@ -371,6 +376,41 @@
 @media (min-width: 1280px) {
   .shorts {
     grid-auto-columns: calc((100% - 5 * 16px) / 6);
+  }
+}
+/* Rangée horizontale de cartes 16:9 (Reprendre, Tendances, collections) : mêmes largeurs que la grille */
+.rowTrack {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 82%;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding-bottom: 8px;
+}
+.rowTrack > * {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (min-width: 640px) {
+  .rowTrack {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .rowTrack {
+    grid-auto-columns: calc((100% - 2 * 16px) / 3);
+  }
+}
+@media (min-width: 1280px) {
+  .rowTrack {
+    grid-auto-columns: calc((100% - 3 * 16px) / 4);
+  }
+}
+@media (min-width: 1680px) {
+  .rowTrack {
+    grid-auto-columns: calc((100% - 4 * 16px) / 5);
   }
 }
 .short {
@@ -515,5 +555,12 @@
   }
   .special .grid {
     margin: 0 -12px;
+  }
+  /* Dans une rangée horizontale, les cartes gardent leurs coins arrondis */
+  .rowTrack .thumb {
+    border-radius: 12px;
+  }
+  .rowTrack .details {
+    padding: 0 32px 0 0;
   }
 }

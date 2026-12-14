@@ -1,18 +1,19 @@
-import Link from "next/link";
+import { TitleLink } from "./SeeAll";
 import styles from "./Shelf.module.css";
 
-/** Étagère horizontale (défilement natif, accrochage) ; cartes de taille uniforme. */
+/**
+ * Étagère horizontale (défilement natif, accrochage) ; cartes de taille uniforme.
+ * Avec `href`, le titre devient « Titre › » vers la page dédiée.
+ */
 export function Shelf({
   title,
   href,
-  linkLabel = "Tout voir",
   children,
   size = "md",
   id,
 }: {
   title: string;
   href?: string;
-  linkLabel?: string;
   children: React.ReactNode;
   size?: "sm" | "md" | "lg" | "wide" | "person";
   id?: string;
@@ -22,13 +23,8 @@ export function Shelf({
     <section className="section" aria-labelledby={headingId}>
       <div className="section-head">
         <h2 id={headingId} className="section-title">
-          {title}
+          {href ? <TitleLink href={href}>{title}</TitleLink> : title}
         </h2>
-        {href ? (
-          <Link href={href} className="section-link">
-            {linkLabel}
-          </Link>
-        ) : null}
       </div>
       <div className={`${styles.track} ${styles[size]}`} role="list">
         {children}

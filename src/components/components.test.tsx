@@ -5,7 +5,8 @@ import type { Teaching } from "@/lib/types";
 import { ratioFor, TeachingCard } from "./Cards";
 import { Cover } from "./Cover";
 import { EmptyState } from "./EmptyState";
-import { statsLine, VideoCard } from "./feed/VideoCard";
+import { audienceLabel, statsLine, VideoCard } from "./feed/VideoCard";
+import { SeeAllTile, TitleLink } from "./SeeAll";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; prefetch?: boolean }) => (
@@ -96,5 +97,58 @@ describe("cartes", () => {
     const now = new Date("2026-12-14T01:40:47.537Z");
     const ranked = { ...teaching(), metrics: { listeners: 1234, score: 1, likes: 2, openedShares: 0 } } as Teaching;
     expect(statsLine(ranked, now)).toBe("1,2 k écoutes · hier");
+  });
+
+  it("ligne de statistiques : écoutes qualifiées (listenCount) au format compact", () => {
+    const now = new Date("2026-12-16T01:40:47.537Z");
+    expect(statsLine(teaching({ listenCount: 1234 }), now)).toBe("1,2 k écoutes · il y a 3 jours");
+    expect(statsLine(teaching({ listenCount: 1 }), now)).toBe("1 écoute · il y a 3 jours");
+    expect(statsLine(teaching({ listenCount: 2_500_000 }), now)).toBe("2,5 M écoutes · il y a 3 jours");
+  });
+
+  it("0 écoute : la date seule (ni « 0 écoute », ni J'aime)", () => {
+    const now = new Date("2026-12-16T01:40:47.537Z");
+    expect(statsLine(teaching({ listenCount: 0, likeCount: 5 }), now)).toBe("il y a 3 jours");
+    expect(audienceLabel(teaching({ listenCount: 0 }))).toBe("");
+  });
+
+  it("listenCount prioritaire sur les métriques de période d'un classement", () => {
+    const ranked = { ...teaching({ listenCount: 980 }), metrics: { listeners: 12, score: 1, likes: 2, openedShares: 0 } } as Teaching;
+    expect(audienceLabel(ranked)).toBe("980 écoutes");
+  });
+
+  it("sans listenCount (ancienne API) : J'aime, puis rien", () => {
+    expect(audienceLabel(teaching())).toBe("2 j'aime");
+    expect(audienceLabel(teaching({ likeCount: 0 }))).toBe("");
+  });
+
+  it("carte : écoutes affichées sous le titre", () => {
+    const now = new Date("2026-12-16T01:40:47.537Z");
+    render(<VideoCard teaching={teaching({ listenCount: 1250 })} now={now} />);
+    expect(screen.getByText("1,3 k écoutes · il y a 3 jours")).toBeTruthy();
+  });
+});
+
+describe("rangées horizontales", () => {
+  it("titre « Titre › » cliquable vers la page dédiée", () => {
+    render(
+      <h2>
+        <TitleLink href="/courts">Courts messages</TitleLink>
+      </h2>,
+    );
+    const link = screen.getByRole("link", { name: "Courts messages" });
+    expect(link.getAttribute("href")).toBe("/courts");
+    expect(link.querySelector("svg")).toBeTruthy();
+  });
+
+  it("tuile « Voir tout » avec le total s'il est connu", () => {
+    const { rerender } = render(<SeeAllTile href="/collection/noel" total={42} label="Noël" />);
+    const link = screen.getByRole("link", { name: "Voir tout : Noël (42 messages)" });
+    expect(link.getAttribute("href")).toBe("/collection/noel");
+    expect(screen.getByText("Voir tout")).toBeTruthy();
+    expect(screen.getByText("42 messages")).toBeTruthy();
+    rerender(<SeeAllTile href="/tendances" total={null} label="Tendances" />);
+    expect(screen.getByRole("link", { name: "Voir tout : Tendances" })).toBeTruthy();
+    expect(screen.queryByText(/messages/)).toBeNull();
   });
 });

@@ -61,6 +61,11 @@ export interface Teaching {
   likeCount: number;
   likedByMe: boolean;
   commentCount: number;
+  /**
+   * Écoutes qualifiées depuis la publication (≥ 25 % ou 10 min, une par auditeur et par jour,
+   * équipe de l'église exclue). Facultatif : absent tant que l'API en production ne l'envoie pas.
+   */
+  listenCount?: number;
   series: SeriesRef | null;
   mediaKind: MediaKind | null;
   durationSec: number | null;

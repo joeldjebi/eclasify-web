@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- pochettes signées déjà redimensionnées par l'API (voir Cover.tsx) */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatClock, formatCount, formatRelative } from "@/lib/format";
+import { formatClock, formatCount, formatListens, formatRelative } from "@/lib/format";
 import { messageOf } from "@/lib/errors";
 import { api } from "@/lib/client/session";
 import { getDeviceId } from "@/lib/client/storage";
@@ -14,21 +14,26 @@ import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
 import styles from "./Feed.module.css";
 
-/** Écoutes connues (classements) : sinon on n'invente pas de chiffre. */
+/** Auditeurs de la période (éléments de classement) : repli quand `listenCount` est absent. */
 function listenersOf(t: Teaching): number | null {
   const m = (t as Teaching & { metrics?: { listeners?: number } }).metrics;
   return typeof m?.listeners === "number" ? m.listeners : null;
 }
 
-/** Ligne « 1,2 k écoutes · il y a 3 jours » (ou J'aime à défaut d'écoutes connues). */
-export function statsLine(t: Teaching, now?: Date): string {
+/**
+ * Audience d'un message : « 1,2 k écoutes » (écoutes qualifiées depuis la publication, `listenCount`),
+ * rien à 0 écoute. Sans `listenCount` (API plus ancienne) : auditeurs du classement, sinon J'aime.
+ */
+export function audienceLabel(t: Teaching): string {
+  if (typeof t.listenCount === "number") return formatListens(t.listenCount);
   const l = listenersOf(t);
-  const parts: string[] = [];
-  if (l !== null) parts.push(`${formatCount(l)} écoute${l > 1 ? "s" : ""}`);
-  else if (t.likeCount > 0) parts.push(`${formatCount(t.likeCount)} j'aime`);
-  const when = formatRelative(t.publishedAt, now);
-  if (when) parts.push(when);
-  return parts.join(" · ");
+  if (l !== null) return `${formatCount(l)} écoute${l > 1 ? "s" : ""}`;
+  return t.likeCount > 0 ? `${formatCount(t.likeCount)} j'aime` : "";
+}
+
+/** Ligne « 1,2 k écoutes · il y a 3 jours » (date seule à 0 écoute). */
+export function statsLine(t: Teaching, now?: Date): string {
+  return [audienceLabel(t), formatRelative(t.publishedAt, now)].filter(Boolean).join(" · ");
 }
 
 /** Vignette 16:9 : pochette large, sinon pochette carrée centrée sur une version floutée d'elle-même. */

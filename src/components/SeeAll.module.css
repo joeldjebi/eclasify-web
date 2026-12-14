@@ -1,0 +1,76 @@
+/* Titre « Titre › » et tuile « Voir tout » des rangées horizontales. */
+.titleLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: inherit;
+  border-radius: 8px;
+}
+.titleChevron {
+  flex: none;
+  color: var(--label2);
+  transition: transform 0.15s ease;
+}
+.titleLink:hover .titleChevron,
+.titleLink:focus-visible .titleChevron {
+  transform: translateX(3px);
+  color: var(--accent-text);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--label);
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  text-align: center;
+  transition: background 0.15s ease;
+}
+.tile:hover .box,
+.tile:focus-visible .box {
+  background: var(--fill2, var(--fill));
+}
+.wide .box {
+  aspect-ratio: 16 / 9;
+}
+.tall .box {
+  aspect-ratio: 9 / 16;
+}
+.square .box {
+  aspect-ratio: 1;
+}
+.round .box {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--accent-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease;
+}
+.tile:hover .circle {
+  transform: translateX(3px);
+}
+.label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.count {
+  font-size: 13px;
+  color: var(--label2);
+}

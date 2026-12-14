@@ -1,22 +1,21 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { formatCount } from "@/lib/format";
-import { gridColumns, interleaveRows } from "@/lib/layout";
+import { FEED_PAGE_SIZE as PAGE_SIZE, gridColumns, interleaveRows } from "@/lib/layout";
+import { capRow } from "@/lib/rows";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress } from "@/lib/client/storage";
 import type { Featured, Follows, HistoryItem, Page, Teaching, Theme } from "@/lib/types";
 import { Avatar, Cover } from "../Cover";
-import { Icon } from "../Icon";
+import { Icon, type IconName } from "../Icon";
+import { SeeAllTile, TitleLink } from "../SeeAll";
 import { ChipsBar, type Chip } from "./ChipsBar";
-import { SkeletonCard, VideoCard } from "./VideoCard";
+import { audienceLabel, SkeletonCard, VideoCard } from "./VideoCard";
 import styles from "./Feed.module.css";
 
-export const PAGE_SIZE = 24;
-
 type Collection = Featured["collections"][number];
-type Special = { kind: "shorts" } | { kind: "collection"; c: Collection };
+type Special = { kind: "shorts" } | { kind: "trending" } | { kind: "collection"; c: Collection };
 
 // ── Colonnes de la grille (mêmes seuils que Feed.module.css) ──
 function subscribeResize(cb: () => void) {
@@ -97,20 +96,27 @@ function useResume(): Teaching[] {
   return key ? guest : [];
 }
 
-function ShortsRow({ items }: { items: Teaching[] }) {
+function RowHead({ id, icon, title, href, sub }: { id: string; icon: IconName; title: string; href: string; sub?: string }) {
+  return (
+    <div className={styles.specialHead}>
+      <span className={styles.specialIcon}>
+        <Icon name={icon} size={20} />
+      </span>
+      <h2 id={id} className={styles.specialTitle}>
+        <TitleLink href={href}>{title}</TitleLink>
+      </h2>
+      {sub ? <span className={styles.specialSub}>{sub}</span> : null}
+    </div>
+  );
+}
+
+function ShortsRow({ items, total }: { items: Teaching[]; total: number | null }) {
+  const row = capRow(items, total);
   return (
     <section className={styles.special} aria-labelledby="courts-messages">
-      <div className={styles.specialHead}>
-        <span className={styles.specialIcon}>
-          <Icon name="bolt" size={20} />
-        </span>
-        <h2 id="courts-messages" className={styles.specialTitle}>
-          Courts messages
-        </h2>
-        <span className={styles.specialSub}>Une parole en moins de 10 minutes</span>
-      </div>
+      <RowHead id="courts-messages" icon="bolt" title="Courts messages" href="/courts" sub="Une parole en moins de 10 minutes" />
       <div className={styles.shorts} role="list">
-        {items.map((t) => (
+        {row.items.map((t) => (
           <Link key={t.id} href={`/t/${t.id}`} className={styles.short} role="listitem" prefetch={false}>
             <span className={styles.shortCover}>
               <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} rounded={false} />
@@ -121,37 +127,54 @@ function ShortsRow({ items }: { items: Teaching[] }) {
               </span>
             </span>
             <span className={styles.shortTitle}>{t.title}</span>
-            <span className={styles.metaSm}>
-              {t.likeCount > 0 ? `${formatCount(t.likeCount)} j'aime · ` : ""}
-              {t.mediaKind === "AUDIO" ? "Audio" : "Vidéo"}
-            </span>
+            <span className={styles.metaSm}>{[audienceLabel(t), t.mediaKind === "AUDIO" ? "Audio" : "Vidéo"].filter(Boolean).join(" · ")}</span>
           </Link>
         ))}
+        {row.seeAll ? (
+          <div role="listitem">
+            <SeeAllTile href="/courts" total={row.seeAll.total} ratio="tall" label="Courts messages" />
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
-function RowSection({ id, title, icon, href, items, columns, progress, now }: { id: string; title: string; icon: "history" | "sparkles"; href?: string; items: Teaching[]; columns: number; progress: Record<string, number>; now: Date }) {
+/** Rangée horizontale de cartes : 10 au plus, puis « Voir tout » ; le titre mène à la page dédiée. */
+function RowSection({
+  id,
+  title,
+  icon,
+  href,
+  items,
+  total = null,
+  progress,
+  now,
+}: {
+  id: string;
+  title: string;
+  icon: IconName;
+  href: string;
+  items: Teaching[];
+  total?: number | null;
+  progress: Record<string, number>;
+  now: Date;
+}) {
+  const row = capRow(items, total);
   return (
     <section className={styles.special} aria-labelledby={id}>
-      <div className={styles.specialHead}>
-        <span className={styles.specialIcon}>
-          <Icon name={icon} size={20} />
-        </span>
-        <h2 id={id} className={styles.specialTitle}>
-          {title}
-        </h2>
-        {href ? (
-          <Link href={href} className={styles.specialLink}>
-            Tout voir
-          </Link>
-        ) : null}
-      </div>
-      <div className={styles.grid}>
-        {items.slice(0, columns).map((t) => (
-          <VideoCard key={t.id} teaching={t} progress={progress[t.id]} now={now} />
+      <RowHead id={id} icon={icon} title={title} href={href} />
+      <div className={styles.rowTrack} role="list">
+        {row.items.map((t) => (
+          <div key={t.id} role="listitem">
+            <VideoCard teaching={t} progress={progress[t.id]} now={now} />
+          </div>
         ))}
+        {row.seeAll ? (
+          <div role="listitem">
+            <SeeAllTile href={href} total={row.seeAll.total} ratio="wide" label={title} />
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -166,6 +189,8 @@ export function HomeFeed({
   initial,
   themes,
   shorts,
+  shortsTotal = null,
+  trending = [],
   collections,
   renderedAt,
 }: {
@@ -173,6 +198,10 @@ export function HomeFeed({
   initial: Page<Teaching> | null;
   themes: Theme[];
   shorts: Teaching[];
+  /** Nombre exact de courts messages, s'il est connu */
+  shortsTotal?: number | null;
+  /** Tendances de la semaine (11 au plus : le 11e signale qu'il y en a d'autres) */
+  trending?: Teaching[];
   collections: Collection[];
   renderedAt: string;
 }) {
@@ -282,7 +311,13 @@ export function HomeFeed({
   ];
 
   const isAll = filter === "all";
-  const specials: Special[] = isAll ? [...(shorts.length >= 3 ? [{ kind: "shorts" as const }] : []), ...collections.map((c) => ({ kind: "collection" as const, c }))] : [];
+  const specials: Special[] = isAll
+    ? [
+        ...(shorts.length >= 3 ? [{ kind: "shorts" as const }] : []),
+        ...(trending.length >= 3 ? [{ kind: "trending" as const }] : []),
+        ...collections.map((c) => ({ kind: "collection" as const, c })),
+      ]
+    : [];
   const blocks = interleaveRows(feed.items, columns, specials);
   const showSkeleton = feed.loading || (!feed.done && feed.items.length === 0 && !feed.error);
 
@@ -291,7 +326,7 @@ export function HomeFeed({
       <ChipsBar chips={chips} active={filter} onChange={choose} />
       <div className={styles.body}>
         {isAll && resume.length > 0 ? (
-          <RowSection id="reprendre" title="Reprendre la lecture" icon="history" href="/bibliotheque" items={resume} columns={columns} progress={progress} now={now} />
+          <RowSection id="reprendre" title="Reprendre la lecture" icon="history" href="/bibliotheque" items={resume} progress={progress} now={now} />
         ) : null}
 
         {blocks.map((b, i) =>
@@ -302,9 +337,21 @@ export function HomeFeed({
               ))}
             </div>
           ) : b.special.kind === "shorts" ? (
-            <ShortsRow key="shorts" items={shorts.slice(0, 12)} />
+            <ShortsRow key="shorts" items={shorts} total={shortsTotal} />
+          ) : b.special.kind === "trending" ? (
+            <RowSection key="tendances" id="tendances" title="Tendances" icon="flame" href="/tendances" items={trending} progress={progress} now={now} />
           ) : (
-            <RowSection key={b.special.c.id} id={`col-${b.special.c.id}`} title={b.special.c.title} icon="sparkles" items={withMedia(b.special.c.items)} columns={columns} progress={progress} now={now} />
+            <RowSection
+              key={b.special.c.id}
+              id={`col-${b.special.c.id}`}
+              title={b.special.c.title}
+              icon="sparkles"
+              href={`/collection/${b.special.c.slug}`}
+              items={withMedia(b.special.c.items)}
+              total={withMedia(b.special.c.items).length}
+              progress={progress}
+              now={now}
+            />
           ),
         )}
 

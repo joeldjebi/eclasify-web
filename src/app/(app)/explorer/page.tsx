@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChurchTile, PreacherTile } from "@/components/Cards";
 import { Icon } from "@/components/Icon";
+import { TitleLink } from "@/components/SeeAll";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
 import { getOrganizations, getPreachers, getThemes } from "@/lib/api-server";
@@ -71,7 +72,7 @@ export default async function Explorer() {
       {preachers && preachers.items.length > 0 ? (
         <section id="pasteurs" className="section" aria-labelledby="pasteurs-t">
           <h2 id="pasteurs-t" className="section-title" style={{ marginBottom: 14 }}>
-            Pasteurs
+            <TitleLink href="/pasteurs">Pasteurs</TitleLink>
           </h2>
           <Grid size="person">
             {preachers.items.map((p) => (

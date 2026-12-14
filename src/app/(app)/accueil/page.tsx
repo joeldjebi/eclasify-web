@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { HomeFeed, PAGE_SIZE } from "@/components/feed/HomeFeed";
-import { getFeatured, getTeachings, getThemes } from "@/lib/api-server";
+import { HomeFeed } from "@/components/feed/HomeFeed";
+import { FEED_PAGE_SIZE } from "@/lib/layout";
+import { getFeatured, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
+import { ROW_MAX } from "@/lib/rows";
 
 export const revalidate = 120;
 
@@ -18,13 +20,14 @@ function daySeed(now: Date) {
 export default async function Accueil() {
   const now = new Date();
   const seed = daySeed(now);
-  const [first, featured, themes, pool] = await Promise.all([
-    getTeachings({ seed, page: 1, limit: PAGE_SIZE }),
+  const [first, featured, themes, shorts, trending] = await Promise.all([
+    getTeachings({ seed, page: 1, limit: FEED_PAGE_SIZE }),
     getFeatured(),
     getThemes(),
-    getTeachings({ seed: `${seed}-courts`, limit: 60 }),
+    getShortTeachings(`${seed}-courts`),
+    // Un de plus que la rangée : signale qu'il y en a d'autres (tuile « Voir tout »)
+    getRankings("trending", 7, ROW_MAX + 1),
   ]);
-  const shorts = (pool?.items ?? []).filter((t) => t.mediaKind && (t.durationSec ?? 0) > 0 && (t.durationSec ?? 0) < 600);
 
   return (
     <>
@@ -33,7 +36,9 @@ export default async function Accueil() {
         seed={seed}
         initial={first}
         themes={themes ?? []}
-        shorts={shorts}
+        shorts={shorts?.items ?? []}
+        shortsTotal={shorts?.complete ? shorts.items.length : null}
+        trending={(trending?.items ?? []).filter((t) => t.mediaKind)}
         collections={(featured?.collections ?? []).filter((c) => c.items.some((t) => t.mediaKind))}
         renderedAt={now.toISOString()}
       />

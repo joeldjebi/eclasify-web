@@ -31,15 +31,22 @@
   border-radius: 8px;
   overflow: hidden;
 }
+/* Vidéo en cours hors de sa page : vignette 16:9 assez grande pour voir l'image bouger */
+.thumbVideo {
+  width: 112px;
+  border-radius: 8px;
+  background: #000;
+}
 .miniVideo {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 16 / 9;
   background: #000;
 }
 .miniVideo :global(video) {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .info {
   display: flex;
@@ -311,6 +318,9 @@
   }
   .thumb {
     width: 46px;
+  }
+  .thumb.thumbVideo {
+    width: 80px;
   }
   .hideSm {
     display: none !important;

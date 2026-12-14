@@ -4,6 +4,12 @@
  * Les valeurs doivent rester alignées sur les media queries de Feed.module.css et Shell.module.css.
  */
 
+/**
+ * Cartes par page du fil d'accueil. Ici (module partagé) et non dans HomeFeed : une constante
+ * importée d'un module « use client » par une page serveur n'est qu'une référence client, pas un nombre.
+ */
+export const FEED_PAGE_SIZE = 24;
+
 /** Colonnes de la grille selon la largeur de la fenêtre (du plus large au plus étroit). */
 export const GRID_BREAKPOINTS: readonly { minWidth: number; columns: number }[] = [
   { minWidth: 1680, columns: 5 },

@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- fond flouté de la pochette (lien signé déjà redimensionné) */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatClock, formatCount, formatDuration, formatRelative, plural, seriesLabel } from "@/lib/format";
+import { formatClock, formatCount, formatDuration, formatListens, formatRelative, plural, seriesLabel } from "@/lib/format";
 import { useMounted, usePlayer, useSession } from "@/lib/client/hooks";
 import { play, setAudioOnly, skip, toggle } from "@/lib/client/player";
 import { api } from "@/lib/client/session";
@@ -193,7 +193,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
 
           <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label="Description">
             <p className={styles.descStats}>
-              {[t.durationSec ? formatDuration(t.durationSec) : null, t.mediaKind === "AUDIO" ? "Audio" : t.mediaKind === "VIDEO" ? "Vidéo" : null, formatRelative(t.publishedAt), t.branch.city ?? t.branch.name]
+              {[formatListens(t.listenCount), t.durationSec ? formatDuration(t.durationSec) : null, t.mediaKind === "AUDIO" ? "Audio" : t.mediaKind === "VIDEO" ? "Vidéo" : null, formatRelative(t.publishedAt), t.branch.city ?? t.branch.name]
                 .filter(Boolean)
                 .join(" · ")}
               {t.themes.length > 0 ? (

@@ -36,7 +36,7 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
         <ProgressLine />
       </div>
       <div className={styles.left}>
-        <Link href={href} className={styles.thumb} aria-label={`Ouvrir ${t.title}`}>
+        <Link href={href} className={`${styles.thumb} ${showMiniVideo ? styles.thumbVideo : ""}`} aria-label={`Ouvrir ${t.title}`}>
           {showMiniVideo ? (
             <VideoHost priority={1} className={styles.miniVideo} />
           ) : (

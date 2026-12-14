@@ -36,6 +36,12 @@ export function plural(n: number, one: string, many: string): string {
   return `${formatCount(n)} ${n > 1 ? many : one}`;
 }
 
+/** Écoutes au format compact (comme les vues YouTube) : « 1 écoute », « 1,2 k écoutes » ; vide à 0. */
+export function formatListens(n: number | null | undefined): string {
+  const v = Math.max(0, Math.floor(n ?? 0));
+  return v > 0 ? plural(v, "écoute", "écoutes") : "";
+}
+
 /** Montant en FCFA avec espaces insécables : 2000 → « 2 000 FCFA ». */
 export function formatAmount(amount: number, symbol = "FCFA"): string {
   const digits = Math.round(amount)
