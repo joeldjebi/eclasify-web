@@ -3,9 +3,8 @@
   margin: clamp(16px, 6vh, 64px) auto;
   padding: clamp(22px, 4vw, 36px);
   border-radius: var(--r-xl);
-  background: var(--bg2);
-  border: 1px solid var(--sep);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -16,12 +15,14 @@
   gap: 14px;
 }
 .title {
-  font-size: 28px;
-  font-weight: 750;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 .label {
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--label2);
   margin-bottom: -6px;
 }
 .phoneRow {
@@ -29,11 +30,11 @@
   gap: 8px;
 }
 .country {
-  min-height: 48px;
+  min-height: 46px;
   padding: 0 10px;
-  border-radius: var(--r);
-  border: 1px solid var(--sep);
-  background: var(--bg2);
+  border-radius: 10px;
+  border: 0;
+  background: var(--bg-grouped);
   font-size: 16px;
   flex: none;
 }
@@ -45,7 +46,7 @@
 }
 .message {
   padding: 10px 14px;
-  border-radius: var(--r);
+  border-radius: 10px;
   background: var(--accent-soft);
   font-size: 14.5px;
 }
@@ -62,4 +63,14 @@
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Réglages façon Apple : groupe arrondi, champs gris sans bordure lourde */
+.card :global(.input),
+.card select,
+.card textarea {
+  background: var(--bg-grouped);
+}
+:global(:root[data-theme="dark"]) .card {
+  box-shadow: none;
 }

@@ -2,11 +2,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 0 14px;
   border-radius: 999px;
   background: var(--fill);
-  color: var(--label);
+  color: var(--accent-text);
   font-weight: 600;
   font-size: 14px;
 }
@@ -25,10 +25,8 @@
 }
 .popTitle {
   font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--label3);
+  font-weight: 600;
+  color: var(--label2);
   padding: 8px 10px 4px;
 }
 .popItem {
@@ -43,5 +41,8 @@
 }
 .popItem:hover,
 .popItem:focus-visible {
-  background: var(--fill);
+  background: var(--fill2);
+}
+.popItem :global(svg) {
+  color: var(--accent-text);
 }

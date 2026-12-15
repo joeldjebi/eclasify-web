@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
 import { Avatar } from "@/components/Cover";
 import { Icon } from "@/components/Icon";
+import { PlayButton } from "@/components/PlayButton";
 import { ProfileFollow } from "@/components/ProfileFollow";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
 import { getPreacher, isUuid } from "@/lib/api-server";
@@ -38,7 +40,10 @@ export default async function PreacherPage({ params }: Props) {
   return (
     <div className="page">
       <header className={styles.profile}>
-        <Avatar src={p.avatarUrl} name={p.name} size={128} />
+        <HeroBackdrop src={p.avatarUrl} seed={p.name} />
+        <span className={styles.heroAvatar}>
+          <Avatar src={p.avatarUrl} name={p.name} size={180} />
+        </span>
         <div className={styles.profileBody}>
           <span className={styles.profileKicker}>{p.title ?? "Prédicateur"}</span>
           <h1 className={styles.profileName}>{p.name}</h1>
@@ -58,7 +63,10 @@ export default async function PreacherPage({ params }: Props) {
           <div className={styles.profileActions}>
             <ProfileFollow kind="preachers" id={p.id} detailPath={`catalog/preachers/${p.id}`} followerCount={p.followerCount} />
             {latest ? (
-              <Link href={`/semer/${latest.id}`} className="btn btn-primary">
+              <PlayButton teaching={latest} queue={items.slice(1)} className="btn btn-primary" label="Écouter" size={18} />
+            ) : null}
+            {latest ? (
+              <Link href={`/semer/${latest.id}`} className="btn btn-soft">
                 <Icon name="seed" size={18} /> Semer
               </Link>
             ) : null}

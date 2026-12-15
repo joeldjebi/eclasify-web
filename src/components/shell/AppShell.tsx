@@ -9,17 +9,16 @@ import { TabBar } from "./TabBar";
 import { TopBar } from "./TopBar";
 import styles from "./Shell.module.css";
 
-/** Pages de lecture : la barre latérale reste repliée en tiroir, comme sur YouTube. */
+/** Pages de lecture (prédication). La barre latérale y reste visible, comme dans les apps Apple. */
 export const isWatchPath = (pathname: string) => pathname.startsWith("/t/");
 
 /**
- * Mise en page de l'application web façon YouTube : barre du haut fixe, barre latérale déployée,
- * en rail (icônes seules) ou en tiroir (< 1024 px et pages de lecture), lecteur, onglets mobiles.
+ * Mise en page façon Apple Musique : barre latérale translucide (déployée, en rail ou en tiroir
+ * sous 1024 px), en-tête de contenu collant et translucide, lecteur, onglets du bas sur mobile.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const sb = useSidebar();
-  const watch = isWatchPath(pathname);
 
   // Le tiroir se ferme à chaque navigation et avec Échap
   useEffect(() => {
@@ -33,11 +32,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [sb.drawerOpen]);
 
   return (
-    <div className={styles.shell} data-layout={watch ? "watch" : "browse"} data-drawer={sb.drawerOpen ? "open" : "closed"}>
+    <div className={styles.shell} data-layout="browse" data-page={isWatchPath(pathname) ? "watch" : undefined} data-drawer={sb.drawerOpen ? "open" : "closed"}>
       <a href="#contenu" className="skip-link">
         Aller au contenu
       </a>
-      <TopBar watch={watch} />
+      <TopBar />
       <Sidebar />
       <button type="button" className={styles.scrim} aria-label="Fermer le menu" tabIndex={-1} onClick={closeDrawer} />
       <div className={styles.main}>

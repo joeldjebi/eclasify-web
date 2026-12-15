@@ -9,9 +9,10 @@ import { getDeviceId } from "@/lib/client/storage";
 import { toast } from "@/lib/client/toast";
 import { SITE_URL } from "@/lib/config";
 import type { Teaching } from "@/lib/types";
-import { Avatar, Cover } from "../Cover";
+import { Cover } from "../Cover";
 import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
+import { PlayButton } from "../PlayButton";
 import styles from "./Feed.module.css";
 
 /** Auditeurs de la période (éléments de classement) : repli quand `listenCount` est absent. */
@@ -50,7 +51,7 @@ export function Thumb({ t, priority = false }: { t: Teaching; priority?: boolean
   return <Cover title={t.title} ratio="wide" rounded={false} />;
 }
 
-/** Menu « ⋮ » d'une carte : J'aime, Partager, Voir le pasteur, Voir l'église. */
+/** Menu « … » d'une carte : J'aime, Partager, Voir le pasteur, Voir l'église. */
 export function CardMenu({ t }: { t: Teaching }) {
   const [open, setOpen] = useState(false);
   const [liked, setLiked] = useState(t.likedByMe);
@@ -115,7 +116,7 @@ export function CardMenu({ t }: { t: Teaching }) {
   return (
     <div className={styles.menuWrap} ref={ref} data-open={open || undefined}>
       <button type="button" className={styles.kebab} aria-label={`Plus d'actions : ${t.title}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon name="kebab" size={20} strokeWidth={3} />
+        <Icon name="more" size={20} strokeWidth={3.2} />
       </button>
       {open ? (
         <div className={styles.menu} role="menu">
@@ -140,35 +141,35 @@ export function CardMenu({ t }: { t: Teaching }) {
 }
 
 /**
- * Carte façon YouTube : vignette 16:9 (durée, badge Audio, progression), avatar du pasteur,
- * titre sur deux lignes, « Pasteur · Église ✓ », écoutes et date ; menu ⋮ au survol.
- * Aucune lecture automatique au survol (économie de données).
+ * Carte façon Apple TV : vignette 16:9 arrondie (durée, badge Audio, progression), bouton Lecture
+ * rond au survol, titre sur deux lignes, « Pasteur · Église ✓ » en gris, écoutes et date ; menu « … ».
+ * Aucune lecture automatique au survol (économie de données) : le bouton lance le lecteur global.
  */
-export function VideoCard({ teaching: t, progress, priority, now }: { teaching: Teaching; progress?: number; priority?: boolean; now?: Date }) {
+export function VideoCard({ teaching: t, progress, priority, now, queue }: { teaching: Teaching; progress?: number; priority?: boolean; now?: Date; queue?: Teaching[] }) {
   const org = t.branch.organization;
   const who = t.preacher?.name ?? org.name;
   const church = t.preacher ? org.acronym ?? org.name : null;
   const href = `/t/${t.id}`;
   return (
     <article className={styles.card}>
-      <Link href={href} className={styles.thumb} prefetch={false} tabIndex={-1} aria-hidden="true">
-        <Thumb t={t} priority={priority} />
-        {t.mediaKind === "AUDIO" ? (
-          <span className={styles.audioBadge}>
-            <Icon name="headphones" size={14} /> Audio
-          </span>
-        ) : null}
-        {t.durationSec ? <span className={`${styles.duration} ${progress ? styles.durationUp : ""}`}>{formatClock(t.durationSec)}</span> : null}
-        {progress !== undefined && progress > 0 ? (
-          <span className={styles.progress}>
-            <span style={{ width: `${Math.min(100, Math.max(3, progress * 100))}%` }} />
-          </span>
-        ) : null}
-      </Link>
-      <div className={styles.details}>
-        <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.avatar} prefetch={false} aria-label={`Voir ${who}`}>
-          <Avatar src={t.preacher?.avatarUrl ?? org.logoUrl} name={who} size={36} />
+      <div className={styles.thumbWrap}>
+        <Link href={href} className={styles.thumb} prefetch={false} tabIndex={-1} aria-hidden="true">
+          <Thumb t={t} priority={priority} />
+          {t.mediaKind === "AUDIO" ? (
+            <span className={styles.audioBadge}>
+              <Icon name="headphones" size={13} /> Audio
+            </span>
+          ) : null}
+          {t.durationSec ? <span className={`${styles.duration} ${progress ? styles.durationUp : ""}`}>{formatClock(t.durationSec)}</span> : null}
+          {progress !== undefined && progress > 0 ? (
+            <span className={styles.progress}>
+              <span style={{ width: `${Math.min(100, Math.max(3, progress * 100))}%` }} />
+            </span>
+          ) : null}
         </Link>
+        {t.mediaKind ? <PlayButton teaching={t} queue={queue} className={styles.cardPlay} size={16} /> : null}
+      </div>
+      <div className={styles.details}>
         <div className={styles.text}>
           <h3 className={styles.title}>
             <Link href={href} prefetch={false} title={t.title}>
@@ -176,11 +177,11 @@ export function VideoCard({ teaching: t, progress, priority, now }: { teaching: 
             </Link>
           </h3>
           <p className={styles.meta}>
-            <span className={styles.ellipsis}>
+            <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ellipsis} prefetch={false} aria-label={`Voir ${who}`}>
               {who}
               {church ? ` · ${church}` : ""}
-            </span>
-            <Icon name="verified" size={14} filled className="verified" title="Église vérifiée" />
+            </Link>
+            <Icon name="verified" size={13} filled className="verified" title="Église vérifiée" />
           </p>
           <p className={styles.meta}>{statsLine(t, now)}</p>
         </div>
@@ -196,7 +197,6 @@ export function SkeletonCard() {
     <div className={styles.card} aria-hidden="true" data-skeleton="">
       <div className={`${styles.thumb} ${styles.skel}`} />
       <div className={styles.details}>
-        <span className={`${styles.skel} ${styles.skelAvatar}`} />
         <div className={styles.text}>
           <span className={`${styles.skel} ${styles.skelLine}`} />
           <span className={`${styles.skel} ${styles.skelLine} ${styles.skelShort}`} />

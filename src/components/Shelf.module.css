@@ -1,57 +1,289 @@
+/* Rangées horizontales (carrousels) et grilles façon Apple. Les colonnes dépendent de la largeur
+   de la rangée (requêtes de conteneur), pas de celle de la fenêtre : la barre latérale est prise
+   en compte d'office. */
+.shelf {
+  container-type: inline-size;
+  margin-top: 40px;
+  min-width: 0;
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.headText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.sub {
+  font-size: 15px;
+  color: var(--label2);
+}
+.headSide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.arrows {
+  display: inline-flex;
+  gap: 6px;
+}
+.arrow {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--fill);
+  color: var(--label);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.arrow:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (hover: none) {
+  .arrows {
+    display: none;
+  }
+}
+
 .track {
+  --gap: 20px;
+  --n: 6;
   display: grid;
   grid-auto-flow: column;
-  gap: 16px;
+  grid-auto-columns: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  gap: var(--gap);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  scroll-padding: 0 var(--gutter);
+  scroll-padding-inline: var(--gutter);
   margin: 0 calc(-1 * var(--gutter));
-  padding: 2px var(--gutter) 10px;
-  scrollbar-width: thin;
+  padding: 4px var(--gutter) 14px;
+  scrollbar-width: none;
 }
 .track::-webkit-scrollbar {
-  height: 6px;
-}
-.track::-webkit-scrollbar-thumb {
-  background: var(--sep);
-  border-radius: 3px;
+  display: none;
 }
 .item {
   scroll-snap-align: start;
   min-width: 0;
 }
-.sm {
-  grid-auto-columns: clamp(130px, 28vw, 160px);
+.track > [role="listitem"] {
+  scroll-snap-align: start;
+  min-width: 0;
 }
+
+/* Grandes cartes paysage (« À la une ») */
+.feature {
+  --n: 1.12;
+  --gap: 14px;
+}
+@container (min-width: 640px) {
+  .feature {
+    --n: 2;
+    --gap: 20px;
+  }
+}
+@container (min-width: 1500px) {
+  .feature {
+    --n: 3;
+  }
+}
+
+/* Cartes 16:9 */
+.wide {
+  --n: 1.3;
+  --gap: 14px;
+}
+@container (min-width: 480px) {
+  .wide {
+    --n: 2;
+    --gap: 18px;
+  }
+}
+@container (min-width: 820px) {
+  .wide {
+    --n: 3;
+    --gap: 20px;
+  }
+}
+@container (min-width: 1120px) {
+  .wide {
+    --n: 4;
+  }
+}
+@container (min-width: 1480px) {
+  .wide {
+    --n: 5;
+  }
+}
+
+/* Pochettes carrées */
 .md {
-  grid-auto-columns: clamp(150px, 40vw, 196px);
+  --n: 2.3;
+  --gap: 14px;
+}
+@container (min-width: 480px) {
+  .md {
+    --n: 3;
+    --gap: 18px;
+  }
+}
+@container (min-width: 700px) {
+  .md {
+    --n: 4;
+    --gap: 20px;
+  }
+}
+@container (min-width: 900px) {
+  .md {
+    --n: 5;
+  }
+}
+@container (min-width: 1100px) {
+  .md {
+    --n: 6;
+  }
+}
+@container (min-width: 1400px) {
+  .md {
+    --n: 7;
+  }
+}
+@container (min-width: 1700px) {
+  .md {
+    --n: 8;
+  }
+}
+.sm {
+  --n: 2.6;
+  --gap: 14px;
+}
+@container (min-width: 600px) {
+  .sm {
+    --n: 4;
+    --gap: 18px;
+  }
+}
+@container (min-width: 900px) {
+  .sm {
+    --n: 6;
+  }
+}
+@container (min-width: 1200px) {
+  .sm {
+    --n: 8;
+  }
 }
 .lg {
-  grid-auto-columns: clamp(220px, 70vw, 300px);
+  --n: 1.4;
+  --gap: 14px;
 }
-.wide {
-  grid-auto-columns: clamp(240px, 72vw, 320px);
+@container (min-width: 640px) {
+  .lg {
+    --n: 2;
+    --gap: 20px;
+  }
 }
+@container (min-width: 1000px) {
+  .lg {
+    --n: 3;
+  }
+}
+
+/* Avatars ronds (pasteurs, églises) */
 .person {
-  grid-auto-columns: clamp(120px, 32vw, 148px);
+  --n: 2.8;
+  --gap: 14px;
 }
+@container (min-width: 520px) {
+  .person {
+    --n: 4;
+    --gap: 20px;
+  }
+}
+@container (min-width: 800px) {
+  .person {
+    --n: 6;
+  }
+}
+@container (min-width: 1100px) {
+  .person {
+    --n: 7;
+  }
+}
+@container (min-width: 1400px) {
+  .person {
+    --n: 8;
+  }
+}
+
+/* Formats verticaux 9:16 (courts messages) */
+.tall {
+  --n: 2.3;
+  --gap: 14px;
+}
+@container (min-width: 600px) {
+  .tall {
+    --n: 3;
+    --gap: 18px;
+  }
+}
+@container (min-width: 800px) {
+  .tall {
+    --n: 4;
+    --gap: 20px;
+  }
+}
+@container (min-width: 1000px) {
+  .tall {
+    --n: 5;
+  }
+}
+@container (min-width: 1200px) {
+  .tall {
+    --n: 6;
+  }
+}
+@container (min-width: 1500px) {
+  .tall {
+    --n: 7;
+  }
+}
+
+/* ── Grilles ── */
 .grid {
   display: grid;
-  gap: 20px 16px;
+  gap: 28px 20px;
 }
 .g_sm {
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 }
 .g_md {
-  grid-template-columns: repeat(auto-fill, minmax(min(170px, 44%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(176px, 42%), 1fr));
 }
 .g_wide {
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr));
 }
 .g_person {
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 40%), 1fr));
 }
 .g_church {
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px 20px;
+}
+@media (max-width: 640px) {
+  .grid {
+    gap: 22px 14px;
+  }
 }

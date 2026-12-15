@@ -1,18 +1,27 @@
-/* Eclesify — design system web, direction A « Blanc épuré » : blanc pur, gris froids, un bleu
-   franc pour les actions ; ce sont les pochettes qui apportent la couleur. */
+/* Eclesify — design system web « façon Apple » (esprit Musique / Podcasts / TV sur le web),
+   aligné sur l'app mobile (eclasify-mobile/lib/ui/tokens.dart) : mêmes surfaces, mêmes filets, même
+   bleu d'action, mêmes rayons (6 · 8 · 12 · 16 · 22). Police système uniquement (aucune police distante).
+   Ce sont les pochettes qui apportent la couleur ; l'interface reste blanche, grise et bleue. */
 
 :root {
   color-scheme: light;
+  /* Fonds (systemBackground, secondarySystemBackground…) */
   --bg: #ffffff;
   --bg2: #ffffff;
   --bg3: #f2f4f7;
+  --bg-grouped: #f2f4f7;
+  --bg-cell: #ffffff;
+  /* Textes : principal, secondaire gris (#6E6E73), tertiaire */
   --label: #0e1116;
-  --label2: #596170;
-  --label3: #667085;
+  --label2: #6e6e73;
+  --label3: #6e6e73;
+  /* Filets fins et remplissages des contrôles */
   --sep: #e4e7ec;
+  --sep-opaque: #d0d5dd;
   --fill: #f2f4f7;
   --fill-hover: #e4e7ec;
   --fill2: rgba(14, 17, 22, 0.05);
+  /* Bleu d'action Eclesify */
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-text: #1d4ed8;
@@ -20,28 +29,39 @@
   --accent-soft: #eef3ff;
   --chip-on: #0e1116;
   --chip-on-text: #ffffff;
+  --segment-bg: #eceef2;
+  --segment-thumb: #ffffff;
   --track: #d0d5dd;
   --verified: #2563eb;
-  --chrome: rgba(255, 255, 255, 0.94);
-  --overlay: rgba(14, 17, 22, 0.45);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.1);
+  /* Barres translucides (flou + saturation) */
+  --chrome: rgba(255, 255, 255, 0.78);
+  --chrome-side: rgba(242, 244, 247, 0.78);
+  --chrome-border: rgba(14, 17, 22, 0.08);
+  --overlay: rgba(14, 17, 22, 0.4);
+  --blur: saturate(180%) blur(20px);
+  /* Ombres très douces */
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 32px rgba(16, 24, 40, 0.12);
   --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1);
+  --shadow-art: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 18px rgba(16, 24, 40, 0.1);
   --focus: #2563eb;
 
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
+  /* Rayons (AppRadius de l'app) */
+  --r-xs: 6px;
   --r-sm: 8px;
   --r: 12px;
+  --r-art: 12px;
   --r-lg: 16px;
-  --r-xl: 20px;
+  --r-xl: 22px;
 
-  --sidebar-w: 240px;
-  --rail-w: 72px;
-  --topbar-h: 56px;
-  --player-h: 76px;
-  --tabbar-h: 58px;
-  --gutter: clamp(16px, 2.4vw, 24px);
+  --sidebar-w: 260px;
+  --rail-w: 76px;
+  --topbar-h: 52px;
+  --player-h: 72px;
+  --tabbar-h: 56px;
+  --gutter: clamp(16px, 3vw, 40px);
 }
 
 :root[data-theme="dark"] {
@@ -49,13 +69,16 @@
   --bg: #0f1115;
   --bg2: #0f1115;
   --bg3: #1b1f26;
+  --bg-grouped: #0f1115;
+  --bg-cell: #1b1f26;
   --label: #f3f5f8;
-  --label2: #a6adba;
-  --label3: #8d95a3;
+  --label2: #98989d;
+  --label3: #8d8d93;
   --sep: #2a2f38;
+  --sep-opaque: #3a404b;
   --fill: #1b1f26;
-  --fill-hover: #2a2f38;
-  --fill2: rgba(255, 255, 255, 0.06);
+  --fill-hover: #272c35;
+  --fill2: rgba(255, 255, 255, 0.07);
   --accent: #8ab4ff;
   --accent-hover: #a8c7ff;
   --accent-text: #8ab4ff;
@@ -63,43 +86,56 @@
   --accent-soft: #1b2540;
   --chip-on: #f3f5f8;
   --chip-on-text: #0f1115;
+  --segment-bg: #1b1f26;
+  --segment-thumb: #3a404b;
   --track: #3a404b;
   --verified: #8ab4ff;
-  --chrome: rgba(15, 17, 21, 0.94);
+  --chrome: rgba(15, 17, 21, 0.76);
+  --chrome-side: rgba(27, 31, 38, 0.72);
+  --chrome-border: rgba(255, 255, 255, 0.08);
   --overlay: rgba(0, 0, 0, 0.6);
-  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  --shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-art: 0 6px 18px rgba(0, 0, 0, 0.45);
   --focus: #8ab4ff;
 }
 
 /* Sans JavaScript : suivre le réglage du système */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-  color-scheme: dark;
-  --bg: #0f1115;
-  --bg2: #0f1115;
-  --bg3: #1b1f26;
-  --label: #f3f5f8;
-  --label2: #a6adba;
-  --label3: #8d95a3;
-  --sep: #2a2f38;
-  --fill: #1b1f26;
-  --fill-hover: #2a2f38;
-  --fill2: rgba(255, 255, 255, 0.06);
-  --accent: #8ab4ff;
-  --accent-hover: #a8c7ff;
-  --accent-text: #8ab4ff;
-  --on-accent: #0f1115;
-  --accent-soft: #1b2540;
-  --chip-on: #f3f5f8;
-  --chip-on-text: #0f1115;
-  --track: #3a404b;
-  --verified: #8ab4ff;
-  --chrome: rgba(15, 17, 21, 0.94);
-  --overlay: rgba(0, 0, 0, 0.6);
-  --shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --focus: #8ab4ff;
+    color-scheme: dark;
+    --bg: #0f1115;
+    --bg2: #0f1115;
+    --bg3: #1b1f26;
+    --bg-grouped: #0f1115;
+    --bg-cell: #1b1f26;
+    --label: #f3f5f8;
+    --label2: #98989d;
+    --label3: #8d8d93;
+    --sep: #2a2f38;
+    --sep-opaque: #3a404b;
+    --fill: #1b1f26;
+    --fill-hover: #272c35;
+    --fill2: rgba(255, 255, 255, 0.07);
+    --accent: #8ab4ff;
+    --accent-hover: #a8c7ff;
+    --accent-text: #8ab4ff;
+    --on-accent: #0f1115;
+    --accent-soft: #1b2540;
+    --chip-on: #f3f5f8;
+    --chip-on-text: #0f1115;
+    --segment-bg: #1b1f26;
+    --segment-thumb: #3a404b;
+    --track: #3a404b;
+    --verified: #8ab4ff;
+    --chrome: rgba(15, 17, 21, 0.76);
+    --chrome-side: rgba(27, 31, 38, 0.72);
+    --chrome-border: rgba(255, 255, 255, 0.08);
+    --overlay: rgba(0, 0, 0, 0.6);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-art: 0 6px 18px rgba(0, 0, 0, 0.45);
+    --focus: #8ab4ff;
   }
 }
 
@@ -112,6 +148,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--topbar-h) + 12px);
 }
 
 body {
@@ -121,9 +158,11 @@ body {
   color: var(--label);
   font-family: var(--font);
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -157,6 +196,7 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -169,7 +209,7 @@ button {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 ::selection {
@@ -203,17 +243,18 @@ button {
   top: 12px;
 }
 
-/* ── Boutons ───────────────────────── */
+/* ── Boutons (pilules arrondies) ───────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 44px;
   padding: 0 20px;
   border-radius: 999px;
   font-weight: 600;
   font-size: 15px;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s;
 }
@@ -221,9 +262,10 @@ button {
   transform: scale(0.97);
 }
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
+/* Action principale : bleu plein (« Lecture ») */
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -238,37 +280,39 @@ button {
 .btn-dark:hover {
   opacity: 0.86;
 }
+/* Action secondaire : gris clair, texte bleu (comme « Aléatoire » dans une app Apple) */
 .btn-soft {
   background: var(--fill);
-  color: var(--label);
+  color: var(--accent-text);
 }
 .btn-soft:hover {
   background: var(--fill-hover);
 }
 .btn-ghost {
-  color: var(--label);
+  color: var(--accent-text);
 }
 .btn-ghost:hover {
   background: var(--fill2);
 }
 .btn-sm {
-  min-height: 36px;
+  min-height: 34px;
   padding: 0 14px;
   font-size: 14px;
 }
 .btn-lg {
-  min-height: 52px;
+  min-height: 50px;
   padding: 0 26px;
-  font-size: 16px;
+  font-size: 17px;
 }
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   color: var(--label);
   flex: none;
+  transition: background-color 0.15s ease;
 }
 .icon-btn:hover {
   background: var(--fill2);
@@ -277,47 +321,115 @@ button {
   color: var(--accent-text);
 }
 .icon-btn-sm {
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
+}
+/* Bouton rond gris (actions secondaires d'un en-tête) */
+.round-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--accent-text);
+  flex: none;
+}
+.round-btn:hover {
+  background: var(--fill-hover);
 }
 
+/* Pastille (filtres, montants) */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  padding: 0 12px;
-  border-radius: 8px;
+  padding: 0 14px;
+  border-radius: 999px;
   background: var(--fill);
   color: var(--label);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 .chip:hover {
   background: var(--fill-hover);
 }
 .chip[aria-pressed="true"],
 .chip[aria-selected="true"],
+.chip[aria-checked="true"],
 .chip[aria-current="page"] {
   background: var(--chip-on);
   color: var(--chip-on-text);
   font-weight: 600;
 }
 
+/* Contrôle segmenté (Tout · Audio · Vidéo, onglets d'une page) */
+.segmented {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--segment-bg);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmented::-webkit-scrollbar {
+  display: none;
+}
+.segmented > .chip,
+.segmented > .segment {
+  min-height: 30px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--label);
+  font-size: 13.5px;
+  font-weight: 500;
+  flex: 1 0 auto;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.segmented > .chip:hover,
+.segmented > .segment:hover {
+  background: var(--fill2);
+}
+.segmented > [aria-pressed="true"],
+.segmented > [aria-checked="true"],
+.segmented > [aria-selected="true"],
+.segmented > [aria-current="page"] {
+  background: var(--segment-thumb);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Champs façon Réglages : fond gris, pas de bordure lourde */
 .input {
   width: 100%;
-  min-height: 48px;
-  padding: 0 16px;
-  border-radius: var(--r);
-  border: 1px solid var(--sep);
-  background: var(--bg2);
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--fill);
   color: var(--label);
   font-size: 16px;
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.input::placeholder {
+  color: var(--label2);
 }
 .input:focus {
-  outline: 3px solid var(--accent-soft);
+  outline: none;
+  background: var(--bg-cell);
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .muted {
@@ -335,30 +447,47 @@ button {
   vertical-align: -2px;
 }
 
+/* ── Pages ───────────────────────── */
 .page {
-  padding: 24px var(--gutter) 48px;
-  max-width: 1600px;
+  padding: 12px var(--gutter) 56px;
+  max-width: 1680px;
   margin: 0 auto;
   width: 100%;
 }
 
+/* Grand titre de page (34 px, très gras, légèrement serré) */
+.large-title {
+  font-size: 34px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+@media (max-width: 640px) {
+  .large-title {
+    font-size: 30px;
+  }
+}
+
 .section {
-  margin-top: 32px;
+  margin-top: 40px;
 }
 .section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
+/* Titre de section (22 px, gras) */
 .section-title {
-  font-size: 21px;
+  font-size: 22px;
+  line-height: 1.2;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .section-link {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
   color: var(--accent-text);
 }
 .section-link:hover {
@@ -366,7 +495,7 @@ button {
 }
 
 .notice {
-  padding: 16px 18px;
+  padding: 14px 16px;
   border-radius: var(--r);
   background: var(--fill);
   color: var(--label);

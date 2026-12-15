@@ -3,8 +3,8 @@
   margin: 0 auto;
   padding: clamp(20px, 4vw, 32px);
   border-radius: var(--r-xl);
-  background: var(--bg2);
-  border: 1px solid var(--sep);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -16,14 +16,15 @@
 }
 .kicker {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 .title {
-  font-size: clamp(24px, 3vw, 30px);
-  font-weight: 750;
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 .titleSm {
   font-size: 19px;
@@ -67,9 +68,9 @@
   gap: 10px;
   min-height: 52px;
   padding: 0 14px;
-  border-radius: var(--r);
-  border: 1px solid var(--sep);
-  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--bg-grouped);
   font-weight: 600;
   text-align: left;
 }
@@ -148,7 +149,7 @@
   margin: 0;
   padding: 16px;
   border-radius: var(--r);
-  background: var(--fill2);
+  background: var(--bg-grouped);
 }
 .receipt dt {
   color: var(--label2);
@@ -158,4 +159,14 @@
   font-weight: 600;
   text-align: right;
   overflow-wrap: anywhere;
+}
+
+/* Réglages façon Apple : groupe arrondi, champs gris sans bordure lourde */
+.card :global(.input),
+.card select,
+.card textarea {
+  background: var(--bg-grouped);
+}
+:global(:root[data-theme="dark"]) .card {
+  box-shadow: none;
 }

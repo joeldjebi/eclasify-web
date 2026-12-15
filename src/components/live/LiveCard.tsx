@@ -1,16 +1,14 @@
 import Link from "next/link";
 import { liveStatusLabel, platformLabel, type LivePublic } from "@/lib/lives";
-import { Avatar } from "../Cover";
+import { Avatar, coverGradient } from "../Cover";
 import { Icon, type IconName } from "../Icon";
 import styles from "./Live.module.css";
 
 export const PLATFORM_ICON: Record<LivePublic["platform"], IconName> = { YOUTUBE: "youtube", FACEBOOK: "facebook", TIKTOK: "tiktok" };
 
-/** Teinte stable dérivée du nom de l'église (fond de la vignette). */
+/** Dégradé stable dérivé du nom de l'église (fond de la vignette), comme les pochettes générées. */
 export function liveBackground(seed: string): string {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  return `linear-gradient(140deg, hsl(${h} 32% 26%), hsl(${(h + 40) % 360} 38% 14%))`;
+  return coverGradient(seed);
 }
 
 /** Badge de statut : « LIVE » (rouge), « Programmé · … », « Terminé ». `now` absent : date masquée (rendu serveur). */

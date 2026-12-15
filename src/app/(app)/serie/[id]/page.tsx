@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TeachingRow } from "@/components/Cards";
 import { Cover } from "@/components/Cover";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { PlayButton } from "@/components/PlayButton";
 import styles from "@/components/Page.module.css";
 import { getSeries, isUuid } from "@/lib/api-server";
@@ -29,7 +30,8 @@ export default async function SeriesPage({ params }: Props) {
   return (
     <div className="page">
       <header className={styles.profile}>
-        <div style={{ width: "min(220px, 40vw)" }}>
+        <HeroBackdrop src={s.coverUrl ?? first?.coverUrl} seed={s.title} />
+        <div className={styles.heroArt}>
           <Cover src={s.coverUrl ?? first?.coverUrl} title={s.title} priority />
         </div>
         <div className={styles.profileBody}>

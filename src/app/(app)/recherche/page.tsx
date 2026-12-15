@@ -56,7 +56,7 @@ export default async function Recherche({ searchParams }: Props) {
     <div className="page">
       <RecentSearches current={q} />
       <h1 className={styles.pageTitle}>Résultats pour « {q} »</h1>
-      <nav className={styles.tabs} aria-label="Type de résultats">
+      <nav className={`segmented ${styles.tabs}`} aria-label="Type de résultats">
         {TABS.map(([k, l]) => (
           <Link key={k} href={tabHref(k)} className="chip" aria-current={k === tab ? "page" : undefined}>
             {l}

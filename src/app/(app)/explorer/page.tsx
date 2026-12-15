@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChurchTile, PreacherTile } from "@/components/Cards";
+import { coverGradient } from "@/components/Cover";
 import { Icon } from "@/components/Icon";
 import { TitleLink } from "@/components/SeeAll";
 import { Grid } from "@/components/Shelf";
@@ -30,7 +31,7 @@ export default async function Explorer() {
           </h2>
           <div className={styles.themeGrid}>
             {themes.map((t) => (
-              <Link key={t.id} href={`/theme/${t.slug}`} className={styles.themeTile}>
+              <Link key={t.id} href={`/theme/${t.slug}`} className={styles.themeTile} data-tinted="" style={{ background: coverGradient(t.name) }}>
                 <span className={styles.themeIcon}>
                   <Icon name={THEME_ICONS[t.iconKey ?? ""] ?? "sparkles"} />
                 </span>

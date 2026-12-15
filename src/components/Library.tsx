@@ -230,7 +230,7 @@ export function Library() {
   return (
     <div className="page">
       <h1 className={styles.pageTitle}>Bibliothèque</h1>
-      <div className={styles.tabs} role="tablist" aria-label="Bibliothèque">
+      <div className={`segmented ${styles.tabs}`} role="tablist" aria-label="Bibliothèque">
         {TABS.map(([k, l]) => (
           <button
             key={k}

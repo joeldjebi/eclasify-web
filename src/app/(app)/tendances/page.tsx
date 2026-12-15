@@ -52,7 +52,7 @@ export default async function Tendances({ searchParams }: Props) {
   return (
     <div className="page">
       <h1 className={styles.pageTitle}>Tendances</h1>
-      <nav className={styles.tabs} aria-label="Classements">
+      <nav className={`segmented ${styles.tabs}`} aria-label="Classements">
         {TYPES.map((t) => (
           <Link key={t.type} href={href({ type: t.type })} className="chip" aria-current={t.type === type ? "page" : undefined} scroll={false}>
             {t.label}
@@ -60,14 +60,14 @@ export default async function Tendances({ searchParams }: Props) {
         ))}
       </nav>
       <div className={styles.filters}>
-        <div className={styles.filterGroup} role="group" aria-label="Période">
+        <div className={`segmented ${styles.filterGroup}`} role="group" aria-label="Période">
           {[7, 30].map((d) => (
             <Link key={d} href={href({ days: String(d) })} className="chip" aria-current={d === days ? "page" : undefined} scroll={false}>
               {d} jours
             </Link>
           ))}
         </div>
-        <div className={styles.filterGroup} role="group" aria-label="Type de média">
+        <div className={`segmented ${styles.filterGroup}`} role="group" aria-label="Type de média">
           {[
             ["", "Tout"],
             ["audio", "Audio"],

@@ -8,15 +8,16 @@
 .card {
   padding: 20px;
   border-radius: var(--r-xl);
-  background: var(--bg2);
-  border: 1px solid var(--sep);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 .cardTitle {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 .identity {
   display: flex;
@@ -30,8 +31,9 @@
   gap: 4px;
 }
 .name {
-  font-size: 26px;
-  font-weight: 750;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
 }
 .row {
   display: flex;
@@ -59,6 +61,12 @@
   display: flex;
   gap: 6px;
 }
+.linkRow + .linkRow {
+  border-top: 1px solid var(--sep);
+}
+.linkRow svg:first-child {
+  color: var(--accent-text);
+}
 .linkRow {
   display: flex;
   align-items: center;
@@ -71,4 +79,14 @@
 .linkRow svg:last-child {
   margin-left: auto;
   color: var(--label3);
+}
+
+/* Réglages façon Apple : groupe arrondi, champs gris sans bordure lourde */
+.card :global(.input),
+.card select,
+.card textarea {
+  background: var(--bg-grouped);
+}
+:global(:root[data-theme="dark"]) .card {
+  box-shadow: none;
 }

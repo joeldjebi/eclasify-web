@@ -38,7 +38,7 @@ function Appearance() {
       <h2 id="apparence" className={styles.cardTitle}>
         Apparence
       </h2>
-      <div className={styles.segment} role="radiogroup" aria-label="Apparence">
+      <div className={`segmented ${styles.segment}`} role="radiogroup" aria-label="Apparence">
         {opts.map(([v, l]) => (
           <button
             key={v}

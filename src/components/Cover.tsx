@@ -3,11 +3,23 @@
    multiplierait les entrées de cache. Chargement paresseux natif. */
 import styles from "./Cover.module.css";
 
-/** Teinte stable dérivée du titre, pour les pochettes générées. */
-function hue(seed: string) {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  return h;
+/** Teintes des pochettes générées : les mêmes que l'app (AppColors.covers / coverEnds). */
+const COVERS: [string, string][] = [
+  ["#2563EB", "#1E3A8A"],
+  ["#0E9384", "#125D56"],
+  ["#7A5AF8", "#4A1FB8"],
+  ["#444CE7", "#2D3282"],
+  ["#0086C9", "#065986"],
+  ["#475467", "#1D2939"],
+  ["#079455", "#074D31"],
+  ["#DD2590", "#9E165F"],
+];
+
+/** Dégradé stable dérivé d'un texte (titre, nom), comme les pochettes générées de l'app. */
+export function coverGradient(seed: string): string {
+  const i = [...seed].reduce((a, c) => a + c.charCodeAt(0), 0) % COVERS.length;
+  const [from, to] = COVERS[i];
+  return `linear-gradient(135deg, ${from}, ${to})`;
 }
 
 export function Cover({
@@ -44,15 +56,11 @@ export function Cover({
       </div>
     );
   }
-  const h = hue(title);
   return (
-    <div
-      className={`${cls} ${styles.generated}`}
-      style={{ background: `linear-gradient(140deg, hsl(${h} 32% 26%), hsl(${(h + 40) % 360} 38% 14%))` }}
-      aria-hidden="true"
-    >
-      <span className={styles.genTitle}>{title}</span>
+    <div className={`${cls} ${styles.generated}`} style={{ background: coverGradient(title) }} aria-hidden="true">
+      <span className={styles.genDisc} />
       <span className={styles.genBrand}>Eclesify</span>
+      <span className={styles.genTitle}>{title}</span>
     </div>
   );
 }
@@ -65,7 +73,7 @@ export function Avatar({ src, name, size = 40 }: { src?: string | null; name: st
     .map((p) => p.charAt(0).toUpperCase())
     .join("") || "E";
   return (
-    <span className={styles.avatar} style={{ width: size, height: size, fontSize: Math.round(size * 0.38) }}>
+    <span className={styles.avatar} style={{ width: size, height: size, fontSize: Math.round(size * 0.38), background: src ? undefined : coverGradient(name) }}>
       {src ? <img src={src} alt="" loading="lazy" decoding="async" width={size} height={size} /> : <span aria-hidden="true">{ini}</span>}
     </span>
   );

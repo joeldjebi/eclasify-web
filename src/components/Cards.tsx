@@ -13,6 +13,7 @@ export function ratioFor(items: Teaching[]): CardRatio {
   return items.length > 0 && items.every((t) => t.mediaKind === "VIDEO") ? "wide" : "square";
 }
 
+/** Carte de pochette façon Apple : pochette arrondie, titre sur 2 lignes, sous-titre gris, lecture au survol. */
 export function TeachingCard({
   teaching: t,
   ratio = "square",
@@ -31,7 +32,7 @@ export function TeachingCard({
   const src = ratio === "wide" ? t.coverWideUrl ?? t.coverUrl : t.coverUrl ?? t.coverWideUrl;
   const dur = formatDuration(t.durationSec);
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-ratio={ratio}>
       <Link href={`/t/${t.id}`} className={styles.cardLink} prefetch={false}>
         <div className={styles.media}>
           <Cover src={src} title={t.title} ratio={ratio} priority={priority} />
@@ -59,6 +60,7 @@ export function TeachingCard({
   );
 }
 
+/** Ligne d'une liste d'épisodes (façon Podcasts) : pochette, titre, méta grise, filet fin entre les lignes. */
 export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Teaching; index?: number; queue?: Teaching[]; extra?: React.ReactNode }) {
   return (
     <div className={styles.row}>
@@ -80,11 +82,14 @@ export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Te
   );
 }
 
+/** Pasteur : grand avatar rond (comme les artistes d'une app de musique), nom, titre ou église. */
 export function PreacherTile({ preacher: p }: { preacher: PreacherCard | PreacherRef }) {
   const church = "churches" in p ? p.churches[0] : undefined;
   return (
     <Link href={`/p/${p.id}`} className={styles.person} prefetch={false}>
-      <Avatar src={p.avatarUrl} name={p.name} size={112} />
+      <span className={styles.personArt}>
+        <Avatar src={p.avatarUrl} name={p.name} size={160} />
+      </span>
       <span className={styles.personName}>{p.name}</span>
       <span className={styles.meta}>
         {p.title ?? church?.acronym ?? church?.name ?? "Prédicateur"}
@@ -93,7 +98,21 @@ export function PreacherTile({ preacher: p }: { preacher: PreacherCard | Preache
   );
 }
 
-export function ChurchTile({ org }: { org: OrganizationCard }) {
+/** Église : ligne (logo rond, nom ✓, abonnés) ou, en rangée, grand logo rond (`circle`). */
+export function ChurchTile({ org, variant = "row" }: { org: OrganizationCard; variant?: "row" | "circle" }) {
+  if (variant === "circle") {
+    return (
+      <Link href={`/e/${org.slug}`} className={styles.person} prefetch={false}>
+        <span className={styles.personArt}>
+          <Avatar src={org.logoUrl} name={org.acronym ?? org.name} size={160} />
+        </span>
+        <span className={styles.personName}>
+          {org.name} <Icon name="verified" size={14} filled className={styles.verified} title="Église vérifiée" />
+        </span>
+        <span className={styles.meta}>{plural(org.followerCount ?? 0, "abonné", "abonnés")}</span>
+      </Link>
+    );
+  }
   return (
     <Link href={`/e/${org.slug}`} className={styles.church} prefetch={false}>
       <Avatar src={org.logoUrl} name={org.acronym ?? org.name} size={56} />

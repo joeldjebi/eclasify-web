@@ -30,14 +30,14 @@
   justify-content: center;
   gap: 8px;
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--r-art);
   background: var(--fill);
   text-align: center;
   transition: background 0.15s ease;
 }
 .tile:hover .box,
 .tile:focus-visible .box {
-  background: var(--fill2, var(--fill));
+  background: var(--fill-hover);
 }
 .wide .box {
   aspect-ratio: 16 / 9;
@@ -58,7 +58,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--bg);
+  background: var(--bg-cell);
   color: var(--accent-text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   transition: transform 0.15s ease;

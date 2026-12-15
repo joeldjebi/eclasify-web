@@ -1,100 +1,149 @@
+/* Cartes façon Apple : pochette arrondie à l'ombre très douce, titre sur 2 lignes, sous-titre gris,
+   léger zoom et bouton Lecture rond flottant au survol. */
 .card {
   position: relative;
   min-width: 0;
   display: block;
+  container-type: inline-size;
 }
 .cardLink {
   display: block;
-  border-radius: var(--r);
+  border-radius: var(--r-art);
 }
 .media {
   position: relative;
+  border-radius: var(--r-art);
+  overflow: hidden;
+  box-shadow: var(--shadow-art);
+  isolation: isolate;
 }
-.card:hover .media :global(img) {
-  transform: scale(1.03);
+.media > div {
+  border-radius: 0;
 }
 .media :global(img) {
-  transition: transform 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.card:hover .media :global(img),
+.card:focus-within .media :global(img) {
+  transform: scale(1.04);
+}
+.media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 0.2s ease;
+  pointer-events: none;
+}
+.card:hover .media::after {
+  background: rgba(0, 0, 0, 0.12);
 }
 .badge {
   position: absolute;
   right: 8px;
   bottom: 8px;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 3px 7px;
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.78);
+  border-radius: var(--r-xs);
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 .rank {
   position: absolute;
   left: 8px;
   top: 8px;
+  z-index: 1;
   min-width: 28px;
   height: 28px;
   padding: 0 8px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
-  background: var(--chip-on);
-  color: var(--chip-on-text);
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.92);
+  color: #0e1116;
   font-weight: 800;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-sm);
 }
 .progress {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: rgba(0, 0, 0, 0.35);
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  z-index: 1;
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.4);
 }
 .progress span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: #ffffff;
 }
+/* Bouton Lecture rond flottant (bas gauche de la pochette) */
 .play {
   position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 40px;
-  height: 40px;
+  left: 10px;
+  z-index: 2;
+  top: 0;
+  width: 36px;
+  height: 36px;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.72);
-  color: #ffffff;
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.94);
+  color: #0e1116;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.15s, transform 0.15s;
+  transform: scale(0.85);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+/* Placé en bas de la pochette : carrée (100 % de la largeur) ou 16:9 (56,25 %) */
+.card .play {
+  top: calc(100cqw - 46px);
+}
+.card[data-ratio="wide"] .play {
+  top: calc(56.25cqw - 46px);
 }
 .card:hover .play,
 .card:focus-within .play {
   opacity: 1;
   transform: none;
 }
+.play:hover {
+  background: #ffffff;
+  transform: scale(1.06) !important;
+}
+/* Écran tactile : toujours visible, en haut à droite (loin du titre d'une pochette générée) */
 @media (hover: none) {
-  .play {
-    opacity: 0.95;
+  .card .play,
+  .card[data-ratio="wide"] .play {
+    opacity: 1;
     transform: none;
-    width: 34px;
-    height: 34px;
+    top: 8px;
+    left: auto;
+    right: 8px;
+    width: 32px;
+    height: 32px;
   }
 }
 .title {
-  margin-top: 10px;
-  font-size: 15px;
-  font-weight: 600;
+  margin-top: 9px;
+  font-size: 14.5px;
+  font-weight: 500;
   line-height: 1.3;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -102,35 +151,45 @@
   min-height: 2.6em;
 }
 .meta {
-  margin-top: 3px;
+  margin-top: 2px;
   font-size: 13px;
   color: var(--label2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ── Ligne d'épisode (listes façon Podcasts) ── */
 .row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px;
+  padding: 10px 8px;
   border-radius: var(--r);
+  min-width: 0;
 }
 .row:hover {
   background: var(--fill2);
 }
 .rowIndex {
-  width: 26px;
+  width: 24px;
   text-align: center;
-  font-weight: 700;
-  color: var(--label);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label2);
   font-variant-numeric: tabular-nums;
   flex: none;
 }
 .rowCover {
   position: relative;
-  width: 64px;
+  width: 56px;
   flex: none;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.rowCover > div {
+  border-radius: 0;
 }
 .rowPlay {
   position: absolute;
@@ -138,9 +197,9 @@
   display: grid;
   place-items: center;
   color: #fff;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: var(--r);
+  background: rgba(0, 0, 0, 0.4);
   opacity: 0;
+  transition: opacity 0.15s ease;
 }
 .row:hover .rowPlay,
 .rowPlay:focus-visible {
@@ -149,55 +208,77 @@
 @media (hover: none) {
   .rowPlay {
     opacity: 1;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.22);
   }
 }
 .rowBody {
   display: flex;
   flex-direction: column;
+  gap: 1px;
   min-width: 0;
   flex: 1;
 }
 .rowTitle {
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ── Pasteur / église en avatar rond ── */
 .person {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: var(--r);
+  gap: 2px;
   min-width: 0;
+  border-radius: var(--r);
 }
-.person:hover {
-  background: var(--fill2);
+.personArt {
+  width: 100%;
+  border-radius: 999px;
+  box-shadow: var(--shadow-art);
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.personArt > span {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  font-size: clamp(22px, 4vw, 44px) !important;
+}
+.person:hover .personArt {
+  transform: scale(1.03);
 }
 .personName {
-  margin-top: 6px;
+  margin-top: 10px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 14.5px;
+  letter-spacing: -0.015em;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.person .meta {
+  max-width: 100%;
+}
+
+/* ── Église en ligne (grilles Explorer, recherche) ── */
 .church {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
   border-radius: var(--r-lg);
-  background: var(--bg2);
-  border: 1px solid var(--sep);
+  background: var(--fill);
   min-width: 0;
+  transition: background-color 0.15s ease;
 }
 .church:hover {
-  background: var(--fill2);
+  background: var(--fill-hover);
 }
 .church .personName {
   margin: 0;

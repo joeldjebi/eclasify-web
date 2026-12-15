@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { PreacherTile, SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
 import { Avatar } from "@/components/Cover";
 import { Icon } from "@/components/Icon";
+import { PlayButton } from "@/components/PlayButton";
 import { ProfileFollow } from "@/components/ProfileFollow";
+import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Grid } from "@/components/Shelf";
 import { ChurchLiveBadge, ChurchLives } from "@/components/live/ChurchLives";
 import { LiveAlertButton } from "@/components/live/LiveAlertButton";
@@ -51,7 +53,10 @@ export default async function ChurchPage({ params }: Props) {
   return (
     <div className="page">
       <header className={styles.profile}>
-        <Avatar src={o.logoUrl} name={o.acronym ?? o.name} size={112} />
+        <HeroBackdrop src={o.logoUrl} seed={o.name} />
+        <span className={styles.heroAvatar}>
+          <Avatar src={o.logoUrl} name={o.acronym ?? o.name} size={180} />
+        </span>
         <div className={styles.profileBody}>
           <span className={styles.profileKicker}>
             Église vérifiée <Icon name="verified" size={14} filled className="verified" />
@@ -63,7 +68,10 @@ export default async function ChurchPage({ params }: Props) {
           <div className={styles.profileActions}>
             <ProfileFollow kind="organizations" id={o.id} detailPath={`catalog/organizations/${o.slug}`} followerCount={o.followerCount} />
             {items[0] ? (
-              <Link href={`/semer/${items[0].id}`} className="btn btn-primary">
+              <PlayButton teaching={items[0]} queue={items.slice(1)} className="btn btn-primary" label="Écouter" size={18} />
+            ) : null}
+            {items[0] ? (
+              <Link href={`/semer/${items[0].id}`} className="btn btn-soft">
                 <Icon name="seed" size={18} /> Semer
               </Link>
             ) : null}

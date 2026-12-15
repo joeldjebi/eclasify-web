@@ -9,7 +9,7 @@ import { api } from "@/lib/client/session";
 import { getLocalProgress } from "@/lib/client/storage";
 import { resumePosition } from "@/lib/playback-rules";
 import type { Teaching } from "@/lib/types";
-import { Avatar, Cover } from "./Cover";
+import { Avatar, Cover, coverGradient } from "./Cover";
 import { CountText, FollowButton, LikeButton, ShareButton } from "./Engagement";
 import { Icon } from "./Icon";
 import { SleepMenu, SpeedMenu } from "./player/Menus";
@@ -63,7 +63,11 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
   return (
     <div className={styles.layout}>
       <div className={styles.mainCol}>
-        <div className={`${styles.stage} ${isVideo ? styles.stageVideo : styles.stageAudio}`} ref={stageRef}>
+        <div className={`${styles.stage} ${isVideo ? styles.stageVideo : styles.stageAudio}`} ref={stageRef}
+          style={!isVideo && !(t.coverUrl ?? t.coverWideUrl) ? { background: coverGradient(t.title) } : undefined}
+        >
+          {/* Fond flouté dérivé de la pochette (toute la scène audio, commandes comprises) */}
+          {!isVideo && (t.coverUrl ?? t.coverWideUrl) ? <img src={(t.coverUrl ?? t.coverWideUrl)!} alt="" aria-hidden="true" className={styles.audioBlur} /> : null}
           {isVideo ? (
             <div className={styles.screen}>
               {showVideo ? (
@@ -80,7 +84,6 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
             </div>
           ) : (
             <div className={styles.audioArt}>
-              {t.coverUrl ?? t.coverWideUrl ? <img src={(t.coverUrl ?? t.coverWideUrl)!} alt="" aria-hidden="true" className={styles.audioBlur} /> : null}
               <div className={styles.audioCover}>
                 <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} priority />
               </div>

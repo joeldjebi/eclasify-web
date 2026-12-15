@@ -1,23 +1,27 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { FEED_PAGE_SIZE as PAGE_SIZE, gridColumns, interleaveRows } from "@/lib/layout";
+import { formatDuration, seriesLabel } from "@/lib/format";
+import { FEED_PAGE_SIZE as PAGE_SIZE, gridColumns } from "@/lib/layout";
 import { capRow } from "@/lib/rows";
+import { THEME_ICONS } from "@/lib/themes";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress } from "@/lib/client/storage";
 import type { LivePublic } from "@/lib/lives";
-import type { Featured, Follows, HistoryItem, Page, Teaching, Theme } from "@/lib/types";
-import { Avatar, Cover } from "../Cover";
-import { Icon, type IconName } from "../Icon";
+import type { Featured, Follows, HistoryItem, OrganizationCard, Page, PreacherCard, SeriesCard, Teaching, Theme } from "@/lib/types";
+import { ChurchTile, PreacherTile, SeriesTile } from "../Cards";
+import { Avatar, Cover, coverGradient } from "../Cover";
+import { Icon } from "../Icon";
 import { LiveRow } from "../live/LiveRow";
-import { SeeAllTile, TitleLink } from "../SeeAll";
-import { ChipsBar, type Chip } from "./ChipsBar";
-import { audienceLabel, SkeletonCard, VideoCard } from "./VideoCard";
+import { PlayButton } from "../PlayButton";
+import { SeeAllTile } from "../SeeAll";
+import { Segmented, type Segment } from "../Segmented";
+import { Shelf, ShelfItem } from "../Shelf";
+import { audienceLabel, SkeletonCard, Thumb, VideoCard } from "./VideoCard";
 import styles from "./Feed.module.css";
 
 type Collection = Featured["collections"][number];
-type Special = { kind: "shorts" } | { kind: "trending" } | { kind: "collection"; c: Collection };
 
 // ── Colonnes de la grille (mêmes seuils que Feed.module.css) ──
 function subscribeResize(cb: () => void) {
@@ -98,30 +102,15 @@ function useResume(): Teaching[] {
   return key ? guest : [];
 }
 
-function RowHead({ id, icon, title, href, sub }: { id: string; icon: IconName; title: string; href: string; sub?: string }) {
-  return (
-    <div className={styles.specialHead}>
-      <span className={styles.specialIcon}>
-        <Icon name={icon} size={20} />
-      </span>
-      <h2 id={id} className={styles.specialTitle}>
-        <TitleLink href={href}>{title}</TitleLink>
-      </h2>
-      {sub ? <span className={styles.specialSub}>{sub}</span> : null}
-    </div>
-  );
-}
-
 function ShortsRow({ items, total }: { items: Teaching[]; total: number | null }) {
   const row = capRow(items, total);
   return (
-    <section className={styles.special} aria-labelledby="courts-messages">
-      <RowHead id="courts-messages" icon="bolt" title="Courts messages" href="/courts" sub="Une parole en moins de 10 minutes" />
-      <div className={styles.shorts} role="list">
-        {row.items.map((t) => (
-          <Link key={t.id} href={`/t/${t.id}`} className={styles.short} role="listitem" prefetch={false}>
+    <Shelf id="courts-messages" title="Courts messages" href="/courts" size="tall" sub="Une parole en moins de 10 minutes">
+      {row.items.map((t) => (
+        <ShelfItem key={t.id}>
+          <Link href={`/t/${t.id}`} className={styles.short} prefetch={false}>
             <span className={styles.shortCover}>
-              <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} rounded={false} />
+              <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} rounded={false} className={styles.shortGen} />
               <span className={styles.shortShade} />
               <span className={styles.shortBy}>
                 <Avatar src={t.preacher?.avatarUrl ?? t.branch.organization.logoUrl} name={t.preacher?.name ?? t.branch.organization.name} size={20} />
@@ -131,60 +120,113 @@ function ShortsRow({ items, total }: { items: Teaching[]; total: number | null }
             <span className={styles.shortTitle}>{t.title}</span>
             <span className={styles.metaSm}>{[audienceLabel(t), t.mediaKind === "AUDIO" ? "Audio" : "Vidéo"].filter(Boolean).join(" · ")}</span>
           </Link>
-        ))}
-        {row.seeAll ? (
-          <div role="listitem">
-            <SeeAllTile href="/courts" total={row.seeAll.total} ratio="tall" label="Courts messages" />
-          </div>
-        ) : null}
-      </div>
-    </section>
+        </ShelfItem>
+      ))}
+      {row.seeAll ? (
+        <ShelfItem>
+          <SeeAllTile href="/courts" total={row.seeAll.total} ratio="tall" label="Courts messages" />
+        </ShelfItem>
+      ) : null}
+    </Shelf>
   );
 }
 
-/** Rangée horizontale de cartes : 10 au plus, puis « Voir tout » ; le titre mène à la page dédiée. */
+/** Rangée horizontale de cartes 16:9 : 10 au plus, puis « Voir tout » ; le titre mène à la page dédiée. */
 function RowSection({
   id,
   title,
-  icon,
   href,
   items,
   total = null,
   progress,
   now,
+  sub,
 }: {
   id: string;
   title: string;
-  icon: IconName;
-  href: string;
+  /** Page dédiée (titre « Titre › » et tuile « Voir tout ») ; sans page, la rangée s'arrête à 10 */
+  href?: string;
   items: Teaching[];
   total?: number | null;
   progress: Record<string, number>;
   now: Date;
+  sub?: string;
 }) {
   const row = capRow(items, total);
+  if (row.items.length === 0) return null;
   return (
-    <section className={styles.special} aria-labelledby={id}>
-      <RowHead id={id} icon={icon} title={title} href={href} />
-      <div className={styles.rowTrack} role="list">
-        {row.items.map((t) => (
-          <div key={t.id} role="listitem">
-            <VideoCard teaching={t} progress={progress[t.id]} now={now} />
-          </div>
-        ))}
-        {row.seeAll ? (
-          <div role="listitem">
-            <SeeAllTile href={href} total={row.seeAll.total} ratio="wide" label={title} />
-          </div>
-        ) : null}
-      </div>
-    </section>
+    <Shelf id={id} title={title} href={href} size="wide" sub={sub}>
+      {row.items.map((t) => (
+        <ShelfItem key={t.id}>
+          <VideoCard teaching={t} progress={progress[t.id]} now={now} queue={row.items} />
+        </ShelfItem>
+      ))}
+      {href && row.seeAll ? (
+        <ShelfItem>
+          <SeeAllTile href={href} total={row.seeAll.total} ratio="wide" label={title} />
+        </ShelfItem>
+      ) : null}
+    </Shelf>
   );
 }
 
+/** Grande carte paysage du bandeau « À la une » (surtitre, titre, sous-titre, grande vignette). */
+function FeatureCard({ t, kicker, priority, queue }: { t: Teaching; kicker: string; priority: boolean; queue: Teaching[] }) {
+  const org = t.branch.organization;
+  const who = t.preacher?.name ?? org.name;
+  return (
+    <article className={styles.feature}>
+      <p className={styles.featureKicker}>{kicker}</p>
+      <h3 className={styles.featureTitle}>
+        <Link href={`/t/${t.id}`} prefetch={false}>
+          {t.title}
+        </Link>
+      </h3>
+      <p className={styles.featureSub}>{[who, t.preacher ? org.acronym ?? org.name : null].filter(Boolean).join(" · ")}</p>
+      <div className={styles.featureArt}>
+        <Link href={`/t/${t.id}`} className={styles.featureLink} prefetch={false} tabIndex={-1} aria-hidden="true">
+          <Thumb t={t} priority={priority} />
+          <span className={styles.featureShade} />
+          <span className={styles.featureNote}>{[t.mediaKind === "VIDEO" ? "Vidéo" : "Audio", t.durationSec ? formatDuration(t.durationSec) : null].filter(Boolean).join(" · ")}</span>
+        </Link>
+        <PlayButton teaching={t} queue={queue} className={styles.featurePlay} size={20} />
+      </div>
+    </article>
+  );
+}
+
+/** Tuiles colorées des thèmes (comme les catégories « Parcourir » d'une app de musique). */
+function ThemesRow({ themes }: { themes: Theme[] }) {
+  if (themes.length === 0) return null;
+  return (
+    <Shelf id="themes-accueil" title="Thèmes" href="/explorer" size="lg">
+      {themes.map((t) => (
+        <ShelfItem key={t.id}>
+          <Link href={`/theme/${t.slug}`} className={styles.themeTile} style={{ background: coverGradient(t.name) }} prefetch={false}>
+            <span className={styles.themeIcon}>
+              <Icon name={THEME_ICONS[t.iconKey ?? ""] ?? "sparkles"} size={22} />
+            </span>
+            <span className={styles.themeName}>{t.name}</span>
+          </Link>
+        </ShelfItem>
+      ))}
+    </Shelf>
+  );
+}
+
+/** Séries et podcasts présents dans les messages reçus (un seul par série). */
+function seriesOf(lists: Teaching[][]): { s: SeriesCard; cover: string | null; sub: string }[] {
+  const out = new Map<string, { s: SeriesCard; cover: string | null; sub: string }>();
+  for (const list of lists)
+    for (const t of list) if (t.series && !out.has(t.series.id)) out.set(t.series.id, { s: t.series, cover: t.coverUrl ?? null, sub: t.branch.organization.name });
+  return [...out.values()];
+}
+
 /**
- * Accueil façon YouTube : filtres collants, grille de cartes en ordre aléatoire stable (graine),
- * défilement infini, rangées spéciales intercalées (Reprendre, Courts messages, collections).
+ * Accueil façon Apple : grand titre, contrôle segmenté (Tout · Audio · Vidéo · Mes églises),
+ * bandeau « À la une » en grandes cartes paysage, puis rangées (En direct, Reprendre, Tendances,
+ * Nouveautés, Courts messages, sélections, Séries, Pasteurs, Églises, Thèmes) et, pour finir, tous
+ * les messages en grille (ordre aléatoire stable, défilement infini).
  */
 export function HomeFeed({
   seed,
@@ -195,6 +237,10 @@ export function HomeFeed({
   trending = [],
   collections,
   lives = [],
+  featured = [],
+  recent = [],
+  preachers = [],
+  churches = [],
   renderedAt,
 }: {
   seed: string;
@@ -208,6 +254,12 @@ export function HomeFeed({
   collections: Collection[];
   /** Lives en cours et programmés (rangée « En direct », masquée s'il n'y en a pas) */
   lives?: LivePublic[];
+  /** Messages mis en avant par l'équipe (bandeau « À la une ») */
+  featured?: Teaching[];
+  /** Derniers messages publiés (rangée « Nouveautés ») */
+  recent?: Teaching[];
+  preachers?: PreacherCard[];
+  churches?: OrganizationCard[];
   renderedAt: string;
 }) {
   const s = useSession();
@@ -306,60 +358,101 @@ export function HomeFeed({
     return () => io.disconnect();
   }, [loadMore, filter, feed.page, feed.loading]);
 
-  const chips: Chip[] = [
+  const segments: Segment[] = [
     { key: "all", label: "Tout" },
     { key: "audio", label: "Audio" },
     { key: "video", label: "Vidéo" },
     ...(s.status === "authenticated" ? [{ key: "mine", label: "Mes églises" }] : []),
-    ...themes.map((t) => ({ key: `theme:${t.slug}`, label: t.name })),
-    { key: "recent", label: "Récents" },
   ];
 
   const isAll = filter === "all";
-  const specials: Special[] = isAll
-    ? [
-        ...(shorts.length >= 3 ? [{ kind: "shorts" as const }] : []),
-        ...(trending.length >= 3 ? [{ kind: "trending" as const }] : []),
-        ...collections.map((c) => ({ kind: "collection" as const, c })),
-      ]
-    : [];
-  const blocks = interleaveRows(feed.items, columns, specials);
   const showSkeleton = feed.loading || (!feed.done && feed.items.length === 0 && !feed.error);
+  const allMedia = useMemo(() => withMedia(initial?.items ?? []), [initial]);
+  // « À la une » : sélection de l'équipe, sinon tendances puis nouveautés (6 au plus, sans doublon)
+  const hero = useMemo(() => {
+    const seen = new Set<string>();
+    const pool = featured.length > 0 ? withMedia(featured) : [...withMedia(trending), ...withMedia(recent), ...allMedia];
+    return pool.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true))).slice(0, 6);
+  }, [featured, trending, recent, allMedia]);
+  const series = seriesOf([recent, trending, allMedia]);
 
   return (
-    <div className={styles.feed}>
-      <ChipsBar chips={chips} active={filter} onChange={choose} />
-      <div className={styles.body}>
-        {isAll ? <LiveRow initial={lives} /> : null}
-        {isAll && resume.length > 0 ? (
-          <RowSection id="reprendre" title="Reprendre la lecture" icon="history" href="/bibliotheque" items={resume} progress={progress} now={now} />
-        ) : null}
+    <div className={`page ${styles.feed}`}>
+      <header className={styles.pageHead}>
+        <h1 className="large-title">Accueil</h1>
+        <Segmented label="Type de messages" segments={segments} active={filter} onChange={choose} />
+      </header>
 
-        {blocks.map((b, i) =>
-          b.kind === "cards" ? (
-            <div key={`c${i}`} className={styles.grid}>
-              {b.items.map((t, j) => (
-                <VideoCard key={t.id} teaching={t} progress={progress[t.id]} priority={i === 0 && j < columns} now={now} />
+      {isAll ? (
+        <>
+          {hero.length > 0 ? (
+            <Shelf id="a-la-une" title="À la une" size="feature">
+              {hero.map((t, i) => (
+                <ShelfItem key={t.id}>
+                  <FeatureCard t={t} kicker={featured.length > 0 ? "À la une" : t.series ? seriesLabel(t.series.type) : i === 0 ? "À découvrir" : "Recommandé"} priority={i < 2} queue={hero} />
+                </ShelfItem>
               ))}
-            </div>
-          ) : b.special.kind === "shorts" ? (
-            <ShortsRow key="shorts" items={shorts} total={shortsTotal} />
-          ) : b.special.kind === "trending" ? (
-            <RowSection key="tendances" id="tendances" title="Tendances" icon="flame" href="/tendances" items={trending} progress={progress} now={now} />
-          ) : (
+            </Shelf>
+          ) : null}
+          <LiveRow initial={lives} />
+          {resume.length > 0 ? <RowSection id="reprendre" title="Reprendre la lecture" href="/bibliotheque" items={resume} progress={progress} now={now} /> : null}
+          {trending.length >= 3 ? <RowSection id="tendances" title="Tendances" href="/tendances" items={trending} progress={progress} now={now} sub="Les plus écoutés cette semaine" /> : null}
+          <RowSection id="nouveautes" title="Nouveautés" items={withMedia(recent)} progress={progress} now={now} sub="Les derniers messages publiés" />
+          {shorts.length >= 3 ? <ShortsRow items={shorts} total={shortsTotal} /> : null}
+          {collections.map((c) => (
             <RowSection
-              key={b.special.c.id}
-              id={`col-${b.special.c.id}`}
-              title={b.special.c.title}
-              icon="sparkles"
-              href={`/collection/${b.special.c.slug}`}
-              items={withMedia(b.special.c.items)}
-              total={withMedia(b.special.c.items).length}
+              key={c.id}
+              id={`col-${c.id}`}
+              title={c.title}
+              href={`/collection/${c.slug}`}
+              items={withMedia(c.items)}
+              total={withMedia(c.items).length}
               progress={progress}
               now={now}
             />
-          ),
-        )}
+          ))}
+          {series.length > 0 ? (
+            <Shelf id="series-accueil" title="Séries & podcasts" href="/format/series" size="md">
+              {series.slice(0, 12).map(({ s: x, cover, sub }) => (
+                <ShelfItem key={x.id}>
+                  <SeriesTile series={x} cover={cover} subtitle={sub} />
+                </ShelfItem>
+              ))}
+            </Shelf>
+          ) : null}
+          {preachers.length > 0 ? (
+            <Shelf id="pasteurs-accueil" title="Pasteurs" href="/pasteurs" size="person">
+              {preachers.map((p) => (
+                <ShelfItem key={p.id}>
+                  <PreacherTile preacher={p} />
+                </ShelfItem>
+              ))}
+            </Shelf>
+          ) : null}
+          {churches.length > 0 ? (
+            <Shelf id="eglises-accueil" title="Églises" href="/explorer#eglises" size="person">
+              {churches.map((o) => (
+                <ShelfItem key={o.id}>
+                  <ChurchTile org={o} variant="circle" />
+                </ShelfItem>
+              ))}
+            </Shelf>
+          ) : null}
+          <ThemesRow themes={themes} />
+        </>
+      ) : null}
+
+      <section className={styles.all} aria-labelledby="tous-les-messages">
+        <h2 id="tous-les-messages" className="section-title">
+          {isAll ? "Tous les messages" : filter === "audio" ? "Messages audio" : filter === "video" ? "Messages vidéo" : "Dans vos églises"}
+        </h2>
+        {feed.items.length > 0 ? (
+          <div className={styles.grid}>
+            {feed.items.map((t, j) => (
+              <VideoCard key={t.id} teaching={t} progress={progress[t.id]} priority={!isAll && j < columns} now={now} />
+            ))}
+          </div>
+        ) : null}
 
         {showSkeleton ? (
           <div className={styles.grid} aria-busy="true" aria-label="Chargement des messages">
@@ -372,7 +465,7 @@ export function HomeFeed({
         {!feed.loading && feed.done && feed.items.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>{filter === "mine" ? "Rien de nouveau dans vos églises" : "Aucun message pour ce filtre"}</p>
-            <p>{filter === "mine" ? "Suivez des églises et des pasteurs depuis Explorer." : "Essayez un autre thème, ou revenez bientôt."}</p>
+            <p>{filter === "mine" ? "Suivez des églises et des pasteurs depuis Explorer." : "Essayez un autre filtre, ou revenez bientôt."}</p>
             <Link href="/explorer" className="btn btn-soft btn-sm">
               Explorer
             </Link>
@@ -389,7 +482,7 @@ export function HomeFeed({
         ) : null}
 
         <div ref={sentinel} className={styles.sentinel} aria-hidden="true" />
-      </div>
+      </section>
     </div>
   );
 }

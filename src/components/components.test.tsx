@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Teaching } from "@/lib/types";
 import { ratioFor, TeachingCard } from "./Cards";
@@ -7,6 +7,7 @@ import { Cover } from "./Cover";
 import { EmptyState } from "./EmptyState";
 import { audienceLabel, statsLine, VideoCard } from "./feed/VideoCard";
 import { SeeAllTile, TitleLink } from "./SeeAll";
+import { Segmented } from "./Segmented";
 
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; prefetch?: boolean }) => (
@@ -74,7 +75,7 @@ describe("cartes", () => {
     expect(screen.getByText("Pas encore de favoris")).toBeTruthy();
   });
 
-  it("carte façon YouTube : vignette 16:9, durée, badge Audio, progression, pasteur · église, menu", () => {
+  it("carte façon Apple TV : vignette 16:9, durée, badge Audio, progression, pasteur · église, lecture, menu", () => {
     const now = new Date("2026-12-16T01:40:47.537Z");
     const { container } = render(
       <VideoCard teaching={teaching({ mediaKind: "AUDIO", coverUrl: "https://img/c.jpg", durationSec: 2535 })} progress={0.3} now={now} />,
@@ -86,6 +87,8 @@ describe("cartes", () => {
     expect(screen.getByText("2 j'aime · il y a 3 jours")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Voir Grâce Bamba" }).getAttribute("href")).toBe("/p/p");
     expect(screen.getByRole("button", { name: "Plus d'actions : La croix" })).toBeTruthy();
+    // Bouton Lecture rond (lance le lecteur global, jamais de lecture automatique)
+    expect(screen.getByRole("button", { name: "Écouter : La croix" })).toBeTruthy();
     // Pochette carrée centrée sur sa version floutée
     expect(container.querySelectorAll("img").length).toBe(2);
     expect((container.querySelector("[style*='width: 30%']") as HTMLElement | null)?.style.width).toBe("30%");
@@ -126,6 +129,29 @@ describe("cartes", () => {
     const now = new Date("2026-12-16T01:40:47.537Z");
     render(<VideoCard teaching={teaching({ listenCount: 1250 })} now={now} />);
     expect(screen.getByText("1,3 k écoutes · il y a 3 jours")).toBeTruthy();
+  });
+});
+
+describe("contrôle segmenté", () => {
+  it("un seul segment actif, changement au clic", () => {
+    const onChange = vi.fn();
+    render(
+      <Segmented
+        label="Type de messages"
+        segments={[
+          { key: "all", label: "Tout" },
+          { key: "audio", label: "Audio" },
+          { key: "video", label: "Vidéo" },
+        ]}
+        active="all"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Type de messages" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tout" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Audio" }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "Vidéo" }));
+    expect(onChange).toHaveBeenCalledWith("video");
   });
 });
 

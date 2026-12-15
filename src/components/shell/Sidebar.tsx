@@ -1,18 +1,19 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { PRO_URL } from "@/lib/config";
 import { useApi, useSession } from "@/lib/client/hooks";
-import { toggleMenu } from "@/lib/client/sidebar";
+import { closeDrawer } from "@/lib/client/sidebar";
 import type { Follows } from "@/lib/types";
 import { Avatar } from "../Cover";
 import { Icon } from "../Icon";
 import { LogoImage } from "../Logo";
-import { isActive, NAV } from "./nav";
+import { isActive, LIBRARY, NAV } from "./nav";
+import { SearchBox, SearchBoxFallback } from "./SearchBox";
 import styles from "./Shell.module.css";
 
-const VISIBLE_SUBS = 7;
+const VISIBLE_SUBS = 6;
 
 /** « Abonnements » : pasteurs (avatars) et églises (logos) suivis, ou invitation à se connecter. */
 function Subscriptions() {
@@ -25,8 +26,8 @@ function Subscriptions() {
     return (
       <div className={styles.sideSignIn}>
         <p>Connectez-vous pour suivre vos pasteurs et retrouver leurs nouveaux messages.</p>
-        <Link href={`/connexion?next=${encodeURIComponent(pathname)}`} className={styles.signIn}>
-          <Icon name="user" size={20} />
+        <Link href={`/connexion?next=${encodeURIComponent(pathname)}`} className="btn btn-soft btn-sm">
+          <Icon name="user" size={18} />
           <span>Se connecter</span>
         </Link>
       </div>
@@ -40,7 +41,7 @@ function Subscriptions() {
   ];
   const shown = all ? subs : subs.slice(0, VISIBLE_SUBS);
   return (
-    <section aria-labelledby="abonnements">
+    <section aria-labelledby="abonnements" className={styles.sideGroup}>
       <h2 id="abonnements" className={styles.sideHeading}>
         Abonnements
       </h2>
@@ -61,7 +62,7 @@ function Subscriptions() {
         {subs.length > VISIBLE_SUBS ? (
           <li>
             <button type="button" className={styles.sideLink} onClick={() => setAll((v) => !v)} aria-expanded={all}>
-              <Icon name={all ? "chevronUp" : "chevronDown"} size={22} />
+              <Icon name={all ? "chevronUp" : "chevronDown"} size={20} className={styles.sideIcon} />
               <span className={styles.sideLabel}>{all ? "Afficher moins" : `Afficher ${subs.length - VISIBLE_SUBS} de plus`}</span>
             </button>
           </li>
@@ -71,31 +72,67 @@ function Subscriptions() {
   );
 }
 
+/** Rubriques de la Bibliothèque (Récents, Favoris…) ; l'onglet actif est lu dans l'URL. */
+function LibraryLinks({ withParams = true }: { withParams?: boolean }) {
+  const pathname = usePathname();
+  return withParams ? <LibraryLinksWithParams pathname={pathname} /> : <LibraryList pathname={pathname} tab={null} />;
+}
+function LibraryLinksWithParams({ pathname }: { pathname: string }) {
+  const params = useSearchParams();
+  return <LibraryList pathname={pathname} tab={params.get("onglet") ?? "recents"} />;
+}
+function LibraryList({ pathname, tab }: { pathname: string; tab: string | null }) {
+  return (
+    <ul className={styles.sideNav}>
+      {LIBRARY.map((n) => {
+        const active = pathname === "/bibliotheque" && tab === n.tab;
+        return (
+          <li key={n.tab}>
+            <Link href={n.href} className={`${styles.sideLink} ${styles.navLink}`} aria-current={active ? "page" : undefined} title={n.label}>
+              <Icon name={n.icon} size={20} className={styles.sideIcon} filled={active && n.icon === "heart"} />
+              <span className={styles.sideLabel}>{n.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /**
- * Barre latérale façon YouTube. Une seule structure, trois présentations (CSS) :
- * déployée (icônes + libellés), rail (icônes seules), tiroir en surimpression.
+ * Barre latérale façon Apple Musique : translucide, logo et recherche en haut, rubriques à icône
+ * bleue (pastille grise pour la page active), section « Bibliothèque », abonnements.
+ * Une seule structure, trois présentations (CSS) : déployée, rail (icônes seules), tiroir.
  */
 export function Sidebar() {
   const pathname = usePathname();
-  const watch = pathname.startsWith("/t/");
   return (
     <aside id="barre-laterale" className={styles.sidebar} aria-label="Navigation principale">
-      <div className={styles.drawerHead}>
-        <button type="button" className="icon-btn icon-btn-sm" onClick={() => toggleMenu(watch)} aria-label="Fermer le menu">
-          <Icon name="menu" size={22} />
-        </button>
-        <Link href="/accueil" aria-label="Eclesify, accueil" className={styles.topLogo}>
-          <LogoImage height={22} />
+      <div className={styles.sideTop}>
+        <Link href="/accueil" aria-label="Eclesify, accueil" className={styles.sideLogo}>
+          <LogoImage height={24} />
         </Link>
+        <button type="button" className={`icon-btn icon-btn-sm ${styles.drawerClose}`} onClick={closeDrawer} aria-label="Fermer le menu">
+          <Icon name="close" size={20} />
+        </button>
       </div>
+      <div className={styles.sideSearch}>
+        <Suspense fallback={<SearchBoxFallback />}>
+          <SearchBox id="recherche-laterale" />
+        </Suspense>
+      </div>
+      <Link href="/recherche" className={`${styles.sideLink} ${styles.navLink} ${styles.railSearch}`} title="Rechercher" aria-current={pathname === "/recherche" ? "page" : undefined}>
+        <Icon name="search" size={20} className={styles.sideIcon} />
+        <span className={styles.sideLabel}>Rechercher</span>
+      </Link>
       <nav aria-label="Rubriques">
         <ul className={styles.sideNav}>
-          {NAV.map((n) => {
+          {NAV.filter((n) => n.href !== "/bibliotheque").map((n) => {
             const active = isActive(pathname, n.href);
             return (
               <li key={n.href}>
                 <Link href={n.href} className={`${styles.sideLink} ${styles.navLink}`} aria-current={active ? "page" : undefined} title={n.label}>
-                  <Icon name={n.icon} filled={active && n.icon !== "compass"} />
+                  <Icon name={n.icon} size={20} className={styles.sideIcon} filled={active && n.icon !== "compass"} />
                   <span className={styles.sideLabel}>{n.label}</span>
                 </Link>
               </li>
@@ -103,10 +140,16 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
+      <nav aria-labelledby="bibliotheque-t" className={styles.sideGroup}>
+        <h2 id="bibliotheque-t" className={styles.sideHeading}>
+          Bibliothèque
+        </h2>
+        <Suspense fallback={<LibraryLinks withParams={false} />}>
+          <LibraryLinks />
+        </Suspense>
+      </nav>
       <div className={styles.sideMore}>
-        <hr className={styles.sideSep} />
         <Subscriptions />
-        <hr className={styles.sideSep} />
         <div className={styles.sideCard}>
           <p className={styles.sideCardTitle}>Vous êtes une église ?</p>
           <p className={styles.sideCardText}>Publiez vos prédications et recevez les semences de vos fidèles.</p>

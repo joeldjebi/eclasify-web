@@ -1,9 +1,10 @@
+import { Carousel, type CarouselSize } from "./Carousel";
 import { TitleLink } from "./SeeAll";
 import styles from "./Shelf.module.css";
 
 /**
- * Étagère horizontale (défilement natif, accrochage) ; cartes de taille uniforme.
- * Avec `href`, le titre devient « Titre › » vers la page dédiée.
+ * Étagère horizontale façon Apple (défilement natif, accrochage, flèches discrètes) ; cartes de
+ * taille uniforme. Avec `href`, le titre devient « Titre › » vers la page dédiée.
  */
 export function Shelf({
   title,
@@ -11,25 +12,22 @@ export function Shelf({
   children,
   size = "md",
   id,
+  sub,
+  action,
 }: {
   title: string;
   href?: string;
   children: React.ReactNode;
-  size?: "sm" | "md" | "lg" | "wide" | "person";
+  size?: CarouselSize;
   id?: string;
+  sub?: React.ReactNode;
+  action?: React.ReactNode;
 }) {
   const headingId = id ?? `shelf-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <section className="section" aria-labelledby={headingId}>
-      <div className="section-head">
-        <h2 id={headingId} className="section-title">
-          {href ? <TitleLink href={href}>{title}</TitleLink> : title}
-        </h2>
-      </div>
-      <div className={`${styles.track} ${styles[size]}`} role="list">
-        {children}
-      </div>
-    </section>
+    <Carousel id={headingId} heading={href ? <TitleLink href={href}>{title}</TitleLink> : title} size={size} label={title} sub={sub} action={action}>
+      {children}
+    </Carousel>
   );
 }
 
@@ -41,7 +39,7 @@ export function ShelfItem({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Grille responsive (pages Explorer, Pasteur, Église…). */
+/** Grille aérée (pages Explorer, Pasteur, Église…). */
 export function Grid({ children, size = "md" }: { children: React.ReactNode; size?: "sm" | "md" | "wide" | "person" | "church" }) {
   return <div className={`${styles.grid} ${styles["g_" + size]}`}>{children}</div>;
 }
