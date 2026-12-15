@@ -12,6 +12,7 @@ import type { Teaching } from "@/lib/types";
 import { Avatar, Cover, coverGradient } from "./Cover";
 import { CountText, FollowButton, LikeButton, ShareButton } from "./Engagement";
 import { Icon } from "./Icon";
+import { HelpedButton } from "./impact/Impact";
 import { SleepMenu, SpeedMenu } from "./player/Menus";
 import { Seekbar } from "./player/Seekbar";
 import { VideoHost } from "./player/VideoHost";
@@ -183,6 +184,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
               </Link>
             </div>
             <div className={styles.actions}>
+              <HelpedButton />
               <LikeButton teachingId={t.id} liked={t.likedByMe} count={t.likeCount} onChange={(liked, likeCount) => setT((o) => ({ ...o, likedByMe: liked, likeCount }))} />
               <ShareButton
                 teachingId={t.id}

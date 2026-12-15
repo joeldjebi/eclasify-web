@@ -9,9 +9,10 @@ export function SiteHeader() {
       <div className={styles.headerInner}>
         <Logo />
         <nav className={styles.headerNav} aria-label="Sections">
-          <a href="#comment-ca-marche">Comment ça marche</a>
-          <a href="#eglises">Pour les églises</a>
-          <a href="#faq">Questions</a>
+          <Link href="/#pourquoi">Pourquoi Eclesify</Link>
+          <Link href="/#eglises">Pour les églises</Link>
+          <Link href="/#communaute">Ils y sont déjà</Link>
+          <Link href="/#faq">Questions</Link>
         </nav>
         <div className={styles.headerActions}>
           <ThemeToggle />

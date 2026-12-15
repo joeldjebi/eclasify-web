@@ -18,7 +18,7 @@ export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || "";
 export const SITE_NAME = "Eclesify";
 export const SITE_TAGLINE = "Les prédications de vos églises, partout avec vous";
 export const SITE_DESCRIPTION =
-  "Écoutez et regardez les prédications des églises de Côte d'Ivoire : enseignements audio et vidéo, séries, pasteurs, et semez pour votre église.";
+  "Écoutez et regardez les prédications de vos églises d'Afrique francophone : enseignements audio et vidéo, séries, lives et pasteurs, même avec peu de data.";
 
 /** Pays par défaut pour la connexion par téléphone. */
 export const DEFAULT_COUNTRY = "CI";

@@ -640,3 +640,14 @@
 .shortGen {
   padding-bottom: 44px !important;
 }
+
+/* Bloc simple de l'accueil (pastilles « Pour ce que vous vivez ») */
+.block {
+  margin-top: 40px;
+  min-width: 0;
+}
+.blockSub {
+  font-size: 15px;
+  color: var(--label2);
+  margin: 2px 0 14px;
+}

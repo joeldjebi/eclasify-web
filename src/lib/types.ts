@@ -70,6 +70,8 @@ export interface Teaching {
    * équipe de l'église exclue). Facultatif : absent tant que l'API en production ne l'envoie pas.
    */
   listenCount?: number;
+  /** Personnes à qui ce message a fait du bien (« Ce message m'a aidé »). Facultatif : API plus ancienne. */
+  helpedCount?: number;
   series: SeriesRef | null;
   mediaKind: MediaKind | null;
   durationSec: number | null;

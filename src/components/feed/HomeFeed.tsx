@@ -8,9 +8,12 @@ import { THEME_ICONS } from "@/lib/themes";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress } from "@/lib/client/storage";
+import { needIcon, type Need, type TestimonyPublic } from "@/lib/impact";
 import type { LivePublic } from "@/lib/lives";
-import type { Featured, Follows, HistoryItem, OrganizationCard, Page, PreacherCard, SeriesCard, Teaching, Theme } from "@/lib/types";
-import { ChurchTile, PreacherTile, SeriesTile } from "../Cards";
+import type { Featured, Follows, HistoryItem, OrganizationCard, Page, SeriesCard, Teaching, Theme } from "@/lib/types";
+import { ChurchTile, SeriesTile } from "../Cards";
+import { FeaturedTestimonyCard } from "../impact/Testimonies";
+import impactStyles from "../impact/Impact.module.css";
 import { Avatar, Cover, coverGradient } from "../Cover";
 import { Icon } from "../Icon";
 import { LiveRow } from "../live/LiveRow";
@@ -214,6 +217,64 @@ function ThemesRow({ themes }: { themes: Theme[] }) {
   );
 }
 
+/** « Pour ce que vous vivez » : pastilles des besoins, chacune vers la page du thème. */
+export function NeedsRow({ needs }: { needs: Need[] }) {
+  if (needs.length === 0) return null;
+  return (
+    <section className={styles.block} aria-labelledby="pour-ce-que-vous-vivez">
+      <h2 id="pour-ce-que-vous-vivez" className="section-title">
+        Pour ce que vous vivez
+      </h2>
+      <p className={styles.blockSub}>Un message pour chaque saison de la vie</p>
+      <ul className={impactStyles.needs}>
+        {needs.map((n) => (
+          <li key={n.slug}>
+            <Link href={`/theme/${n.themeSlug}`} className={impactStyles.need} prefetch={false} aria-label={n.label}>
+              <span className={impactStyles.needIcon} aria-hidden="true">
+                <Icon name={needIcon(n.icon)} size={16} />
+              </span>
+              <span aria-hidden="true">{n.shortLabel || n.label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** « Ce message a touché des vies » : témoignages publiés, en grandes cartes citation. */
+export function TestimoniesRow({ items }: { items: TestimonyPublic[] }) {
+  const list = items.filter((t) => t.teaching && t.text?.trim());
+  if (list.length === 0) return null;
+  return (
+    <Shelf id="touche-des-vies" title="Ce message a touché des vies" size="feature" sub="Ce que des fidèles disent avoir reçu">
+      {list.map((t) => (
+        <ShelfItem key={t.id}>
+          <FeaturedTestimonyCard t={t} />
+        </ShelfItem>
+      ))}
+    </Shelf>
+  );
+}
+
+/** « Nouveautés de vos églises » : derniers messages des églises et pasteurs suivis (connecté). */
+function useFollowedRecent(follows: Follows | null): Teaching[] {
+  const [items, setItems] = useState<Teaching[]>([]);
+  const key = follows ? [...follows.organizations.map((o) => o.id), ...follows.preachers.map((p) => p.id)].join(",") : "";
+  useEffect(() => {
+    if (!key || !follows) return;
+    let alive = true;
+    fetchPage("mine", 1, "", follows)
+      .then((r) => alive && setItems(r.items))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relancé quand la liste des abonnements change
+  }, [key]);
+  return key ? items : [];
+}
+
 /** Séries et podcasts présents dans les messages reçus (un seul par série). */
 function seriesOf(lists: Teaching[][]): { s: SeriesCard; cover: string | null; sub: string }[] {
   const out = new Map<string, { s: SeriesCard; cover: string | null; sub: string }>();
@@ -223,10 +284,13 @@ function seriesOf(lists: Teaching[][]): { s: SeriesCard; cover: string | null; s
 }
 
 /**
- * Accueil façon Apple : grand titre, contrôle segmenté (Tout · Audio · Vidéo · Mes églises),
- * bandeau « À la une » en grandes cartes paysage, puis rangées (En direct, Reprendre, Tendances,
- * Nouveautés, Courts messages, sélections, Séries, Pasteurs, Églises, Thèmes) et, pour finir, tous
- * les messages en grille (ordre aléatoire stable, défilement infini).
+ * Accueil façon Apple, centré sur l'impact des messages plutôt que sur leur popularité : grand titre,
+ * contrôle segmenté (Tout · Audio · Vidéo · Mes églises), puis toujours en premier En direct (lives
+ * en cours et à venir), bandeau « À la une », Reprendre la lecture, Pour ce que vous vivez, Ce message a touché des vies, Nouveautés (de vos
+ * églises), Séries & podcasts, Courts messages et sélections, Découvrir une église et, discrète en
+ * bas, une seule rangée Tendances ; enfin tous les messages en grille (défilement infini).
+ * Les classements (plus aimés, plus partagés, en progression) vivent dans Tendances / Explorer.
+ * Une rangée vide ne s'affiche pas.
  */
 export function HomeFeed({
   seed,
@@ -239,8 +303,9 @@ export function HomeFeed({
   lives = [],
   featured = [],
   recent = [],
-  preachers = [],
   churches = [],
+  needs = [],
+  testimonies = [],
   renderedAt,
 }: {
   seed: string;
@@ -258,8 +323,12 @@ export function HomeFeed({
   featured?: Teaching[];
   /** Derniers messages publiés (rangée « Nouveautés ») */
   recent?: Teaching[];
-  preachers?: PreacherCard[];
+  /** « Découvrir une église » : églises du catalogue, mélangées par jour (pas par taille) */
   churches?: OrganizationCard[];
+  /** « Pour ce que vous vivez » (GET /catalog/needs) */
+  needs?: Need[];
+  /** « Ce message a touché des vies » (GET /testimonies/featured) */
+  testimonies?: TestimonyPublic[];
   renderedAt: string;
 }) {
   const s = useSession();
@@ -280,6 +349,7 @@ export function HomeFeed({
   const [feed, setFeed] = useState<FeedState>(initialState);
   const follows = useApi<Follows>(s.status === "authenticated" ? "me/follows" : null);
   const resume = useResume();
+  const followedRecent = useFollowedRecent(s.status === "authenticated" ? follows.data : null);
   const progress = useMemo(() => {
     if (!mounted) return {} as Record<string, number>;
     const out: Record<string, number> = {};
@@ -383,6 +453,9 @@ export function HomeFeed({
         <Segmented label="Type de messages" segments={segments} active={filter} onChange={choose} />
       </header>
 
+      {/* Les directs passent toujours en premier, au-dessus de tout le reste */}
+      <LiveRow initial={lives} />
+
       {isAll ? (
         <>
           {hero.length > 0 ? (
@@ -394,10 +467,23 @@ export function HomeFeed({
               ))}
             </Shelf>
           ) : null}
-          <LiveRow initial={lives} />
           {resume.length > 0 ? <RowSection id="reprendre" title="Reprendre la lecture" href="/bibliotheque" items={resume} progress={progress} now={now} /> : null}
-          {trending.length >= 3 ? <RowSection id="tendances" title="Tendances" href="/tendances" items={trending} progress={progress} now={now} sub="Les plus écoutés cette semaine" /> : null}
-          <RowSection id="nouveautes" title="Nouveautés" items={withMedia(recent)} progress={progress} now={now} sub="Les derniers messages publiés" />
+          {needs.length > 0 ? <NeedsRow needs={needs} /> : <ThemesRow themes={themes} />}
+          <TestimoniesRow items={testimonies} />
+          {followedRecent.length > 0 ? (
+            <RowSection id="nouveautes" title="Nouveautés de vos églises" items={followedRecent} progress={progress} now={now} sub="Les derniers messages des églises et pasteurs que vous suivez" />
+          ) : (
+            <RowSection id="nouveautes" title="Nouveautés" items={withMedia(recent)} progress={progress} now={now} sub="Les derniers messages publiés" />
+          )}
+          {series.length > 0 ? (
+            <Shelf id="series-accueil" title="Séries & podcasts" href="/format/series" size="md">
+              {series.slice(0, 12).map(({ s: x, cover, sub }) => (
+                <ShelfItem key={x.id}>
+                  <SeriesTile series={x} cover={cover} subtitle={sub} />
+                </ShelfItem>
+              ))}
+            </Shelf>
+          ) : null}
           {shorts.length >= 3 ? <ShortsRow items={shorts} total={shortsTotal} /> : null}
           {collections.map((c) => (
             <RowSection
@@ -411,26 +497,8 @@ export function HomeFeed({
               now={now}
             />
           ))}
-          {series.length > 0 ? (
-            <Shelf id="series-accueil" title="Séries & podcasts" href="/format/series" size="md">
-              {series.slice(0, 12).map(({ s: x, cover, sub }) => (
-                <ShelfItem key={x.id}>
-                  <SeriesTile series={x} cover={cover} subtitle={sub} />
-                </ShelfItem>
-              ))}
-            </Shelf>
-          ) : null}
-          {preachers.length > 0 ? (
-            <Shelf id="pasteurs-accueil" title="Pasteurs" href="/pasteurs" size="person">
-              {preachers.map((p) => (
-                <ShelfItem key={p.id}>
-                  <PreacherTile preacher={p} />
-                </ShelfItem>
-              ))}
-            </Shelf>
-          ) : null}
           {churches.length > 0 ? (
-            <Shelf id="eglises-accueil" title="Églises" href="/explorer#eglises" size="person">
+            <Shelf id="decouvrir-eglise" title="Découvrir une église" href="/explorer#eglises" size="person" sub="Une sélection différente chaque jour">
               {churches.map((o) => (
                 <ShelfItem key={o.id}>
                   <ChurchTile org={o} variant="circle" />
@@ -438,7 +506,7 @@ export function HomeFeed({
               ))}
             </Shelf>
           ) : null}
-          <ThemesRow themes={themes} />
+          {trending.length >= 3 ? <RowSection id="tendances" title="Tendances" href="/tendances" items={trending} progress={progress} now={now} sub="Les plus écoutés cette semaine" /> : null}
         </>
       ) : null}
 

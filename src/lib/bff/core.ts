@@ -125,6 +125,11 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^me\/(likes|follows|progress|history)(\/[\w\-/]*)?$/, methods: ["GET", "PUT", "DELETE"] },
   { re: /^teachings\/[\w-]+\/comments$/, methods: ["POST"] },
   { re: /^comments\/[\w-]+$/, methods: ["PATCH", "DELETE"] },
+  // Impact (« Ce message m'a aidé ») et témoignages publics
+  { re: /^teachings\/[\w-]+\/impact$/, methods: ["GET", "POST", "DELETE"] },
+  { re: /^teachings\/[\w-]+\/testimonies$/, methods: ["GET"] },
+  { re: /^testimonies\/(featured|charter)$/, methods: ["GET"] },
+  { re: /^testimonies\/[\w-]+\/report$/, methods: ["POST"] },
   { re: /^comments\/[\w-]+\/(like|report)$/, methods: ["PUT", "DELETE", "POST"] },
   { re: /^auth\/me$/, methods: ["GET", "PATCH", "DELETE"] },
   { re: /^auth\/me\/avatar$/, methods: ["POST", "DELETE"] },

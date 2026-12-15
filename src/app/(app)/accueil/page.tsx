@@ -1,26 +1,27 @@
 import type { Metadata } from "next";
 import { HomeFeed } from "@/components/feed/HomeFeed";
 import { FEED_PAGE_SIZE } from "@/lib/layout";
-import { getFeatured, getLives, getOrganizations, getPreachers, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
+import { getFeatured, getFeaturedTestimonies, getLives, getNeeds, getOrganizations, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
+import { dailyShuffle, dayKey } from "@/lib/impact";
 import { ROW_MAX } from "@/lib/rows";
 
 export const revalidate = 120;
 
 export const metadata: Metadata = {
   title: "Accueil",
-  description: "Les prédications du moment : messages audio et vidéo des églises, courts messages, thèmes et nouveautés.",
+  description: "Des messages qui touchent des vies : témoignages de fidèles, messages pour ce que vous vivez, nouveautés de vos églises.",
   alternates: { canonical: "/accueil" },
 };
 
 /** Graine de l'ordre aléatoire : stable dans la journée (cache partagé), reprise par le défilement infini. */
 function daySeed(now: Date) {
-  return `accueil-${now.toISOString().slice(0, 10)}`;
+  return `accueil-${dayKey(now)}`;
 }
 
 export default async function Accueil() {
   const now = new Date();
   const seed = daySeed(now);
-  const [first, featured, themes, shorts, trending, lives, recent, preachers, churches] = await Promise.all([
+  const [first, featured, themes, shorts, trending, lives, recent, churches, needs, testimonies] = await Promise.all([
     getTeachings({ seed, page: 1, limit: FEED_PAGE_SIZE }),
     getFeatured(),
     getThemes(),
@@ -29,10 +30,13 @@ export default async function Accueil() {
     getRankings("trending", 7, ROW_MAX + 1),
     // Rangée « En direct » : lives en cours et programmés (7 jours), complétée en temps réel
     getLives(undefined, revalidate),
-    // Rangées « Nouveautés » (ordre de publication), « Pasteurs » et « Églises »
+    // Rangée « Nouveautés » (ordre de publication)
     getTeachings({ page: 1, limit: ROW_MAX + 1 }),
-    getPreachers({ limit: 16 }),
-    getOrganizations({ limit: 16 }),
+    // « Découvrir une église » : un large échantillon, mélangé par jour (indépendant de la taille)
+    getOrganizations({ limit: 60 }),
+    // « Pour ce que vous vivez » et « Ce message a touché des vies »
+    getNeeds(),
+    getFeaturedTestimonies(10),
   ]);
 
   return (
@@ -48,8 +52,9 @@ export default async function Accueil() {
         lives={lives?.items ?? []}
         featured={featured?.heroes?.length ? featured.heroes : featured?.hero ? [featured.hero] : []}
         recent={recent?.items ?? []}
-        preachers={preachers?.items ?? []}
-        churches={churches?.items ?? []}
+        churches={dailyShuffle(churches?.items ?? [], `eglises-${dayKey(now)}`).slice(0, 16)}
+        needs={needs?.items ?? []}
+        testimonies={testimonies?.items ?? []}
         renderedAt={now.toISOString()}
       />
     </>

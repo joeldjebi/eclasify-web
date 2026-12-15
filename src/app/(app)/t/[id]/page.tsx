@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CompactCard } from "@/components/feed/VideoCard";
 import { Comments } from "@/components/Comments";
+import { ImpactProvider, ImpactSection } from "@/components/impact/Impact";
 import { TeachingView } from "@/components/TeachingView";
 import styles from "@/components/Page.module.css";
-import { getComments, getPreacher, getSeries, getTeaching, getTeachings, isUuid } from "@/lib/api-server";
+import { getComments, getImpact, getPreacher, getSeries, getTeaching, getTeachings, getTestimonies, isUuid } from "@/lib/api-server";
 import { SITE_URL } from "@/lib/config";
 import { truncate } from "@/lib/format";
 import type { Teaching } from "@/lib/types";
@@ -43,12 +44,15 @@ export default async function TeachingPage({ params }: Props) {
   const t = await load(id);
   if (!t) notFound();
 
-  const [series, comments, byPreacher, preacher, discover] = await Promise.all([
+  const [series, comments, byPreacher, preacher, discover, impact, testimonies] = await Promise.all([
     t.series ? getSeries(t.series.id) : Promise.resolve(null),
     t.commentsEnabled ? getComments(t.id) : Promise.resolve(null),
     t.preacher ? getTeachings({ preacherId: t.preacher.id, limit: 12 }) : getTeachings({ organizationId: t.branch.organization.id, limit: 12 }),
     t.preacher ? getPreacher(t.preacher.id) : Promise.resolve(null),
     getTeachings({ seed: `suivre-${t.id.slice(0, 8)}`, limit: 16 }),
+    // « Ce message m'a aidé » : résumé public et témoignages publiés (relus par l'église)
+    getImpact(t.id),
+    getTestimonies(t.id),
   ]);
 
   // « À suivre » : épisodes suivants de la série, sinon autres messages du pasteur
@@ -81,12 +85,15 @@ export default async function TeachingPage({ params }: Props) {
   return (
     <div className={styles.watch}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className={styles.watchMain}>
-        <TeachingView teaching={t} upNext={upNext} followerCount={preacher?.followerCount ?? null} />
-        <div className={styles.watchComments}>
-          <Comments teachingId={t.id} initial={comments} enabled={t.commentsEnabled} />
+      <ImpactProvider teachingId={t.id} initial={{ helpedCount: impact?.helpedCount ?? t.helpedCount ?? 0, reasons: impact?.reasons ?? {}, mine: null }}>
+        <div className={styles.watchMain}>
+          <TeachingView teaching={t} upNext={upNext} followerCount={preacher?.followerCount ?? null} />
+          <ImpactSection initial={testimonies} now={new Date().toISOString()} />
+          <div className={styles.watchComments}>
+            <Comments teachingId={t.id} initial={comments} enabled={t.commentsEnabled} />
+          </div>
         </div>
-      </div>
+      </ImpactProvider>
       <aside className={styles.watchAside} aria-labelledby="a-suivre">
         {series && episodes.length > 1 ? (
           <section className={styles.episodes} aria-labelledby="episodes">

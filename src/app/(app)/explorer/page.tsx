@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChurchTile, PreacherTile } from "@/components/Cards";
 import { coverGradient } from "@/components/Cover";
-import { Icon } from "@/components/Icon";
+import { Icon, type IconName } from "@/components/Icon";
 import { TitleLink } from "@/components/SeeAll";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
@@ -13,9 +13,16 @@ import { FORMATS, THEME_ICONS } from "@/lib/themes";
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Explorer",
-  description: "Thèmes, formats, pasteurs et églises vérifiées : trouvez le message qu'il vous faut.",
+  description: "Thèmes, formats, classements, pasteurs et églises vérifiées : trouvez le message qu’il vous faut.",
   alternates: { canonical: "/explorer" },
 };
+
+const RANKINGS: { type: string; label: string; icon: IconName; text: string }[] = [
+  { type: "trending", label: "Tendances", icon: "flame", text: "Les plus écoutés" },
+  { type: "most_liked", label: "Les plus aimés", icon: "heart", text: "Les plus de J'aime" },
+  { type: "most_shared", label: "Les plus partagés", icon: "share", text: "Transmis autour de vous" },
+  { type: "rising", label: "En progression", icon: "trendUp", text: "Ceux qui montent" },
+];
 
 export default async function Explorer() {
   const [themes, preachers, orgs] = await Promise.all([getThemes(), getPreachers({ limit: 48 }), getOrganizations({ limit: 60 })]);
@@ -63,6 +70,29 @@ export default async function Explorer() {
                 <br />
                 <span className="faint" style={{ fontSize: 13 }}>
                   {f.text}
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Classements de popularité : retirés de l'accueil (qui met l'impact en avant), toujours ici */}
+      <section id="classements" className="section" aria-labelledby="classements-t">
+        <h2 id="classements-t" className="section-title" style={{ marginBottom: 14 }}>
+          <TitleLink href="/tendances">Classements</TitleLink>
+        </h2>
+        <div className={styles.themeGrid}>
+          {RANKINGS.map((r) => (
+            <Link key={r.type} href={`/tendances?type=${r.type}`} className={styles.themeTile}>
+              <span className={styles.themeIcon}>
+                <Icon name={r.icon} />
+              </span>
+              <span>
+                <span className={styles.themeName}>{r.label}</span>
+                <br />
+                <span className="faint" style={{ fontSize: 13 }}>
+                  {r.text}
                 </span>
               </span>
             </Link>

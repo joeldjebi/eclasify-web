@@ -63,6 +63,21 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("GET", "organizations/abc")).toBe(false);
     expect(isProxyAllowed("GET", "organizations/abc/members")).toBe(false);
   });
+  it("autorise l'impact (« m'a aidé ») et les témoignages publics, rien de plus", () => {
+    const id = "3f2c9a1e-0000-4000-8000-000000000001";
+    expect(isProxyAllowed("GET", `teachings/${id}/impact`)).toBe(true);
+    expect(isProxyAllowed("POST", `teachings/${id}/impact`)).toBe(true);
+    expect(isProxyAllowed("DELETE", `teachings/${id}/impact`)).toBe(true);
+    expect(isProxyAllowed("PUT", `teachings/${id}/impact`)).toBe(false);
+    expect(isProxyAllowed("GET", `teachings/${id}/testimonies`)).toBe(true);
+    expect(isProxyAllowed("POST", `teachings/${id}/testimonies`)).toBe(false);
+    expect(isProxyAllowed("GET", "testimonies/featured")).toBe(true);
+    expect(isProxyAllowed("GET", "testimonies/charter")).toBe(true);
+    expect(isProxyAllowed("POST", `testimonies/${id}/report`)).toBe(true);
+    expect(isProxyAllowed("GET", `testimonies/${id}`)).toBe(false);
+    expect(isProxyAllowed("PATCH", `testimonies/${id}/moderate`)).toBe(false);
+    expect(isProxyAllowed("GET", "catalog/needs")).toBe(true);
+  });
 });
 
 describe("en-têtes transmis à l'API", () => {

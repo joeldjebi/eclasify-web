@@ -5,6 +5,7 @@
  */
 import { serverApiBase } from "./bff/core";
 import type { LivePublic } from "./lives";
+import type { ImpactSummary, Need, TestimonyPage } from "./impact";
 import { isShortTeaching } from "./rows";
 import type {
   CommentsPage,
@@ -102,6 +103,18 @@ export const getCountries = () => serverGet<Country[]>("countries", 3600);
 
 export const getComments = (id: string) =>
   serverGet<CommentsPage>(`catalog/teachings/${encodeURIComponent(id)}/comments?sort=top`, 30);
+
+// ── Impact des messages et témoignages (publics, relus par l'église) ──
+export const getImpact = (id: string) => serverGet<ImpactSummary>(`teachings/${encodeURIComponent(id)}/impact`, 60);
+
+export const getTestimonies = (id: string, limit = 6) =>
+  serverGet<TestimonyPage>(`teachings/${encodeURIComponent(id)}/testimonies${qs({ limit })}`, 60);
+
+export const getFeaturedTestimonies = (limit = 10) => serverGet<{ items: TestimonyPage["items"] }>(`testimonies/featured${qs({ limit })}`);
+
+export const getNeeds = () => serverGet<{ items: Need[] }>("catalog/needs", 600);
+
+export const getCharter = () => serverGet<{ text: string }>("testimonies/charter", 3600);
 
 // ── Lives (cache court : le temps réel complète côté navigateur) ──
 export const LIVE_REVALIDATE = 30;
