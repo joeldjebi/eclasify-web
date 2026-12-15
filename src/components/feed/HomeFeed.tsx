@@ -453,11 +453,11 @@ export function HomeFeed({
         <Segmented label="Type de messages" segments={segments} active={filter} onChange={choose} />
       </header>
 
-      {/* Les directs passent toujours en premier, au-dessus de tout le reste */}
-      <LiveRow initial={lives} />
-
       {isAll ? (
         <>
+          {/* Les directs : uniquement dans la vue « Tout », juste au-dessus de « À la une » */}
+          <LiveRow initial={lives} />
+
           {hero.length > 0 ? (
             <Shelf id="a-la-une" title="À la une" size="feature">
               {hero.map((t, i) => (

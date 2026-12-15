@@ -3,7 +3,7 @@
  * « Ce message m'a aidé » et témoignages : l'API (développée en parallèle) est simulée ici,
  * aucun appel réseau.
  */
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/errors";
 import type { ImpactSummary, Need, TestimonyPage, TestimonyPublic } from "@/lib/impact";
@@ -314,7 +314,29 @@ describe("accueil : besoins et témoignages", () => {
     );
     const titles = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(titles[0]).toBe("En direct");
-    expect(titles.indexOf("À la une")).toBeGreaterThan(0);
+    // juste au-dessus de « À la une »
+    expect(titles[1]).toBe("À la une");
     expect(titles.indexOf("Ce message a touché des vies")).toBeGreaterThan(titles.indexOf("À la une"));
+  });
+
+  it("les directs n'apparaissent que dans la vue « Tout » (pas en Audio ni en Vidéo)", async () => {
+    session.status = "guest";
+    api.mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 });
+    render(
+      <HomeFeed
+        seed="s"
+        initial={{ items: [teaching()], total: 1, page: 1, limit: 20 }}
+        themes={[]}
+        shorts={[]}
+        collections={[]}
+        lives={[{ id: "l1", status: "LIVE" }] as never}
+        featured={[teaching({ id: "t2" })]}
+        testimonies={[]}
+        renderedAt="2026-12-15T09:00:00.000Z"
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "En direct" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Audio" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "En direct" })).toBeNull());
   });
 });
