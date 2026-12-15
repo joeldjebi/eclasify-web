@@ -77,6 +77,9 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("GET", `testimonies/${id}`)).toBe(false);
     expect(isProxyAllowed("PATCH", `testimonies/${id}/moderate`)).toBe(false);
     expect(isProxyAllowed("GET", "catalog/needs")).toBe(true);
+    // Onglets « Pour ce que vous vivez » : messages d'un thème, chargés depuis le navigateur
+    expect(isProxyAllowed("GET", "catalog/teachings")).toBe(true);
+    expect(isProxyAllowed("GET", "catalog/themes")).toBe(true);
   });
 });
 

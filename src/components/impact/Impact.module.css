@@ -623,3 +623,62 @@
   background: var(--accent-soft);
   color: var(--accent-text);
 }
+
+/* ── Onglets « Pour ce que vous vivez » (accueil) ── */
+.needTabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 0 14px;
+  padding: 2px;
+}
+.needTabs::-webkit-scrollbar {
+  display: none;
+}
+.needTab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.needTab:hover {
+  background: var(--fill-hover);
+}
+.needTab[aria-selected="true"] {
+  background: var(--chip-on);
+  color: var(--chip-on-text);
+}
+.needTab[aria-selected="true"] .needIcon {
+  background: transparent;
+  color: inherit;
+}
+.needTab:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.needEmpty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--r);
+  background: var(--fill);
+  color: var(--label2);
+  font-size: 15px;
+}
+.needEmpty p {
+  margin: 0;
+}

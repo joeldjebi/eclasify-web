@@ -264,15 +264,85 @@ describe("section des témoignages", () => {
 });
 
 describe("accueil : besoins et témoignages", () => {
-  it("« Pour ce que vous vivez » : une pastille par besoin vers la page thème", () => {
-    const needs: Need[] = [
-      { slug: "deuil", label: "Je traverse un deuil", shortLabel: "Deuil", icon: "cloud", themeSlug: "hope" },
-      { slug: "finances", label: "Mes finances", shortLabel: null, icon: "inconnue", themeSlug: "finance" },
-    ];
-    render(<NeedsRow needs={needs} />);
+  const needs: Need[] = [
+    { slug: "deuil", label: "Je traverse un deuil", shortLabel: "Deuil", icon: "cloud", themeSlug: "hope", teachingCount: 14 },
+    { slug: "finances", label: "Mes finances", shortLabel: null, icon: "inconnue", themeSlug: "finance", teachingCount: 3 },
+    { slug: "doute", label: "Je doute", shortLabel: "Doute", icon: "help", themeSlug: "vide", teachingCount: 0 },
+  ];
+  const pageOf = (slug: string, total: number) => ({
+    items: Array.from({ length: Math.min(total, 11) }, (_, i) => teaching({ id: `${slug}-${i + 1}`, title: `Message ${slug} ${i + 1}` })),
+    total,
+    page: 1,
+    limit: 11,
+  });
+
+  it("« Pour ce que vous vivez » : un onglet par besoin (libellé court), besoins vides écartés", () => {
+    render(<NeedsRow needs={needs} initial={{ themeSlug: "hope", page: pageOf("hope", 14) }} />);
     expect(screen.getByRole("heading", { name: "Pour ce que vous vivez" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Je traverse un deuil" }).getAttribute("href")).toBe("/theme/hope");
-    expect(screen.getByRole("link", { name: "Mes finances" }).getAttribute("href")).toBe("/theme/finance");
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Deuil", "Mes finances"]);
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    expect(tabs[1].getAttribute("aria-selected")).toBe("false");
+    // Premier onglet servi par la page : aucun appel
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("plus de 10 messages : 10 cartes puis « Voir tout » vers la page du thème", () => {
+    render(<NeedsRow needs={needs} initial={{ themeSlug: "hope", page: pageOf("hope", 14) }} />);
+    const panel = document.getElementById("besoins-messages")!;
+    expect(within(panel).getAllByRole("listitem")).toHaveLength(11);
+    expect(within(panel).queryByText("Message hope 11")).toBeNull();
+    const seeAll = within(panel).getByRole("link", { name: /Voir tout : Je traverse un deuil \(14 messages\)/ });
+    expect(seeAll.getAttribute("href")).toBe("/theme/hope");
+  });
+
+  it("changer d'onglet : chargement (cartes fantômes), puis 3 messages sans « Voir tout »", async () => {
+    let resolve: (v: unknown) => void = () => undefined;
+    api.mockImplementation((path: string) => {
+      expect(path).toBe("catalog/teachings?theme=finance&limit=11");
+      return new Promise((r) => (resolve = r));
+    });
+    render(<NeedsRow needs={needs} initial={{ themeSlug: "hope", page: pageOf("hope", 14) }} />);
+    fireEvent.click(screen.getByRole("tab", { name: /Mes finances/ }));
+    const panel = document.getElementById("besoins-messages")!;
+    expect(panel.getAttribute("aria-busy")).toBe("true");
+    expect(panel.querySelectorAll("[data-skeleton]").length).toBe(4);
+    expect(screen.getByRole("tab", { name: /Mes finances/ }).getAttribute("aria-selected")).toBe("true");
+    await act(async () => resolve(pageOf("finance", 3)));
+    expect(panel.getAttribute("aria-busy")).toBeNull();
+    expect(within(panel).getAllByRole("listitem")).toHaveLength(3);
+    expect(within(panel).queryByText(/Voir tout/)).toBeNull();
+    // Retour au premier onglet : déjà chargé, aucun nouvel appel
+    fireEvent.click(screen.getByRole("tab", { name: /Deuil/ }));
+    expect(api).toHaveBeenCalledTimes(1);
+    expect(within(panel).getByRole("link", { name: /Voir tout/ })).toBeTruthy();
+  });
+
+  it("exactement 10 messages : pas de « Voir tout »", () => {
+    render(<NeedsRow needs={needs} initial={{ themeSlug: "hope", page: pageOf("hope", 10) }} />);
+    const panel = document.getElementById("besoins-messages")!;
+    expect(within(panel).getAllByRole("listitem")).toHaveLength(10);
+    expect(within(panel).queryByText(/Voir tout/)).toBeNull();
+  });
+
+  it("onglet sans message (nombre inconnu) : message sobre ; erreur : Réessayer", async () => {
+    api.mockRejectedValueOnce(new Error("réseau")).mockResolvedValueOnce(pageOf("x", 0));
+    render(<NeedsRow needs={[{ slug: "x", label: "Autre", themeSlug: "x" }]} />);
+    await waitFor(() => expect(screen.getByText(/prennent un peu de temps/)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    await waitFor(() => expect(screen.getByText("Pas encore de message pour ce besoin.")).toBeTruthy());
+  });
+
+  it("flèches du clavier : onglet suivant", () => {
+    api.mockResolvedValue(pageOf("finance", 3));
+    render(<NeedsRow needs={needs} initial={{ themeSlug: "hope", page: pageOf("hope", 14) }} />);
+    fireEvent.keyDown(screen.getByRole("tab", { name: /Deuil/ }), { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: /Mes finances/ }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("aucun besoin non vide : la section disparaît", () => {
+    const { container } = render(<NeedsRow needs={[needs[2]]} />);
+    expect(container.innerHTML).toBe("");
   });
 
   it("rangées vides : rien ne s'affiche", () => {

@@ -9,7 +9,7 @@ import type { Follows } from "@/lib/types";
 import { Avatar } from "../Cover";
 import { Icon } from "../Icon";
 import { LogoImage } from "../Logo";
-import { isActive, LIBRARY, NAV } from "./nav";
+import { isActive, LIBRARY, NAV, scrollToTopIfCurrent } from "./nav";
 import { SearchBox, SearchBoxFallback } from "./SearchBox";
 import styles from "./Shell.module.css";
 
@@ -131,7 +131,14 @@ export function Sidebar() {
             const active = isActive(pathname, n.href);
             return (
               <li key={n.href}>
-                <Link href={n.href} className={`${styles.sideLink} ${styles.navLink}`} aria-current={active ? "page" : undefined} title={n.label}>
+                <Link
+                  href={n.href}
+                  className={`${styles.sideLink} ${styles.navLink}`}
+                  aria-current={active ? "page" : undefined}
+                  title={n.label}
+                  // Déjà sur cette page (« Accueil » sur l'accueil) : retour en haut, en douceur
+                  onClick={(e) => scrollToTopIfCurrent(e, pathname, n.href)}
+                >
                   <Icon name={n.icon} size={20} className={styles.sideIcon} filled={active && n.icon !== "compass"} />
                   <span className={styles.sideLabel}>{n.label}</span>
                 </Link>

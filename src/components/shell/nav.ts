@@ -21,3 +21,21 @@ export const TABS: { href: string; label: string; icon: IconName }[] = [...NAV, 
 export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/**
+ * Clic sur la rubrique de la page déjà ouverte (« Accueil » sur l'accueil…) : au lieu de recharger,
+ * la page remonte en haut en douceur, comme dans les apps iOS. Renvoie true si le clic est absorbé.
+ * Clic modifié (nouvel onglet, Cmd/Ctrl…) : comportement normal du lien.
+ */
+export function scrollToTopIfCurrent(
+  e: { preventDefault(): void; button?: number; metaKey?: boolean; ctrlKey?: boolean; shiftKey?: boolean; altKey?: boolean },
+  pathname: string,
+  href: string,
+): boolean {
+  if (pathname !== href || (e.button ?? 0) !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  e.preventDefault();
+  if (typeof window === "undefined") return true;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  return true;
+}

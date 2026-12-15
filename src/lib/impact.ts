@@ -92,6 +92,19 @@ export interface Need {
   shortLabel?: string | null;
   icon?: string | null;
   themeSlug: string;
+  themeName?: string | null;
+  /** Messages publiés et visibles du thème lié (absent : ancienne API, nombre inconnu) */
+  teachingCount?: number | null;
+}
+
+/** Besoins qui ont au moins un message (nombre inconnu : gardé) ; libellé et thème requis. */
+export function nonEmptyNeeds(needs: readonly Need[]): Need[] {
+  return needs.filter((n) => !!n.label && !!n.themeSlug && (n.teachingCount ?? 1) > 0);
+}
+
+/** Libellé court d'un onglet de besoin (« Deuil »), sinon le libellé complet. */
+export function needTabLabel(n: Need): string {
+  return n.shortLabel?.trim() || n.label;
 }
 
 export interface ImpactDraft {

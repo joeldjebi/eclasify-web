@@ -24,7 +24,7 @@ export default async function Accueil() {
   const [first, featured, themes, shorts, trending, lives, recent, churches, needs, testimonies] = await Promise.all([
     getTeachings({ seed, page: 1, limit: FEED_PAGE_SIZE }),
     getFeatured(),
-    getThemes(),
+    getThemes({ nonEmpty: true }),
     getShortTeachings(`${seed}-courts`),
     // Un de plus que la rangée : signale qu'il y en a d'autres (tuile « Voir tout »)
     getRankings("trending", 7, ROW_MAX + 1),
@@ -38,6 +38,10 @@ export default async function Accueil() {
     getNeeds(),
     getFeaturedTestimonies(10),
   ]);
+
+  // « Pour ce que vous vivez » : le premier onglet arrive avec la page (10 messages + 1 pour « Voir tout »)
+  const firstNeed = needs?.items[0];
+  const firstNeedPage = firstNeed ? await getTeachings({ theme: firstNeed.themeSlug, limit: ROW_MAX + 1 }) : null;
 
   return (
     <>
@@ -54,6 +58,7 @@ export default async function Accueil() {
         recent={recent?.items ?? []}
         churches={dailyShuffle(churches?.items ?? [], `eglises-${dayKey(now)}`).slice(0, 16)}
         needs={needs?.items ?? []}
+        needsInitial={firstNeed && firstNeedPage ? { themeSlug: firstNeed.themeSlug, page: firstNeedPage } : null}
         testimonies={testimonies?.items ?? []}
         renderedAt={now.toISOString()}
       />

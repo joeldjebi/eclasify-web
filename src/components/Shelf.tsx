@@ -14,6 +14,10 @@ export function Shelf({
   id,
   sub,
   action,
+  toolbar,
+  resetKey,
+  trackId,
+  busy,
 }: {
   title: string;
   href?: string;
@@ -22,10 +26,14 @@ export function Shelf({
   id?: string;
   sub?: React.ReactNode;
   action?: React.ReactNode;
+  toolbar?: React.ReactNode;
+  resetKey?: string;
+  trackId?: string;
+  busy?: boolean;
 }) {
   const headingId = id ?? `shelf-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <Carousel id={headingId} heading={href ? <TitleLink href={href}>{title}</TitleLink> : title} size={size} label={title} sub={sub} action={action}>
+    <Carousel id={headingId} heading={href ? <TitleLink href={href}>{title}</TitleLink> : title} size={size} label={title} sub={sub} action={action} toolbar={toolbar} resetKey={resetKey} trackId={trackId} busy={busy}>
       {children}
     </Carousel>
   );

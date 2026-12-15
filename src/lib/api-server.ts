@@ -5,7 +5,7 @@
  */
 import { serverApiBase } from "./bff/core";
 import type { LivePublic } from "./lives";
-import type { ImpactSummary, Need, TestimonyPage } from "./impact";
+import { nonEmptyNeeds, type ImpactSummary, type Need, type TestimonyPage } from "./impact";
 import { isShortTeaching } from "./rows";
 import type {
   CommentsPage,
@@ -97,7 +97,14 @@ export const getOrganization = (slug: string) =>
 
 export const getSeries = (id: string) => serverGet<SeriesDetail>(`catalog/series/${encodeURIComponent(id)}`);
 
-export const getThemes = () => serverGet<Theme[]>("catalog/themes", 600);
+/**
+ * Thèmes actifs. `nonEmpty` : seulement ceux qui ont au moins un message publié et visible
+ * (Explorer, accueil) ; sans, tous (page d'un thème ouverte par lien).
+ */
+export const getThemes = (opts: { nonEmpty?: boolean } = {}) =>
+  serverGet<Theme[]>(`catalog/themes${opts.nonEmpty ? "?nonEmpty=true" : ""}`, 600).then((list) =>
+    list && opts.nonEmpty ? list.filter((t) => (t.teachingCount ?? 1) > 0) : list,
+  );
 
 export const getCountries = () => serverGet<Country[]>("countries", 3600);
 
@@ -112,7 +119,9 @@ export const getTestimonies = (id: string, limit = 6) =>
 
 export const getFeaturedTestimonies = (limit = 10) => serverGet<{ items: TestimonyPage["items"] }>(`testimonies/featured${qs({ limit })}`);
 
-export const getNeeds = () => serverGet<{ items: Need[] }>("catalog/needs", 600);
+/** « Pour ce que vous vivez » : seulement les besoins qui ont au moins un message (filtre de l'API, repris ici). */
+export const getNeeds = () =>
+  serverGet<{ items: Need[] }>("catalog/needs?nonEmpty=true", 600).then((r) => (r ? { items: nonEmptyNeeds(r.items ?? []) } : r));
 
 export const getCharter = () => serverGet<{ text: string }>("testimonies/charter", 3600);
 

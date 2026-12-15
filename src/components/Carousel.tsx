@@ -17,6 +17,10 @@ export function Carousel({
   action,
   size = "md",
   label,
+  toolbar,
+  resetKey,
+  trackId,
+  busy,
   children,
 }: {
   /** Identifiant du titre (aria-labelledby) */
@@ -28,6 +32,14 @@ export function Carousel({
   size?: CarouselSize;
   /** Nom de la rangée pour les flèches (« Faire défiler : Tendances ») */
   label: string;
+  /** Contenu entre le titre et la rangée (onglets) */
+  toolbar?: React.ReactNode;
+  /** Quand il change (autre onglet), la rangée revient au début */
+  resetKey?: string;
+  /** Identifiant de la rangée (aria-controls des onglets) */
+  trackId?: string;
+  /** Rangée en cours de chargement */
+  busy?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -53,6 +65,14 @@ export function Carousel({
       ro.disconnect();
     };
   }, [measure]);
+
+  // Autre contenu (onglet) : retour au début de la rangée, sans animation
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || resetKey === undefined) return;
+    el.scrollLeft = 0;
+    measure();
+  }, [resetKey, measure]);
 
   const scrollBy = (dir: 1 | -1) => {
     const el = ref.current;
@@ -84,7 +104,8 @@ export function Carousel({
           ) : null}
         </div>
       </div>
-      <div className={`${styles.track} ${styles[size]}`} role="list" ref={ref} onScroll={measure}>
+      {toolbar}
+      <div id={trackId} className={`${styles.track} ${styles[size]}`} role="list" ref={ref} onScroll={measure} aria-busy={busy || undefined}>
         {children}
       </div>
     </section>

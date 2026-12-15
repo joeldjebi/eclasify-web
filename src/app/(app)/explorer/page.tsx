@@ -25,12 +25,13 @@ const RANKINGS: { type: string; label: string; icon: IconName; text: string }[] 
 ];
 
 export default async function Explorer() {
-  const [themes, preachers, orgs] = await Promise.all([getThemes(), getPreachers({ limit: 48 }), getOrganizations({ limit: 60 })]);
+  const [themes, preachers, orgs] = await Promise.all([getThemes({ nonEmpty: true }), getPreachers({ limit: 48 }), getOrganizations({ limit: 60 })]);
   return (
     <div className="page">
       <h1 className={styles.pageTitle}>Explorer</h1>
       <p className="muted">Trouvez un message selon ce que vous vivez, un format, un pasteur ou une église.</p>
 
+      {/* Seulement les thèmes qui ont au moins un message (filtre de l'API, repris dans getThemes) */}
       {themes && themes.length > 0 ? (
         <section className="section" aria-labelledby="themes">
           <h2 id="themes" className="section-title" style={{ marginBottom: 14 }}>

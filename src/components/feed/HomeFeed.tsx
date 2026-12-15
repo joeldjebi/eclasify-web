@@ -8,12 +8,11 @@ import { THEME_ICONS } from "@/lib/themes";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress } from "@/lib/client/storage";
-import { needIcon, type Need, type TestimonyPublic } from "@/lib/impact";
+import type { Need, TestimonyPublic } from "@/lib/impact";
 import type { LivePublic } from "@/lib/lives";
 import type { Featured, Follows, HistoryItem, OrganizationCard, Page, SeriesCard, Teaching, Theme } from "@/lib/types";
 import { ChurchTile, SeriesTile } from "../Cards";
 import { FeaturedTestimonyCard } from "../impact/Testimonies";
-import impactStyles from "../impact/Impact.module.css";
 import { Avatar, Cover, coverGradient } from "../Cover";
 import { Icon } from "../Icon";
 import { LiveRow } from "../live/LiveRow";
@@ -21,7 +20,10 @@ import { PlayButton } from "../PlayButton";
 import { SeeAllTile } from "../SeeAll";
 import { Segmented, type Segment } from "../Segmented";
 import { Shelf, ShelfItem } from "../Shelf";
+import { NeedsRow, type NeedShelfInitial } from "./NeedsTabs";
 import { audienceLabel, SkeletonCard, Thumb, VideoCard } from "./VideoCard";
+
+export { NeedsRow };
 import styles from "./Feed.module.css";
 
 type Collection = Featured["collections"][number];
@@ -217,31 +219,6 @@ function ThemesRow({ themes }: { themes: Theme[] }) {
   );
 }
 
-/** « Pour ce que vous vivez » : pastilles des besoins, chacune vers la page du thème. */
-export function NeedsRow({ needs }: { needs: Need[] }) {
-  if (needs.length === 0) return null;
-  return (
-    <section className={styles.block} aria-labelledby="pour-ce-que-vous-vivez">
-      <h2 id="pour-ce-que-vous-vivez" className="section-title">
-        Pour ce que vous vivez
-      </h2>
-      <p className={styles.blockSub}>Un message pour chaque saison de la vie</p>
-      <ul className={impactStyles.needs}>
-        {needs.map((n) => (
-          <li key={n.slug}>
-            <Link href={`/theme/${n.themeSlug}`} className={impactStyles.need} prefetch={false} aria-label={n.label}>
-              <span className={impactStyles.needIcon} aria-hidden="true">
-                <Icon name={needIcon(n.icon)} size={16} />
-              </span>
-              <span aria-hidden="true">{n.shortLabel || n.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 /** « Ce message a touché des vies » : témoignages publiés, en grandes cartes citation. */
 export function TestimoniesRow({ items }: { items: TestimonyPublic[] }) {
   const list = items.filter((t) => t.teaching && t.text?.trim());
@@ -305,6 +282,7 @@ export function HomeFeed({
   recent = [],
   churches = [],
   needs = [],
+  needsInitial = null,
   testimonies = [],
   renderedAt,
 }: {
@@ -325,8 +303,10 @@ export function HomeFeed({
   recent?: Teaching[];
   /** « Découvrir une église » : églises du catalogue, mélangées par jour (pas par taille) */
   churches?: OrganizationCard[];
-  /** « Pour ce que vous vivez » (GET /catalog/needs) */
+  /** « Pour ce que vous vivez » (GET /catalog/needs?nonEmpty=true) */
   needs?: Need[];
+  /** Messages du premier besoin, chargés côté serveur (le premier onglet s'affiche sans attente) */
+  needsInitial?: NeedShelfInitial | null;
   /** « Ce message a touché des vies » (GET /testimonies/featured) */
   testimonies?: TestimonyPublic[];
   renderedAt: string;
@@ -468,7 +448,7 @@ export function HomeFeed({
             </Shelf>
           ) : null}
           {resume.length > 0 ? <RowSection id="reprendre" title="Reprendre la lecture" href="/bibliotheque" items={resume} progress={progress} now={now} /> : null}
-          {needs.length > 0 ? <NeedsRow needs={needs} /> : <ThemesRow themes={themes} />}
+          {needs.length > 0 ? <NeedsRow needs={needs} initial={needsInitial} progress={progress} now={now} /> : <ThemesRow themes={themes} />}
           <TestimoniesRow items={testimonies} />
           {followedRecent.length > 0 ? (
             <RowSection id="nouveautes" title="Nouveautés de vos églises" items={followedRecent} progress={progress} now={now} sub="Les derniers messages des églises et pasteurs que vous suivez" />
