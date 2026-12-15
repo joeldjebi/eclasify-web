@@ -3,6 +3,7 @@
  * visiteurs, recherches récentes, préférences. Jamais de jeton ici.
  */
 import { newestProgress } from "../playback-rules";
+import { newVisitSeed, seedFromCookieString } from "../visit-seed";
 
 const K = {
   device: "ecl.deviceId",
@@ -167,4 +168,11 @@ export function subscribeLiveAlerts(l: () => void): () => void {
     alertListeners.delete(l);
     window.removeEventListener("storage", onStorage);
   };
+}
+
+/** Graine de la visite en cours (cookie posé par le proxy) ; à défaut, une graine gardée en mémoire pour la page. */
+let fallbackSeed: string | null = null;
+export function getVisitSeed(): string {
+  const fromCookie = typeof document !== "undefined" ? seedFromCookieString(document.cookie) : null;
+  return fromCookie ?? (fallbackSeed ??= newVisitSeed());
 }

@@ -7,12 +7,14 @@
  * paramètres inconnus : l'en-tête est compatible avec les deux). L'en-tête fait partie de la clé
  * du cache de `fetch` de Next : chaque langue a donc son propre cache.
  */
+import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { acceptLanguageFor, DEFAULT_LOCALE, isLocale, type Locale } from "@/i18n/config";
 import { serverApiBase } from "./bff/core";
 import type { LivePublic } from "./lives";
-import { nonEmptyNeeds, type ImpactSummary, type Need, type TestimonyPage } from "./impact";
+import { dailyShuffle, nonEmptyNeeds, type ImpactSummary, type Need, type TestimonyPage } from "./impact";
 import { isShortTeaching } from "./rows";
+import { newVisitSeed, isVisitSeed, VISIT_HEADER } from "./visit-seed";
 import type {
   CommentsPage,
   Country,
@@ -62,6 +64,23 @@ export function extractLang(path: string): { url: string; lang: Locale | null } 
   return { url, lang: m[2] as Locale };
 }
 
+/**
+ * Graine de la visite en cours (en-tête posé par le proxy, voir lib/visit-seed.ts). Hors requête
+ * ou sans proxy (tests, build), une graine au hasard : l'ordre reste aléatoire, jamais d'erreur.
+ */
+export async function visitSeed(): Promise<string> {
+  try {
+    const v = (await headers()).get(VISIT_HEADER);
+    if (isVisitSeed(v)) return v;
+  } catch {
+    // Hors requête
+  }
+  return newVisitSeed();
+}
+
+/** Un appel avec `seed` est propre à une visite : inutile (et coûteux) de le garder dans le cache de données. */
+const isSeeded = (url: string) => /[?&]seed=/.test(url);
+
 export async function serverGet<T>(path: string, revalidate: number = REVALIDATE): Promise<T | null> {
   try {
     const forced = extractLang(path);
@@ -69,7 +88,7 @@ export async function serverGet<T>(path: string, revalidate: number = REVALIDATE
     const lang = forced.lang ?? (await requestLang());
     const res = await fetch(`${serverApiBase()}/${url}`, {
       headers: { accept: "application/json", "accept-language": acceptLanguageFor(lang) },
-      next: { revalidate },
+      ...(isSeeded(url) ? { cache: "no-store" as const } : { next: { revalidate } }),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
@@ -96,13 +115,14 @@ const SHORTS_SCAN_PAGES = 5;
 /**
  * Courts messages (< 10 min). L'API n'ayant pas de filtre de durée, on parcourt le catalogue
  * (500 messages au plus, pages mises en cache) et on filtre ici. `complete` : tout le catalogue a été vu,
- * donc `items.length` est le total exact. Avec `seed` : ordre aléatoire stable, sinon les plus récents.
+ * donc `items.length` est le total exact. Avec `seed` : ordre aléatoire stable (mélange local), sinon les plus récents.
  */
 export async function getShortTeachings(seed?: string): Promise<{ items: Teaching[]; complete: boolean } | null> {
-  const first = await getTeachings({ seed, page: 1, limit: 100 });
+  // Pages sans graine (mises en cache) : le mélange se fait ici, sans multiplier les appels à l'API
+  const first = await getTeachings({ page: 1, limit: 100 });
   if (!first) return null;
   const pages = Math.min(SHORTS_SCAN_PAGES, Math.ceil(first.total / 100));
-  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => getTeachings({ seed, page: i + 2, limit: 100 })));
+  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => getTeachings({ page: i + 2, limit: 100 })));
   const seen = new Set<string>();
   const items: Teaching[] = [];
   for (const t of [first, ...rest].flatMap((p) => p?.items ?? [])) {
@@ -110,7 +130,7 @@ export async function getShortTeachings(seed?: string): Promise<{ items: Teachin
     seen.add(t.id);
     items.push(t);
   }
-  return { items, complete: first.total <= pages * 100 && rest.every(Boolean) };
+  return { items: seed ? dailyShuffle(items, seed) : items, complete: first.total <= pages * 100 && rest.every(Boolean) };
 }
 
 export const getFeatured = () => serverGet<Featured>("catalog/featured");

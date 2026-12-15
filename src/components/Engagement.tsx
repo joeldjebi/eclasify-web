@@ -143,23 +143,33 @@ export function FollowButton({
  */
 export function ShareButton({
   teachingId,
+  seriesId,
+  seriesKind = "series",
   title,
   count = 0,
   onShared,
   dark = false,
+  labelled = false,
 }: {
-  teachingId: string;
+  /** Message à partager… */
+  teachingId?: string;
+  /** …ou série / podcast (`seriesKind` : formulation du texte partagé) */
+  seriesId?: string;
+  seriesKind?: "series" | "podcast";
   title: string;
   count?: number;
   onShared?: () => void;
   dark?: boolean;
+  /** Bouton « Partager » avec son texte (ligne d'actions d'une page), sinon icône et compteur */
+  labelled?: boolean;
 }) {
   const t = useTranslations("Engagement");
   const locale = useLocale();
-  const fallback = `${SITE_URL}/t/${teachingId}`;
+  const target = seriesId ? { path: `catalog/series/${seriesId}/shares`, page: `${SITE_URL}/serie/${seriesId}` } : { path: `catalog/teachings/${teachingId}/shares`, page: `${SITE_URL}/t/${teachingId}` };
+  const fallback = target.page;
   const link = async (channel: "WHATSAPP" | "FACEBOOK" | "COPY" | "OTHER") => {
     try {
-      const r = await api<{ url: string }>(`catalog/teachings/${teachingId}/shares`, {
+      const r = await api<{ url: string }>(target.path, {
         method: "POST",
         body: { channel, deviceId: getDeviceId() },
       });
@@ -169,7 +179,7 @@ export function ShareButton({
       return fallback;
     }
   };
-  const text = t("shareText", { title });
+  const text = seriesId ? t(seriesKind === "podcast" ? "shareTextPodcast" : "shareTextSeries", { title }) : t("shareText", { title });
   const native = async () => {
     const url = await link("OTHER");
     try {
@@ -206,15 +216,21 @@ export function ShareButton({
       up={false}
       align="left"
       button={
-        <span className={`${styles.action} ${dark ? styles.dark : ""}`}>
-          <Icon name="share" size={20} />
-          <CountText n={count} />
-        </span>
+        labelled ? (
+          <span className="btn btn-soft">
+            <Icon name="share" size={18} /> {t("share")}
+          </span>
+        ) : (
+          <span className={`${styles.action} ${dark ? styles.dark : ""}`}>
+            <Icon name="share" size={20} />
+            <CountText n={count} />
+          </span>
+        )
       }
     >
       {(close) => (
         <>
-          <p className={styles.popTitle}>{t("shareTitle")}</p>
+          <p className={styles.popTitle}>{seriesId ? t(seriesKind === "podcast" ? "shareTitlePodcast" : "shareTitleSeries") : t("shareTitle")}</p>
           <button type="button" className={styles.popItem} onClick={() => (close(), void open("WHATSAPP"))}>
             <Icon name="whatsapp" size={18} /> WhatsApp
           </button>

@@ -7,7 +7,7 @@ import { ContentLanguageFilter } from "@/components/ContentLanguageFilter";
 import { EmptyState } from "@/components/EmptyState";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
-import { getTeachings, getThemes } from "@/lib/api-server";
+import { getTeachings, getThemes, visitSeed } from "@/lib/api-server";
 import { CONTENT_LANGUAGE_PARAM, parseContentLanguage } from "@/lib/content-language";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -35,7 +35,7 @@ export default async function ThemePage({ params, searchParams }: Props) {
   const language = parseContentLanguage((await searchParams)[CONTENT_LANGUAGE_PARAM]);
   const theme = await load(slug);
   if (!theme) notFound();
-  const [data, t] = await Promise.all([getTeachings({ theme: slug, limit: 60, language }), getTranslations("ThemePage")]);
+  const [data, t] = await Promise.all([getTeachings({ theme: slug, limit: 60, language, seed: await visitSeed() }), getTranslations("ThemePage")]);
   const items = (data?.items ?? []).filter((t) => t.mediaKind);
   const ratio = ratioFor(items);
   return (

@@ -5,7 +5,7 @@ import { SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
 import { EmptyState } from "@/components/EmptyState";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
-import { getTeachings } from "@/lib/api-server";
+import { getTeachings, visitSeed } from "@/lib/api-server";
 import { FORMATS } from "@/lib/themes";
 import type { SeriesCard, Teaching } from "@/lib/types";
 
@@ -28,7 +28,7 @@ export default async function FormatPage({ params }: Props) {
   const f = FORMATS.find((x) => x.slug === kind);
   if (!f) notFound();
   const [t, te] = await Promise.all([getTranslations("Formats"), getTranslations("EmptyState")]);
-  const data = await getTeachings({ limit: 100 });
+  const data = await getTeachings({ limit: 100, seed: await visitSeed() });
   const all = (data?.items ?? []).filter((t) => t.mediaKind);
   const pick: Record<string, (t: Teaching) => boolean> = {
     audio: (t) => t.mediaKind === "AUDIO",

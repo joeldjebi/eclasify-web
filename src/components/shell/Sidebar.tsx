@@ -112,6 +112,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const t = useTranslations("Sidebar");
   const tn = useTranslations("Nav");
+  const tp = useTranslations("Prayer.nav");
   return (
     <aside id="barre-laterale" className={styles.sidebar} aria-label={tn("main")}>
       <div className={styles.sideTop}>
@@ -151,6 +152,26 @@ export function Sidebar() {
               </li>
             );
           })}
+        </ul>
+      </nav>
+      <nav aria-labelledby="priere-t" className={styles.sideGroup}>
+        <h2 id="priere-t" className={styles.sideHeading}>
+          {tp("heading")}
+        </h2>
+        <ul className={styles.sideNav}>
+          {(
+            [
+              { href: "/priere", key: "ask", icon: "handHeart" },
+              { href: "/mur-de-priere", key: "wall", icon: "users" },
+            ] as const
+          ).map((n) => (
+            <li key={n.href}>
+              <Link href={n.href} className={`${styles.sideLink} ${styles.navLink}`} aria-current={pathname === n.href ? "page" : undefined} title={tp(n.key)}>
+                <Icon name={n.icon} size={20} className={styles.sideIcon} filled={pathname === n.href && n.icon === "handHeart"} />
+                <span className={styles.sideLabel}>{tp(n.key)}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </nav>
       <nav aria-labelledby="bibliotheque-t" className={styles.sideGroup}>

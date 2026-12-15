@@ -236,8 +236,8 @@ function rng(seed: string): () => number {
 }
 
 /**
- * Mélange stable dans la journée (« Découvrir une église ») : indépendant de la taille ou de la
- * popularité, le même pour tous les visiteurs d'un jour donné, différent le lendemain.
+ * Mélange stable pour une graine donnée (graine de visite, voir lib/visit-seed.ts) : indépendant
+ * de la taille ou de la popularité, même ordre tant que la graine est la même.
  */
 export function dailyShuffle<T>(items: readonly T[], seed: string): T[] {
   const out = [...items];

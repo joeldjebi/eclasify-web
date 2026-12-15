@@ -11,7 +11,9 @@ import { ProfileFollow } from "@/components/ProfileFollow";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
-import { getPreacher, isUuid } from "@/lib/api-server";
+import { dailyShuffle } from "@/lib/impact";
+import { subSeed } from "@/lib/visit-seed";
+import { getPreacher, isUuid, visitSeed } from "@/lib/api-server";
 import { formatCount, truncate } from "@/lib/format";
 
 type Props = { params: Promise<{ id: string }> };
@@ -38,6 +40,8 @@ export default async function PreacherPage({ params }: Props) {
   const p = await load(id);
   if (!p) notFound();
   const [tr, tc, locale] = await Promise.all([getTranslations("PastorPage"), getTranslations("Common"), getLocale() as Promise<Locale>]);
+  // « Derniers messages » du pasteur : ordre par date conservé ; ses séries tournent à chaque visite
+  const series = dailyShuffle(p.series, subSeed(await visitSeed(), "series"));
   const items = p.teachings.filter((t) => t.mediaKind);
   const ratio = ratioFor(items);
   const latest = items[0];
@@ -80,7 +84,7 @@ export default async function PreacherPage({ params }: Props) {
 
       <nav className={styles.tabs} aria-label={tr("sections")}>
         <a href="#messages" className="chip">{tr("messages")}</a>
-        {p.series.length > 0 ? <a href="#series" className="chip">{tr("series")}</a> : null}
+        {series.length > 0 ? <a href="#series" className="chip">{tr("series")}</a> : null}
         {p.bio ? <a href="#a-propos" className="chip">{tr("about")}</a> : null}
       </nav>
 
@@ -99,13 +103,13 @@ export default async function PreacherPage({ params }: Props) {
         )}
       </section>
 
-      {p.series.length > 0 ? (
+      {series.length > 0 ? (
         <section id="series" className="section" aria-labelledby="series-t">
           <h2 id="series-t" className="section-title" style={{ marginBottom: 14 }}>
             {tr("seriesPodcasts")}
           </h2>
           <Grid size="md">
-            {p.series.map((s) => (
+            {series.map((s) => (
               <SeriesTile key={s.id} series={s} />
             ))}
           </Grid>

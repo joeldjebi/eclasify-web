@@ -150,6 +150,13 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^testimonies\/(featured|charter)$/, methods: ["GET"] },
   { re: /^testimonies\/[\w-]+\/report$/, methods: ["POST"] },
   { re: /^comments\/[\w-]+\/(like|report)$/, methods: ["PUT", "DELETE", "POST"] },
+  // Prière : demandes privées du fidèle connecté et mur de prière (jamais la boîte de l'église)
+  { re: /^me\/prayer-requests(\/churches)?$/, methods: ["GET", "POST"] },
+  { re: /^me\/prayer-requests\/[\w-]+$/, methods: ["GET", "DELETE"] },
+  { re: /^me\/prayer-requests\/[\w-]+\/(answered|close)$/, methods: ["POST"] },
+  { re: /^prayer-wall(\/mine)?$/, methods: ["GET"] },
+  { re: /^prayer-wall\/[\w-]+$/, methods: ["DELETE"] },
+  { re: /^prayer-wall\/[\w-]+\/(pray|report)$/, methods: ["POST"] },
   { re: /^auth\/me$/, methods: ["GET", "PATCH", "DELETE"] },
   { re: /^auth\/me\/avatar$/, methods: ["POST", "DELETE"] },
   { re: /^auth\/me\/deletion\/(request|cancel)$/, methods: ["POST"] },

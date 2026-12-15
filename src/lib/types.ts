@@ -178,6 +178,8 @@ export interface SeriesDetail {
   branch: { id: string; name: string; organization: OrgRef };
   coverUrl?: string | null;
   coverWideUrl?: string | null;
+  /** Liens de partage créés pour la série (équipe exclue) */
+  shareCount?: number;
   teachings: Teaching[];
 }
 

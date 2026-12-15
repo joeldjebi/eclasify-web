@@ -314,6 +314,9 @@ export function Profile() {
           <Link href="/bibliotheque?onglet=semences" className={styles.linkRow}>
             <Icon name="seed" /> {t("mySeeds")} <Icon name="chevronRight" size={18} />
           </Link>
+          <Link href="/profil/prieres" className={styles.linkRow}>
+            <Icon name="handHeart" /> {t("prayers")} <Icon name="chevronRight" size={18} />
+          </Link>
           <button
             type="button"
             className={styles.linkRow}

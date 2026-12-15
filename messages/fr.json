@@ -235,7 +235,11 @@
       "cookiesTitle": "Cookies",
       "cookies": "Un cookie technique, protégé, garde votre session ouverte ; un autre retient la langue que vous avez choisie. Aucun cookie publicitaire.",
       "rightsTitle": "Vos droits",
-      "rights": "Vous pouvez modifier ou supprimer vos informations et supprimer votre compte depuis votre profil."
+      "rights": "Vous pouvez modifier ou supprimer vos informations et supprimer votre compte depuis votre profil.",
+      "prayerTitle": "Demandes de prière",
+      "prayer": "Votre texte de prière est chiffré avant d’être enregistré. Seuls le pasteur et les administrateurs de l’église que vous avez choisie (et l’équipe de prière si vous l’autorisez) peuvent le lire, et chaque lecture est consignée. Eclesify ne lit jamais le contenu de vos demandes : nous ne voyons que des statistiques globales. Les demandes terminées (priées, exaucées ou closes) sont supprimées automatiquement 6 mois après leur dernière activité, et vous pouvez supprimer une demande à tout moment. Votre numéro n’est transmis à l’église que si vous demandez à être recontacté(e).",
+      "wallTitle": "Mur de prière",
+      "wall": "Rien n’est publié sans votre accord : seule la version publique que vous écrivez est affichée, sous votre prénom ou « Anonyme », après validation par votre église. Elle reste sous votre contrôle : vous pouvez la retirer à tout moment."
     }
   },
   "NotFound": {
@@ -484,12 +488,16 @@
     "following": "Abonné",
     "follow": "Suivre",
     "shareText": "Écoutez « {title} » sur Eclesify",
+    "shareTextSeries": "Découvrez la série « {title} » sur Eclesify",
+    "shareTextPodcast": "Écoutez le podcast « {title} » sur Eclesify",
     "linkCopied": "Lien copié. Collez-le où vous voulez !",
     "copyPrompt": "Copiez ce lien :",
     "share": "Partager",
     "shareOne": "partage",
     "shareMany": "partages",
     "shareTitle": "Partager ce message",
+    "shareTitleSeries": "Partager cette série",
+    "shareTitlePodcast": "Partager ce podcast",
     "copyLink": "Copier le lien",
     "otherApps": "Autres applications"
   },
@@ -760,7 +768,9 @@
     "about": "À propos",
     "seriesPodcasts": "Séries & podcasts",
     "branches": "{count, plural, one {Église locale} other {Églises locales}} : {list}",
-    "channels": "Chaînes de l'église"
+    "channels": "Chaînes de l'église",
+    "askPrayer": "Demander la prière",
+    "prayerWall": "Mur de prière"
   },
   "Nav": {
     "main": "Navigation principale",
@@ -860,7 +870,8 @@
     "signIn": "Se connecter",
     "mySeeds": "Mes semences",
     "signedOut": "Vous êtes déconnecté. À bientôt !",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "prayers": "Mes demandes de prière"
   },
   "Theme": {
     "toLight": "Passer en apparence claire",
@@ -1005,5 +1016,147 @@
     "title": "Un petit contretemps",
     "text": "Nous n'avons pas pu afficher cette page. Vérifiez votre connexion et réessayez.",
     "retry": "Réessayer"
+  },
+  "Prayer": {
+    "nav": {
+      "heading": "Prière",
+      "ask": "Demander la prière",
+      "wall": "Mur de prière"
+    },
+    "form": {
+      "metaTitle": "Demander la prière",
+      "title": "Demander la prière",
+      "lead": "Confiez ce que vous portez. Une personne de l’église priera pour vous.",
+      "trust": "Votre demande n’est vue que par {who}. Elle n’est jamais publiée sans votre accord.",
+      "whoPastor": "le pasteur et les administrateurs de l’église",
+      "whoTeam": "le pasteur, les administrateurs et l’équipe de prière de l’église",
+      "church": "Église destinataire",
+      "noChurch": "Suivez une église pour lui adresser une demande de prière.",
+      "findChurch": "Trouver une église",
+      "subject": "Sujet",
+      "other": "Autre",
+      "text": "Votre demande",
+      "textPlaceholder": "Écrivez simplement ce que vous souhaitez confier…",
+      "counter": "{count} / {max}",
+      "visibility": "Qui peut la lire ?",
+      "pastorOnly": "Le pasteur et les administrateurs",
+      "pastorOnlyHint": "Le plus confidentiel.",
+      "team": "L’équipe de prière aussi",
+      "teamHint": "Le pasteur, les administrateurs et l’équipe de prière.",
+      "anonymous": "Rester anonyme",
+      "anonymousHint": "L’église verra « Un fidèle », sans votre nom, votre numéro ni votre photo.",
+      "contactMe": "Recontactez-moi",
+      "contactMeHint": "Autorise l’église à vous écrire ou à vous appeler. Elle ne voit votre numéro que si vous cochez cette case.",
+      "contactMeOff": "Indisponible en mode anonyme.",
+      "channel": "Comment ?",
+      "call": "Par appel",
+      "whatsapp": "Par WhatsApp",
+      "shareOnWall": "Partager aussi sur le mur de prière",
+      "shareOnWallHint": "Une version courte et publique, validée par votre église avant d’apparaître. Votre demande privée reste privée.",
+      "wallText": "Version publique",
+      "wallTextHint": "Seul ce texte sera publié. Modifiez-le librement ({max} caractères au plus).",
+      "wallAnonymous": "Afficher « Anonyme » à la place de mon prénom",
+      "submit": "Envoyer ma demande",
+      "sending": "Envoi…",
+      "signInTitle": "Connectez-vous pour envoyer une demande",
+      "signInText": "Un compte protège votre demande. Le mur de prière reste lisible sans compte.",
+      "signIn": "Se connecter",
+      "errors": {
+        "churchRequired": "Choisissez l’église qui recevra votre demande.",
+        "textRequired": "Écrivez votre demande de prière.",
+        "textTooLong": "Votre demande ne peut pas dépasser {max} caractères.",
+        "channelRequired": "Choisissez comment vous recontacter : appel ou WhatsApp.",
+        "wallRequired": "Ajoutez la version publique de votre demande.",
+        "wallTooLong": "La version publique ne peut pas dépasser {max} caractères.",
+        "dailyLimit": "Vous avez déjà envoyé 3 demandes aujourd’hui. Vous pourrez en envoyer une nouvelle demain."
+      },
+      "sent": {
+        "title": "Votre demande a été envoyée",
+        "text": "{church} l’a reçue. Vous pourrez suivre ce qui en est fait dans « Mes demandes de prière ».",
+        "wallPending": "Votre version publique apparaîtra sur le mur après validation par l’église.",
+        "mine": "Mes demandes de prière",
+        "another": "Faire une autre demande"
+      }
+    },
+    "wall": {
+      "metaTitle": "Mur de prière",
+      "title": "Mur de prière",
+      "lead": "Des fidèles confient leurs prières. Priez avec eux.",
+      "ask": "Demander la prière",
+      "empty": "Le mur est calme pour le moment",
+      "emptyText": "Les prières partagées apparaîtront ici.",
+      "pray": "Je prie 🙏",
+      "prayed": "Je prie 🙏",
+      "prayCount": "{count, plural, =0 {Soyez le premier à prier} one {# personne prie} other {# personnes prient}}",
+      "signInPray": "Connectez-vous pour prier avec eux.",
+      "signInReport": "Connectez-vous pour signaler une publication.",
+      "report": "Signaler",
+      "reported": "Merci, votre signalement a bien été reçu.",
+      "moreActions": "Actions pour la publication de {who}",
+      "more": "Voir plus",
+      "seeAll": "Voir tout le mur",
+      "forChurch": "Pour {church}",
+      "section": "Mur de prière",
+      "sectionLead": "Les prières partagées par les fidèles de cette église.",
+      "own": "Votre publication",
+      "remove": "Retirer",
+      "removed": "Publication retirée.",
+      "ownPray": "Les autres fidèles peuvent prier pour vous.",
+      "loadError": "Le mur n’a pas pu se charger. Réessayez dans un instant.",
+      "retry": "Réessayer",
+      "thanks": "Merci de prier."
+    },
+    "mine": {
+      "metaTitle": "Mes demandes de prière",
+      "title": "Mes demandes de prière",
+      "lead": "Suivez ce que l’église fait de vos demandes. Vous pouvez les supprimer à tout moment.",
+      "profileLink": "Mes demandes de prière",
+      "signIn": "Se connecter",
+      "guestTitle": "Connectez-vous pour retrouver vos demandes",
+      "new": "Nouvelle demande",
+      "empty": "Aucune demande pour le moment",
+      "emptyText": "Quand vous confierez une prière, vous la retrouverez ici.",
+      "status": {
+        "RECEIVED": "Reçue",
+        "PRAYED": "L’église a prié",
+        "ANSWERED": "Exaucée",
+        "CLOSED": "Close"
+      },
+      "prayedTimes": "{count, plural, =0 {Pas encore portée en prière} one {Portée en prière # fois} other {Portée en prière # fois}}",
+      "lastPrayed": "Dernière prière : {date}",
+      "markAnswered": "Marquer comme exaucée",
+      "close": "Clore",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer définitivement cette demande ? Elle sera effacée pour toujours.",
+      "confirmYes": "Oui, supprimer",
+      "cancel": "Annuler",
+      "deleted": "Demande supprimée.",
+      "answeredThanks": "Quelle joie ! Demande marquée comme exaucée.",
+      "closedDone": "Demande close.",
+      "anonymous": "Anonyme",
+      "contact": "Recontactez-moi : {channel}",
+      "call": "appel",
+      "whatsapp": "WhatsApp",
+      "visibilityPastor": "Pasteur et administrateurs",
+      "visibilityTeam": "Équipe de prière",
+      "wall": "Mur de prière : {status}",
+      "wallStatus": {
+        "PENDING": "en attente de validation",
+        "APPROVED": "publiée",
+        "REJECTED": "refusée",
+        "HIDDEN": "masquée"
+      },
+      "reason": "Motif : {reason}",
+      "retention": "Les demandes terminées sont supprimées automatiquement 6 mois après leur dernière activité.",
+      "more": "Voir plus",
+      "loadError": "Vos demandes n’ont pas pu se charger."
+    }
+  },
+  "Distress": {
+    "title": "Vous n’êtes pas seul(e)",
+    "text": "Ce que vous traversez compte, et vous méritez d’être soutenu(e). Si vous pensez à vous faire du mal, parlez-en maintenant à une personne de confiance.",
+    "lines": "Vous pouvez aussi appeler :",
+    "none": "Si vous êtes en danger, appelez dès maintenant les urgences de votre pays ou une personne de confiance.",
+    "call": "Appeler {label} : {phone}"
   }
 }

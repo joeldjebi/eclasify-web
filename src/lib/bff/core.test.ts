@@ -63,6 +63,28 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("GET", "organizations/abc")).toBe(false);
     expect(isProxyAllowed("GET", "organizations/abc/members")).toBe(false);
   });
+  it("autorise les demandes de prière du fidèle et le mur, jamais la boîte de l'église", () => {
+    const id = "3f2c9a1e-0000-4000-8000-000000000001";
+    expect(isProxyAllowed("POST", "me/prayer-requests")).toBe(true);
+    expect(isProxyAllowed("GET", "me/prayer-requests")).toBe(true);
+    expect(isProxyAllowed("GET", "me/prayer-requests/churches")).toBe(true);
+    expect(isProxyAllowed("GET", `me/prayer-requests/${id}`)).toBe(true);
+    expect(isProxyAllowed("DELETE", `me/prayer-requests/${id}`)).toBe(true);
+    expect(isProxyAllowed("POST", `me/prayer-requests/${id}/answered`)).toBe(true);
+    expect(isProxyAllowed("POST", `me/prayer-requests/${id}/close`)).toBe(true);
+    expect(isProxyAllowed("GET", "prayer-wall")).toBe(true);
+    expect(isProxyAllowed("GET", "prayer-wall/mine")).toBe(true);
+    expect(isProxyAllowed("POST", `prayer-wall/${id}/pray`)).toBe(true);
+    expect(isProxyAllowed("POST", `prayer-wall/${id}/report`)).toBe(true);
+    expect(isProxyAllowed("DELETE", `prayer-wall/${id}`)).toBe(true);
+    // Côté église et Super Admin : jamais depuis le site des fidèles
+    expect(isProxyAllowed("GET", `prayer-requests/${id}`)).toBe(false);
+    expect(isProxyAllowed("POST", `prayer-requests/${id}/prayed`)).toBe(false);
+    expect(isProxyAllowed("GET", `organizations/${id}/prayer-requests`)).toBe(false);
+    expect(isProxyAllowed("PATCH", `prayer-wall/${id}/moderation`)).toBe(false);
+    expect(isProxyAllowed("GET", "admin/prayer-wall")).toBe(false);
+    expect(isProxyAllowed("PUT", "prayer-wall")).toBe(false);
+  });
   it("autorise l'impact (« m'a aidé ») et les témoignages publics, rien de plus", () => {
     const id = "3f2c9a1e-0000-4000-8000-000000000001";
     expect(isProxyAllowed("GET", `teachings/${id}/impact`)).toBe(true);

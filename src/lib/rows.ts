@@ -28,6 +28,16 @@ export function capRow<T>(items: readonly T[], total?: number | null, max: numbe
   };
 }
 
+/**
+ * Écarte d'une rangée les éléments déjà montrés dans la rangée voisine, pour ne pas répéter le même
+ * message deux fois de suite. Si moins de `min` éléments resteraient, la liste est gardée telle quelle.
+ */
+export function withoutSeen<T extends { id: string }>(items: readonly T[], seenIds: readonly string[], min = 1): T[] {
+  const seen = new Set(seenIds);
+  const rest = items.filter((x) => !seen.has(x.id));
+  return rest.length >= min ? rest : [...items];
+}
+
 /** Seuil des « Courts messages » : moins de 10 minutes. */
 export const SHORT_MAX_SEC = 600;
 

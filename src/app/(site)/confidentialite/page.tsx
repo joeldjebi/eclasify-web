@@ -17,6 +17,10 @@ export default async function Confidentialite() {
       <p className="muted">{t("privacy.data")}</p>
       <h2>{t("privacy.audienceTitle")}</h2>
       <p className="muted">{t("privacy.audience")}</p>
+      <h2>{t("privacy.prayerTitle")}</h2>
+      <p className="muted">{t("privacy.prayer")}</p>
+      <h2>{t("privacy.wallTitle")}</h2>
+      <p className="muted">{t("privacy.wall")}</p>
       <h2>{t("privacy.cookiesTitle")}</h2>
       <p className="muted">{t("privacy.cookies")}</p>
       <h2>{t("privacy.rightsTitle")}</h2>

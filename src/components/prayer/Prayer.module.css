@@ -1,0 +1,333 @@
+/* Demande de prière, mur et « Mes demandes » : sobre, doux, façon Apple */
+.wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.wide {
+  max-width: 760px;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.title {
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.lead {
+  color: var(--label2);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.trust {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--accent-soft);
+  color: var(--label);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.trust svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent-text);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.label {
+  font-size: 14px;
+  font-weight: 650;
+}
+.hint {
+  font-size: 13px;
+  color: var(--label2);
+  line-height: 1.45;
+}
+.textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--fill);
+  color: var(--label);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.textarea:focus {
+  outline: none;
+  background: var(--bg-cell);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.counter {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--label2);
+  font-variant-numeric: tabular-nums;
+}
+.counterOver {
+  color: #b45309;
+  font-weight: 600;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  cursor: pointer;
+  border-top: 1px solid var(--sep);
+}
+.option:first-child {
+  border-top: 0;
+}
+.option input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: none;
+}
+.option[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.optionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.optionTitle {
+  font-weight: 600;
+  font-size: 16px;
+}
+.sub {
+  padding: 0 16px 14px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.error {
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 15px;
+}
+:global(:root[data-theme="dark"]) .error {
+  background: #2a1d10;
+  color: #fdba74;
+}
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 22px;
+  border-radius: var(--r-xl);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow);
+  text-align: center;
+  align-items: center;
+}
+.doneIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.distress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  text-align: left;
+  width: 100%;
+}
+.distressTitle {
+  font-size: 18px;
+  font-weight: 700;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.signIn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  align-items: flex-start;
+}
+
+/* ── Mur ── */
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--r-xl);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow-sm);
+}
+.postText {
+  font-size: 18px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.postMeta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--label2);
+}
+.postMeta strong {
+  color: var(--label);
+  font-weight: 650;
+}
+.postFoot {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.count {
+  font-size: 14px;
+  color: var(--label2);
+}
+.quiet {
+  background: none;
+  border: 0;
+  color: var(--label2);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.quiet:hover {
+  background: var(--fill);
+  color: var(--label);
+}
+.loginHint {
+  font-size: 14px;
+  color: var(--label2);
+}
+
+/* ── Mes demandes ── */
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--r-xl);
+  background: var(--bg-cell);
+  box-shadow: var(--shadow-sm);
+}
+.badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+}
+.badgeBlue {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.badgeGreen {
+  background: #e7f6ec;
+  color: #166534;
+}
+:global(:root[data-theme="dark"]) .badgeGreen {
+  background: #13281b;
+  color: #86efac;
+}
+.note {
+  font-size: 13px;
+  color: var(--label2);
+}
+.progress {
+  font-size: 15px;
+  color: var(--label);
+}
+.confirm {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sectionHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}

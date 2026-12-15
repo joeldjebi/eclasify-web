@@ -4,7 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { formatDuration, seriesKind } from "@/lib/format";
 import { FEED_PAGE_SIZE as PAGE_SIZE, gridColumns } from "@/lib/layout";
-import { capRow } from "@/lib/rows";
+import { capRow, withoutSeen } from "@/lib/rows";
+import { rotateBySeed } from "@/lib/visit-seed";
 import { THEME_ICONS } from "@/lib/themes";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
@@ -437,12 +438,19 @@ export function HomeFeed({
   const showSkeleton = feed.loading || (!feed.done && feed.items.length === 0 && !feed.error);
   const allMedia = useMemo(() => withMedia(initial?.items ?? []), [initial]);
   // « À la une » : sélection de l'équipe, sinon tendances puis nouveautés (6 au plus, sans doublon)
+  // Choix du Super Admin : leur ordre est voulu, seul celui montré en premier tourne à chaque visite
+  // (décalage circulaire par la graine) ; sans sélection, le choix automatique tourne de la même façon.
   const hero = useMemo(() => {
     const seen = new Set<string>();
-    const pool = featured.length > 0 ? withMedia(featured) : [...withMedia(trending), ...withMedia(recent), ...allMedia];
-    return pool.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true))).slice(0, 6);
-  }, [featured, trending, recent, allMedia]);
+    const curated = featured.length > 0;
+    const pool = curated ? withMedia(featured) : [...withMedia(trending), ...withMedia(recent), ...allMedia];
+    const unique = pool.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)));
+    return curated ? rotateBySeed(unique, seed).slice(0, 6) : rotateBySeed(unique.slice(0, 6), seed);
+  }, [featured, trending, recent, allMedia, seed]);
   const series = seriesOf([recent, trending, allMedia]);
+  // Pas deux fois le même message dans deux rangées voisines : les courts messages écartent ceux de
+  // « Nouveautés » (s'il en reste assez pour la rangée)
+  const shortsRow = useMemo(() => withoutSeen(shorts, recent.slice(0, 10).map((t) => t.id), 3), [shorts, recent]);
 
   return (
     <div className={`page ${styles.feed}`}>
@@ -471,7 +479,7 @@ export function HomeFeed({
             </Shelf>
           ) : null}
           {resume.length > 0 ? <RowSection id="reprendre" title={t("resume")} href="/bibliotheque" items={resume} progress={progress} now={now} /> : null}
-          {needs.length > 0 ? <NeedsRow needs={needs} initial={needsInitial} progress={progress} now={now} /> : <ThemesRow themes={themes} />}
+          {needs.length > 0 ? <NeedsRow needs={needs} initial={needsInitial} progress={progress} now={now} seed={seed} /> : <ThemesRow themes={themes} />}
           <TestimoniesRow items={testimonies} />
           {followedRecent.length > 0 ? (
             <RowSection id="nouveautes" title={t("followedNew.title")} items={followedRecent} progress={progress} now={now} sub={t("followedNew.sub")} />
@@ -487,7 +495,7 @@ export function HomeFeed({
               ))}
             </Shelf>
           ) : null}
-          {shorts.length >= 3 ? <ShortsRow items={shorts} total={shortsTotal} /> : null}
+          {shortsRow.length >= 3 ? <ShortsRow items={shortsRow} total={shortsTotal} /> : null}
           {collections.map((c) => (
             <RowSection
               key={c.id}

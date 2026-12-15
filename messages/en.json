@@ -235,7 +235,11 @@
       "cookiesTitle": "Cookies",
       "cookies": "One protected technical cookie keeps you signed in; another remembers the language you chose. No advertising cookies.",
       "rightsTitle": "Your rights",
-      "rights": "You can edit or delete your information and delete your account from your profile."
+      "rights": "You can edit or delete your information and delete your account from your profile.",
+      "prayerTitle": "Prayer requests",
+      "prayer": "Your prayer text is encrypted before it is saved. Only the pastor and administrators of the church you chose (and the prayer team if you allow it) can read it, and every read is logged. Eclesify never reads the content of your requests: we only see overall statistics. Completed requests (prayed for, answered or closed) are automatically deleted 6 months after their last activity, and you can delete a request at any time. Your number is shared with the church only if you ask to be contacted.",
+      "wallTitle": "Prayer wall",
+      "wall": "Nothing is published without your consent: only the public version you write is shown, under your first name or “Anonymous”, after your church approves it. It stays under your control: you can remove it at any time."
     }
   },
   "NotFound": {
@@ -484,12 +488,16 @@
     "following": "Following",
     "follow": "Follow",
     "shareText": "Listen to “{title}” on Eclesify",
+    "shareTextSeries": "Discover the series “{title}” on Eclesify",
+    "shareTextPodcast": "Listen to the podcast “{title}” on Eclesify",
     "linkCopied": "Link copied. Paste it anywhere you like!",
     "copyPrompt": "Copy this link:",
     "share": "Share",
     "shareOne": "share",
     "shareMany": "shares",
     "shareTitle": "Share this message",
+    "shareTitleSeries": "Share this series",
+    "shareTitlePodcast": "Share this podcast",
     "copyLink": "Copy link",
     "otherApps": "More apps"
   },
@@ -760,7 +768,9 @@
     "about": "About",
     "seriesPodcasts": "Series & podcasts",
     "branches": "{count, plural, one {Local church} other {Local churches}}: {list}",
-    "channels": "Church channels"
+    "channels": "Church channels",
+    "askPrayer": "Request prayer",
+    "prayerWall": "Prayer wall"
   },
   "Nav": {
     "main": "Main navigation",
@@ -860,7 +870,8 @@
     "signIn": "Sign in",
     "mySeeds": "My seeds",
     "signedOut": "You're signed out. See you soon!",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "prayers": "My prayer requests"
   },
   "Theme": {
     "toLight": "Switch to light appearance",
@@ -1005,5 +1016,147 @@
     "title": "Something went wrong",
     "text": "We couldn't load this page. Check your connection and try again.",
     "retry": "Try again"
+  },
+  "Prayer": {
+    "nav": {
+      "heading": "Prayer",
+      "ask": "Request prayer",
+      "wall": "Prayer wall"
+    },
+    "form": {
+      "metaTitle": "Request prayer",
+      "title": "Request prayer",
+      "lead": "Share what you’re carrying. Someone from the church will pray for you.",
+      "trust": "Your request is only seen by {who}. It is never published without your consent.",
+      "whoPastor": "the pastor and the church administrators",
+      "whoTeam": "the pastor, the administrators and the church’s prayer team",
+      "church": "Church",
+      "noChurch": "Follow a church to send it a prayer request.",
+      "findChurch": "Find a church",
+      "subject": "Topic",
+      "other": "Other",
+      "text": "Your request",
+      "textPlaceholder": "Simply write what you would like to share…",
+      "counter": "{count} / {max}",
+      "visibility": "Who can read it?",
+      "pastorOnly": "The pastor and administrators",
+      "pastorOnlyHint": "The most confidential.",
+      "team": "The prayer team too",
+      "teamHint": "The pastor, administrators and the prayer team.",
+      "anonymous": "Stay anonymous",
+      "anonymousHint": "The church will see “A believer”, without your name, number or photo.",
+      "contactMe": "Contact me",
+      "contactMeHint": "Lets the church write to you or call you. It only sees your number if you tick this box.",
+      "contactMeOff": "Not available when anonymous.",
+      "channel": "How?",
+      "call": "By phone call",
+      "whatsapp": "On WhatsApp",
+      "shareOnWall": "Also share on the prayer wall",
+      "shareOnWallHint": "A short public version, approved by your church before it appears. Your private request stays private.",
+      "wallText": "Public version",
+      "wallTextHint": "Only this text will be published. Edit it freely (up to {max} characters).",
+      "wallAnonymous": "Show “Anonymous” instead of my first name",
+      "submit": "Send my request",
+      "sending": "Sending…",
+      "signInTitle": "Sign in to send a request",
+      "signInText": "An account keeps your request safe. The prayer wall can be read without one.",
+      "signIn": "Sign in",
+      "errors": {
+        "churchRequired": "Choose the church that will receive your request.",
+        "textRequired": "Write your prayer request.",
+        "textTooLong": "Your request can’t be longer than {max} characters.",
+        "channelRequired": "Choose how to reach you: call or WhatsApp.",
+        "wallRequired": "Add the public version of your request.",
+        "wallTooLong": "The public version can’t be longer than {max} characters.",
+        "dailyLimit": "You’ve already sent 3 requests today. You’ll be able to send a new one tomorrow."
+      },
+      "sent": {
+        "title": "Your request has been sent",
+        "text": "{church} has received it. You can follow what happens next in “My prayer requests”.",
+        "wallPending": "Your public version will appear on the wall once the church approves it.",
+        "mine": "My prayer requests",
+        "another": "Send another request"
+      }
+    },
+    "wall": {
+      "metaTitle": "Prayer wall",
+      "title": "Prayer wall",
+      "lead": "Believers share their prayers. Pray with them.",
+      "ask": "Request prayer",
+      "empty": "The wall is quiet for now",
+      "emptyText": "Shared prayers will appear here.",
+      "pray": "I’m praying 🙏",
+      "prayed": "I’m praying 🙏",
+      "prayCount": "{count, plural, =0 {Be the first to pray} one {# person is praying} other {# people are praying}}",
+      "signInPray": "Sign in to pray with them.",
+      "signInReport": "Sign in to report a post.",
+      "report": "Report",
+      "reported": "Thank you, your report has been received.",
+      "moreActions": "Actions for {who}’s post",
+      "more": "Show more",
+      "seeAll": "See the whole wall",
+      "forChurch": "For {church}",
+      "section": "Prayer wall",
+      "sectionLead": "Prayers shared by this church’s members.",
+      "own": "Your post",
+      "remove": "Remove",
+      "removed": "Post removed.",
+      "ownPray": "Other believers can pray for you.",
+      "loadError": "The wall couldn’t load. Please try again in a moment.",
+      "retry": "Try again",
+      "thanks": "Thank you for praying."
+    },
+    "mine": {
+      "metaTitle": "My prayer requests",
+      "title": "My prayer requests",
+      "lead": "Follow what the church does with your requests. You can delete them at any time.",
+      "profileLink": "My prayer requests",
+      "signIn": "Sign in",
+      "guestTitle": "Sign in to find your requests",
+      "new": "New request",
+      "empty": "No requests yet",
+      "emptyText": "When you share a prayer, you’ll find it here.",
+      "status": {
+        "RECEIVED": "Received",
+        "PRAYED": "The church prayed",
+        "ANSWERED": "Answered",
+        "CLOSED": "Closed"
+      },
+      "prayedTimes": "{count, plural, =0 {Not prayed for yet} one {Prayed for # time} other {Prayed for # times}}",
+      "lastPrayed": "Last prayer: {date}",
+      "markAnswered": "Mark as answered",
+      "close": "Close",
+      "delete": "Delete",
+      "confirmDelete": "Delete this request permanently? It will be erased for good.",
+      "confirmYes": "Yes, delete",
+      "cancel": "Cancel",
+      "deleted": "Request deleted.",
+      "answeredThanks": "What a joy! Request marked as answered.",
+      "closedDone": "Request closed.",
+      "anonymous": "Anonymous",
+      "contact": "Contact me: {channel}",
+      "call": "phone call",
+      "whatsapp": "WhatsApp",
+      "visibilityPastor": "Pastor and administrators",
+      "visibilityTeam": "Prayer team",
+      "wall": "Prayer wall: {status}",
+      "wallStatus": {
+        "PENDING": "awaiting approval",
+        "APPROVED": "published",
+        "REJECTED": "declined",
+        "HIDDEN": "hidden"
+      },
+      "reason": "Reason: {reason}",
+      "retention": "Completed requests are automatically deleted 6 months after their last activity.",
+      "more": "Show more",
+      "loadError": "Your requests couldn’t load."
+    }
+  },
+  "Distress": {
+    "title": "You are not alone",
+    "text": "What you are going through matters, and you deserve support. If you are thinking of hurting yourself, please talk to someone you trust right now.",
+    "lines": "You can also call:",
+    "none": "If you are in danger, call your country’s emergency services or someone you trust right now.",
+    "call": "Call {label}: {phone}"
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client/session";
 import { needIcon, needTabLabel, nonEmptyNeeds, type Need } from "@/lib/impact";
 import { capRow, ROW_MAX } from "@/lib/rows";
+import { subSeed } from "@/lib/visit-seed";
 import type { Page, Teaching } from "@/lib/types";
 import impactStyles from "../impact/Impact.module.css";
 import { Icon } from "../Icon";
@@ -28,7 +29,8 @@ function withoutKey<T>(m: Record<string, T>, k: string): Record<string, T> {
 export const needHref = (n: Need) => `/theme/${n.themeSlug}`;
 
 /** Messages d'un onglet : un de plus que la rangée (et le total) pour savoir s'il faut « Voir tout ». */
-export const needTeachingsPath = (themeSlug: string) => `catalog/teachings?theme=${encodeURIComponent(themeSlug)}&limit=${ROW_MAX + 1}`;
+export const needTeachingsPath = (themeSlug: string, seed?: string) =>
+  `catalog/teachings?theme=${encodeURIComponent(themeSlug)}&limit=${ROW_MAX + 1}${seed ? `&seed=${encodeURIComponent(subSeed(seed, themeSlug))}` : ""}`;
 
 /**
  * « Pour ce que vous vivez » : une rangée d'onglets (un par besoin, libellé court) et, sous l'onglet
@@ -42,7 +44,10 @@ export function NeedsRow({
   initial,
   progress = {},
   now,
+  seed,
 }: {
+  /** Graine de la visite : ordre aléatoire des messages de chaque onglet (stable pendant la visite) */
+  seed?: string;
   needs: Need[];
   initial?: NeedShelfInitial | null;
   progress?: Record<string, number>;
@@ -62,13 +67,13 @@ export function NeedsRow({
   useEffect(() => {
     if (!key || state !== undefined) return;
     let alive = true;
-    api<Page<Teaching>>(needTeachingsPath(key))
+    api<Page<Teaching>>(needTeachingsPath(key, seed))
       .then((p) => alive && setPages((m) => ({ ...m, [key]: p })))
       .catch(() => alive && setPages((m) => ({ ...m, [key]: "error" })));
     return () => {
       alive = false;
     };
-  }, [key, state]);
+  }, [key, state, seed]);
 
   if (!need) return null;
 

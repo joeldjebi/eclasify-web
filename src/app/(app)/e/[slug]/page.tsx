@@ -10,10 +10,13 @@ import { ProfileFollow } from "@/components/ProfileFollow";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Grid } from "@/components/Shelf";
 import { ChurchLiveBadge, ChurchLives } from "@/components/live/ChurchLives";
+import { PrayerWallFeed } from "@/components/prayer/PrayerWall";
 import { LiveAlertButton } from "@/components/live/LiveAlertButton";
 import styles from "@/components/Page.module.css";
 import liveStyles from "@/components/live/Live.module.css";
-import { getOrganization, getOrganizationLives, getTeachings } from "@/lib/api-server";
+import { dailyShuffle } from "@/lib/impact";
+import { subSeed } from "@/lib/visit-seed";
+import { getOrganization, getOrganizationLives, getTeachings, visitSeed } from "@/lib/api-server";
 import { truncate } from "@/lib/format";
 import { safeExternalUrl, tiktokProfileUrl, visibleLives } from "@/lib/lives";
 
@@ -42,7 +45,10 @@ export default async function ChurchPage({ params }: Props) {
   const o = await getOrganization(slug);
   if (!o) notFound();
   const tr = await getTranslations("ChurchPage");
-  const [teachings, livesRes] = await Promise.all([getTeachings({ organizationId: o.id, limit: 48 }), getOrganizationLives(o.id)]);
+  // Messages et séries de l'église : ordre aléatoire de la visite (les séries sont mélangées ici, la fiche reste en cache)
+  const seed = await visitSeed();
+  const [teachings, livesRes] = await Promise.all([getTeachings({ organizationId: o.id, limit: 48, seed }), getOrganizationLives(o.id)]);
+  const series = dailyShuffle(o.series, subSeed(seed, "series"));
   const lives = livesRes?.items ?? [];
   const hasLives = visibleLives(lives, new Date(), Number.POSITIVE_INFINITY).length > 0;
   const channels = [
@@ -78,6 +84,9 @@ export default async function ChurchPage({ params }: Props) {
                 <Icon name="seed" size={18} /> {tr("sow")}
               </Link>
             ) : null}
+            <Link href={`/priere?eglise=${o.slug}`} className="btn btn-soft">
+              <Icon name="handHeart" size={18} /> {tr("askPrayer")}
+            </Link>
             <LiveAlertButton orgId={o.id} orgName={o.name} />
           </div>
         </div>
@@ -86,8 +95,9 @@ export default async function ChurchPage({ params }: Props) {
       <nav className={styles.tabs} aria-label={tr("sections")}>
         {hasLives ? <a href="#lives" className="chip">{tr("lives")}</a> : null}
         {items.length > 0 ? <a href="#messages" className="chip">{tr("messages")}</a> : null}
-        {o.series.length > 0 ? <a href="#series" className="chip">{tr("series")}</a> : null}
+        {series.length > 0 ? <a href="#series" className="chip">{tr("series")}</a> : null}
         {o.preachers.length > 0 ? <a href="#pasteurs" className="chip">{tr("pastors")}</a> : null}
+        <a href="#mur-de-priere" className="chip">{tr("prayerWall")}</a>
         <a href="#a-propos" className="chip">{tr("about")}</a>
       </nav>
 
@@ -106,13 +116,13 @@ export default async function ChurchPage({ params }: Props) {
         </section>
       ) : null}
 
-      {o.series.length > 0 ? (
+      {series.length > 0 ? (
         <section id="series" className="section" aria-labelledby="s-t">
           <h2 id="s-t" className="section-title" style={{ marginBottom: 14 }}>
             {tr("seriesPodcasts")}
           </h2>
           <Grid size="md">
-            {o.series.map((s) => (
+            {series.map((s) => (
               <SeriesTile key={s.id} series={s} subtitle={o.name} />
             ))}
           </Grid>
@@ -131,6 +141,18 @@ export default async function ChurchPage({ params }: Props) {
           </Grid>
         </section>
       ) : null}
+
+      <section id="mur-de-priere" className="section" aria-labelledby="mur-t">
+        <h2 id="mur-t" className="section-title" style={{ marginBottom: 6 }}>
+          {tr("prayerWall")}
+        </h2>
+        <PrayerWallFeed organizationId={o.id} limit={4} withMore={false} />
+        <p style={{ marginTop: 12 }}>
+          <Link href={`/mur-de-priere`} className="section-link">
+            {tr("prayerWall")}
+          </Link>
+        </p>
+      </section>
 
       <section id="a-propos" className="section" aria-labelledby="a-t">
         <h2 id="a-t" className="section-title" style={{ marginBottom: 10 }}>

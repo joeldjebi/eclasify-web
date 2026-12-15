@@ -63,4 +63,26 @@ describe("pastilles d'action (icône + compteur)", () => {
     });
     expect(onShared).toHaveBeenCalledTimes(1);
   });
+
+  it("Partager une série : bouton avec texte, lien de série créé, texte partagé adapté", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { share });
+    api.mockResolvedValueOnce({ url: "https://eclesify.com/s/ser1" });
+    render(<ShareButton seriesId="s1" seriesKind="series" title="La foi" labelled />);
+    const btn = screen.getByRole("button", { name: "Partager" });
+    expect(btn.textContent).toContain("Partager");
+    fireEvent.click(btn);
+    expect(screen.getByText("Partager cette série")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Autres applications/ }));
+    });
+    expect(api).toHaveBeenCalledWith("catalog/series/s1/shares", expect.objectContaining({ method: "POST" }));
+    expect(share).toHaveBeenCalledWith({ title: "La foi", text: "Découvrez la série « La foi » sur Eclesify", url: "https://eclesify.com/s/ser1" });
+  });
+
+  it("Partager un podcast : titre et texte propres au podcast", () => {
+    render(<ShareButton seriesId="s2" seriesKind="podcast" title="Matin" labelled />);
+    fireEvent.click(screen.getByRole("button", { name: "Partager" }));
+    expect(screen.getByText("Partager ce podcast")).toBeTruthy();
+  });
 });

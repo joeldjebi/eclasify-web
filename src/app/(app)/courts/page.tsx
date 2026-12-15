@@ -5,7 +5,7 @@ import { VideoCard } from "@/components/feed/VideoCard";
 import feed from "@/components/feed/Feed.module.css";
 import { Pager } from "@/components/Pager";
 import styles from "@/components/Page.module.css";
-import { getShortTeachings } from "@/lib/api-server";
+import { getShortTeachings, visitSeed } from "@/lib/api-server";
 import type { Locale } from "@/i18n/config";
 import { formatCount } from "@/lib/format";
 import { pageCount, parsePage } from "@/lib/rows";
@@ -23,7 +23,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function Courts({ searchParams }: Props) {
   const page = parsePage((await searchParams).page);
-  const data = await getShortTeachings();
+  const data = await getShortTeachings(await visitSeed());
   const all = data?.items ?? [];
   const pages = pageCount(all.length, PER_PAGE);
   const current = Math.min(page, pages);

@@ -7,9 +7,10 @@ import { Icon, type IconName } from "@/components/Icon";
 import { TitleLink } from "@/components/SeeAll";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
-import { getOrganizations, getPreachers, getThemes } from "@/lib/api-server";
+import { getOrganizations, getPreachers, getThemes, visitSeed } from "@/lib/api-server";
 import type { Locale } from "@/i18n/config";
 import { formatCount } from "@/lib/format";
+import { subSeed } from "@/lib/visit-seed";
 import { FORMATS, THEME_ICONS } from "@/lib/themes";
 
 export const revalidate = 300;
@@ -26,7 +27,13 @@ const RANKINGS: { type: "trending" | "most_liked" | "most_shared" | "rising"; ic
 ];
 
 export default async function Explorer() {
-  const [themes, preachers, orgs] = await Promise.all([getThemes({ nonEmpty: true }), getPreachers({ limit: 48 }), getOrganizations({ limit: 60 })]);
+  // Pasteurs et églises : ordre aléatoire de la visite (nouveau à chaque ouverture, stable pendant celle-ci)
+  const seed = await visitSeed();
+  const [themes, preachers, orgs] = await Promise.all([
+    getThemes({ nonEmpty: true }),
+    getPreachers({ limit: 48, seed: subSeed(seed, "pasteurs") }),
+    getOrganizations({ limit: 60, seed: subSeed(seed, "eglises") }),
+  ]);
   const [t, tc, tf, locale] = await Promise.all([getTranslations("Explorer"), getTranslations("Common"), getTranslations("Formats"), getLocale() as Promise<Locale>]);
   return (
     <div className="page">

@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Pager } from "@/components/Pager";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
-import { getPreachers } from "@/lib/api-server";
+import { getPreachers, visitSeed } from "@/lib/api-server";
 import type { Locale } from "@/i18n/config";
 import { formatCount } from "@/lib/format";
 import { pageCount, parsePage } from "@/lib/rows";
@@ -23,7 +23,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default async function Pasteurs({ searchParams }: Props) {
   const page = parsePage((await searchParams).page);
-  const data = await getPreachers({ page, limit: PER_PAGE });
+  // Ordre aléatoire de la visite : les pages suivantes continuent le même mélange
+  const data = await getPreachers({ page, limit: PER_PAGE, seed: await visitSeed() });
   const items = data?.items ?? [];
   const total = data?.total ?? 0;
   const [t, tc, locale] = await Promise.all([getTranslations("PastorsPage"), getTranslations("Common"), getLocale() as Promise<Locale>]);

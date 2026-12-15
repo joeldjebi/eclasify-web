@@ -1,0 +1,25 @@
+"use client";
+/** Prière côté navigateur : appels à l'API via le relais du BFF (liste blanche : voir lib/bff/core.ts). */
+import type { MyPrayer, Paged, PrayerChurch, PrayerCreated, WallPost } from "../prayer";
+import { prayerPayload, type PrayerForm } from "../prayer";
+import { api } from "./session";
+
+export const fetchChurches = () => api<{ items: PrayerChurch[] }>("me/prayer-requests/churches", { auth: true });
+
+export const createPrayer = (form: PrayerForm) => api<PrayerCreated>("me/prayer-requests", { method: "POST", body: prayerPayload(form), auth: true });
+
+export const fetchMyPrayers = (cursor: string | null) =>
+  api<Paged<MyPrayer>>(`me/prayer-requests?${new URLSearchParams({ limit: "20", ...(cursor ? { cursor } : {}) }).toString()}`, { auth: true });
+
+export const markPrayerAnswered = (id: string) => api<MyPrayer>(`me/prayer-requests/${id}/answered`, { method: "POST", body: {}, auth: true });
+export const closePrayer = (id: string) => api<MyPrayer>(`me/prayer-requests/${id}/close`, { method: "POST", body: {}, auth: true });
+export const deletePrayer = (id: string) => api<{ deleted: true }>(`me/prayer-requests/${id}`, { method: "DELETE", auth: true });
+
+export const fetchWall = (organizationId: string | undefined, cursor: string | null, limit = 12) =>
+  api<Paged<WallPost>>(
+    `prayer-wall?${new URLSearchParams({ limit: String(limit), ...(organizationId ? { organizationId } : {}), ...(cursor ? { cursor } : {}) }).toString()}`,
+  );
+
+export const prayForPost = (id: string) => api<{ prayed: true; prayCount: number }>(`prayer-wall/${id}/pray`, { method: "POST", body: {}, auth: true });
+export const reportWallPost = (id: string) => api<{ reported: true }>(`prayer-wall/${id}/report`, { method: "POST", body: {}, auth: true });
+export const removeWallPost = (id: string) => api<{ deleted: true }>(`prayer-wall/${id}`, { method: "DELETE", auth: true });
