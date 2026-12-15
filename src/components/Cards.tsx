@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { formatDuration, plural, seriesLabel } from "@/lib/format";
+import { useLocale, useTranslations } from "next-intl";
+import { formatCount, formatDuration, seriesKind } from "@/lib/format";
 import type { OrganizationCard, PreacherCard, PreacherRef, SeriesCard, Teaching } from "@/lib/types";
+import { ContentLangBadge } from "./ContentLangBadge";
 import { Avatar, Cover } from "./Cover";
 import { Icon } from "./Icon";
 import { PlayButton } from "./PlayButton";
@@ -29,8 +31,9 @@ export function TeachingCard({
   progress?: number;
   priority?: boolean;
 }) {
+  const locale = useLocale();
   const src = ratio === "wide" ? t.coverWideUrl ?? t.coverUrl : t.coverUrl ?? t.coverWideUrl;
-  const dur = formatDuration(t.durationSec);
+  const dur = formatDuration(t.durationSec, locale);
   return (
     <article className={styles.card} data-ratio={ratio}>
       <Link href={`/t/${t.id}`} className={styles.cardLink} prefetch={false}>
@@ -51,6 +54,7 @@ export function TeachingCard({
         </div>
         <h3 className={styles.title}>{t.title}</h3>
         <p className={styles.meta}>
+          <ContentLangBadge language={t.language} className={styles.lang} />
           {t.preacher?.name ?? t.branch.organization.name}
           {t.preacher ? <> · {t.branch.organization.acronym ?? t.branch.organization.name}</> : null}
         </p>
@@ -62,6 +66,8 @@ export function TeachingCard({
 
 /** Ligne d'une liste d'épisodes (façon Podcasts) : pochette, titre, méta grise, filet fin entre les lignes. */
 export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Teaching; index?: number; queue?: Teaching[]; extra?: React.ReactNode }) {
+  const locale = useLocale();
+  const tc = useTranslations("Cards");
   return (
     <div className={styles.row}>
       {index !== undefined ? <span className={styles.rowIndex}>{index}</span> : null}
@@ -72,9 +78,10 @@ export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Te
       <Link href={`/t/${t.id}`} className={styles.rowBody} prefetch={false}>
         <span className={styles.rowTitle}>{t.title}</span>
         <span className={styles.meta}>
+          <ContentLangBadge language={t.language} className={styles.lang} />
           {t.preacher?.name ?? t.branch.organization.name} · {t.branch.organization.acronym ?? t.branch.organization.name}
-          {t.durationSec ? ` · ${formatDuration(t.durationSec)}` : ""}
-          {t.mediaKind === "VIDEO" ? " · Vidéo" : ""}
+          {t.durationSec ? ` · ${formatDuration(t.durationSec, locale)}` : ""}
+          {t.mediaKind === "VIDEO" ? ` · ${tc("video")}` : ""}
         </span>
       </Link>
       {extra}
@@ -85,6 +92,7 @@ export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Te
 /** Pasteur : grand avatar rond (comme les artistes d'une app de musique), nom, titre ou église. */
 export function PreacherTile({ preacher: p }: { preacher: PreacherCard | PreacherRef }) {
   const church = "churches" in p ? p.churches[0] : undefined;
+  const tc = useTranslations("Cards");
   return (
     <Link href={`/p/${p.id}`} className={styles.person} prefetch={false}>
       <span className={styles.personArt}>
@@ -92,7 +100,7 @@ export function PreacherTile({ preacher: p }: { preacher: PreacherCard | Preache
       </span>
       <span className={styles.personName}>{p.name}</span>
       <span className={styles.meta}>
-        {p.title ?? church?.acronym ?? church?.name ?? "Prédicateur"}
+        {p.title ?? church?.acronym ?? church?.name ?? tc("preacher")}
       </span>
     </Link>
   );
@@ -100,6 +108,10 @@ export function PreacherTile({ preacher: p }: { preacher: PreacherCard | Preache
 
 /** Église : ligne (logo rond, nom ✓, abonnés) ou, en rangée, grand logo rond (`circle`). */
 export function ChurchTile({ org, variant = "row" }: { org: OrganizationCard; variant?: "row" | "circle" }) {
+  const tc = useTranslations("Cards");
+  const common = useTranslations("Common");
+  const locale = useLocale();
+  const followers = common("followers", { count: org.followerCount ?? 0, n: formatCount(org.followerCount ?? 0, locale) });
   if (variant === "circle") {
     return (
       <Link href={`/e/${org.slug}`} className={styles.person} prefetch={false}>
@@ -107,9 +119,9 @@ export function ChurchTile({ org, variant = "row" }: { org: OrganizationCard; va
           <Avatar src={org.logoUrl} name={org.acronym ?? org.name} size={160} />
         </span>
         <span className={styles.personName}>
-          {org.name} <Icon name="verified" size={14} filled className={styles.verified} title="Église vérifiée" />
+          {org.name} <Icon name="verified" size={14} filled className={styles.verified} title={tc("verifiedChurch")} />
         </span>
-        <span className={styles.meta}>{plural(org.followerCount ?? 0, "abonné", "abonnés")}</span>
+        <span className={styles.meta}>{followers}</span>
       </Link>
     );
   }
@@ -118,23 +130,28 @@ export function ChurchTile({ org, variant = "row" }: { org: OrganizationCard; va
       <Avatar src={org.logoUrl} name={org.acronym ?? org.name} size={56} />
       <span className={styles.churchBody}>
         <span className={styles.personName}>
-          {org.name} <Icon name="verified" size={15} filled className={styles.verified} title="Église vérifiée" />
+          {org.name} <Icon name="verified" size={15} filled className={styles.verified} title={tc("verifiedChurch")} />
         </span>
-        <span className={styles.meta}>{plural(org.followerCount ?? 0, "abonné", "abonnés")}</span>
+        <span className={styles.meta}>{followers}</span>
       </span>
     </Link>
   );
 }
 
 export function SeriesTile({ series: s, cover, subtitle }: { series: SeriesCard; cover?: string | null; subtitle?: string }) {
+  const common = useTranslations("Common");
+  const kind = common(`seriesType.${seriesKind(s.type)}`);
   return (
     <Link href={`/serie/${s.id}`} className={styles.card} prefetch={false}>
       <div className={styles.media}>
         <Cover src={cover ?? s.coverUrl ?? s.coverWideUrl} title={s.title} />
-        <span className={styles.badge}>{seriesLabel(s.type)}</span>
+        <span className={styles.badge}>{kind}</span>
       </div>
       <h3 className={styles.title}>{s.title}</h3>
-      <p className={styles.meta}>{subtitle ?? s.organization?.name ?? seriesLabel(s.type)}</p>
+      <p className={styles.meta}>
+        <ContentLangBadge language={s.language} className={styles.lang} />
+        {subtitle ?? s.organization?.name ?? kind}
+      </p>
     </Link>
   );
 }

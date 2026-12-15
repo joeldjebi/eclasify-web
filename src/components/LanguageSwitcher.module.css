@@ -1,0 +1,51 @@
+/* Sélecteur de langue : petit contrôle segmenté FR / EN, façon macOS */
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--segment-bg);
+  transition: opacity 0.2s ease;
+}
+
+.switcher[data-pending] {
+  opacity: 0.6;
+}
+
+.option {
+  min-width: 36px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--label2);
+  font: 600 12px/1 var(--font);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.option:hover {
+  color: var(--label);
+}
+
+.option[aria-pressed="true"] {
+  background: var(--segment-thumb);
+  color: var(--label);
+  box-shadow: var(--shadow-sm);
+  cursor: default;
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.compact .option {
+  min-width: 30px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+}

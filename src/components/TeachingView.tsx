@@ -1,14 +1,16 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- fond flouté de la pochette (lien signé déjà redimensionné) */
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { actionLabel, formatClock, formatDuration, formatListens, formatRelative, plural, seriesLabel } from "@/lib/format";
+import { actionLabel, formatClock, formatCount, formatDuration, formatRelative, seriesKind } from "@/lib/format";
 import { useMounted, usePlayer, useSession } from "@/lib/client/hooks";
 import { play, setAudioOnly, skip, toggle } from "@/lib/client/player";
 import { api } from "@/lib/client/session";
 import { getLocalProgress } from "@/lib/client/storage";
 import { resumePosition } from "@/lib/playback-rules";
 import type { Teaching } from "@/lib/types";
+import { ContentLangBadge } from "./ContentLangBadge";
 import { Avatar, Cover, coverGradient } from "./Cover";
 import { CountText, FollowButton, LikeButton, ShareButton } from "./Engagement";
 import { Icon } from "./Icon";
@@ -22,6 +24,9 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
   const s = useSession();
   const p = usePlayer();
   const mounted = useMounted();
+  const tr = useTranslations("TeachingView");
+  const tc = useTranslations("Common");
+  const locale = useLocale();
   const [t, setT] = useState(initial);
   const [preacherFollowed, setPreacherFollowed] = useState<boolean | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -74,12 +79,12 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
               {showVideo ? (
                 <VideoHost priority={2} className={styles.videoHost} />
               ) : (
-                <button type="button" className={styles.poster} onClick={isCurrent ? () => void setAudioOnly(false) : start} aria-label={`Regarder : ${t.title}`}>
+                <button type="button" className={styles.poster} onClick={isCurrent ? () => void setAudioOnly(false) : start} aria-label={tr("watchTitle", { title: t.title })}>
                   <Cover src={t.coverWideUrl ?? t.coverUrl} title={t.title} ratio="wide" priority rounded={false} />
                   <span className={styles.bigPlay}>
                     <Icon name="play" size={34} />
                   </span>
-                  {isCurrent ? <span className={styles.posterNote}>Lecture en audio seul · toucher pour revoir l&apos;image</span> : null}
+                  {isCurrent ? <span className={styles.posterNote}>{tr("audioOnlyNote")}</span> : null}
                 </button>
               )}
             </div>
@@ -102,13 +107,13 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                       <SleepMenu up={false} />
                     </div>
                     <div className={styles.deckMain}>
-                      <button type="button" className={styles.round} onClick={() => skip(-15)} aria-label="Reculer de 15 secondes">
+                      <button type="button" className={styles.round} onClick={() => skip(-15)} aria-label={tr("back15")}>
                         <Icon name="back15" size={24} />
                       </button>
-                      <button type="button" className={styles.playBig} onClick={toggle} aria-label={p.playing ? "Pause" : "Lecture"}>
+                      <button type="button" className={styles.playBig} onClick={toggle} aria-label={p.playing ? tr("pause") : tr("play")}>
                         <Icon name={p.playing ? "pause" : "play"} size={28} />
                       </button>
-                      <button type="button" className={styles.round} onClick={() => skip(15)} aria-label="Avancer de 15 secondes">
+                      <button type="button" className={styles.round} onClick={() => skip(15)} aria-label={tr("fwd15")}>
                         <Icon name="fwd15" size={24} />
                       </button>
                     </div>
@@ -120,13 +125,13 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                             className={styles.round}
                             onClick={() => void setAudioOnly(p.mode === "video")}
                             aria-pressed={p.mode === "audio"}
-                            aria-label={p.mode === "audio" ? "Revoir l'image" : "Audio seul (économise les données)"}
-                            title={p.mode === "audio" ? "Revoir l'image" : "Audio seul"}
+                            aria-label={p.mode === "audio" ? tr("showVideo") : tr("audioOnlySaveData")}
+                            title={p.mode === "audio" ? tr("showVideo") : tr("audioOnly")}
                           >
                             <Icon name={p.mode === "audio" ? "video" : "headphones"} size={20} />
                           </button>
                           {showVideo ? (
-                            <button type="button" className={styles.round} onClick={fullscreen} aria-label="Plein écran">
+                            <button type="button" className={styles.round} onClick={fullscreen} aria-label={tr("fullscreen")}>
                               <Icon name="expand" size={20} />
                             </button>
                           ) : null}
@@ -139,22 +144,22 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                 <div className={styles.startRow}>
                   <button type="button" className={`btn ${styles.startBtn}`} onClick={start}>
                     <Icon name="play" size={18} />
-                    {resumeAt > 0 ? `Reprendre à ${formatClock(resumeAt)}` : isVideo ? "Regarder" : "Écouter"}
+                    {resumeAt > 0 ? tr("resumeAt", { time: formatClock(resumeAt) }) : isVideo ? tr("watch") : tr("listen")}
                   </button>
                   {isVideo ? (
                     <button type="button" className={`btn ${styles.softDark}`} onClick={() => void play(t, { queue: upNext, audioOnly: true })}>
-                      <Icon name="headphones" size={18} /> Audio seul
+                      <Icon name="headphones" size={18} /> {tr("audioOnly")}
                     </button>
                   ) : null}
                   <span className={styles.lightNote}>
-                    {t.durationSec ? formatDuration(t.durationSec) : ""}
-                    {isVideo ? " · la vidéo ne démarre jamais seule" : " · audio léger"}
+                    {t.durationSec ? formatDuration(t.durationSec, locale) : ""}
+                    {` · ${isVideo ? tr("videoNeverAutoplays") : tr("lightAudio")}`}
                   </span>
                 </div>
               )}
             </div>
           ) : (
-            <p className={styles.lightNote}>Le fichier de ce message arrive bientôt.</p>
+            <p className={styles.lightNote}>{tr("fileSoon")}</p>
           )}
         </div>
 
@@ -163,7 +168,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
 
           <div className={styles.ownerRow}>
             <div className={styles.owner}>
-              <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ownerAvatar} aria-label={`Voir ${t.preacher?.name ?? org.name}`}>
+              <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ownerAvatar} aria-label={tr("seeOwner", { name: t.preacher?.name ?? org.name })}>
                 <Avatar src={t.preacher?.avatarUrl ?? org.logoUrl} name={t.preacher?.name ?? org.name} size={40} />
               </Link>
               <div className={styles.ownerText}>
@@ -174,13 +179,13 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                   <Link href={`/e/${org.slug}`} className={styles.ownerChurch}>
                     {org.name}
                   </Link>
-                  <Icon name="verified" size={13} filled className="verified" title="Église vérifiée" />
-                  {followerCount !== null ? <span className={styles.ownerSubs}>· {plural(followerCount, "abonné", "abonnés")}</span> : null}
+                  <Icon name="verified" size={13} filled className="verified" title={tr("verifiedChurch")} />
+                  {followerCount !== null ? <span className={styles.ownerSubs}>· {tc("followers", { count: followerCount, n: formatCount(followerCount, locale) })}</span> : null}
                 </span>
               </div>
               {t.preacher ? <FollowButton kind="preachers" id={t.preacher.id} followed={preacherFollowed ?? false} small /> : null}
               <Link href={`/semer/${t.id}`} className="btn btn-primary btn-sm">
-                <Icon name="seed" size={18} /> Semer
+                <Icon name="seed" size={18} /> {tr("sow")}
               </Link>
             </div>
             <div className={styles.actions}>
@@ -196,8 +201,8 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                 <a
                   href="#commentaires-section"
                   className={styles.action}
-                  aria-label={actionLabel("Commenter", t.commentCount, "commentaire", "commentaires")}
-                  title="Commenter"
+                  aria-label={actionLabel(tr("comment"), t.commentCount, tr("commentOne"), tr("commentMany"), locale)}
+                  title={tr("comment")}
                 >
                   <Icon name="comment" size={20} />
                   <CountText n={t.commentCount} />
@@ -206,9 +211,16 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
             </div>
           </div>
 
-          <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label="Description">
+          <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label={tr("description")}>
             <p className={styles.descStats}>
-              {[formatListens(t.listenCount), t.durationSec ? formatDuration(t.durationSec) : null, t.mediaKind === "AUDIO" ? "Audio" : t.mediaKind === "VIDEO" ? "Vidéo" : null, formatRelative(t.publishedAt), t.branch.city ?? t.branch.name]
+              <ContentLangBadge language={t.language} />{" "}
+              {[
+                t.listenCount ? tc("listens", { count: t.listenCount, n: formatCount(t.listenCount, locale) }) : null,
+                t.durationSec ? formatDuration(t.durationSec, locale) : null,
+                t.mediaKind ? tc(`mediaKind.${t.mediaKind}`) : null,
+                formatRelative(t.publishedAt, undefined, locale),
+                t.branch.city ?? t.branch.name,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
               {t.themes.length > 0 ? (
@@ -224,8 +236,8 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
             </p>
             {t.series ? (
               <Link href={`/serie/${t.series.id}`} className={styles.series}>
-                {seriesLabel(t.series.type)} · {t.series.title}
-                {t.episodeNumber ? ` · Épisode ${t.episodeNumber}` : ""}
+                {tc(`seriesType.${seriesKind(t.series.type)}`)} · {t.series.title}
+                {t.episodeNumber ? ` · ${tr("episode", { n: t.episodeNumber })}` : ""}
               </Link>
             ) : null}
             <div className={styles.descBody} id="description-texte">
@@ -234,7 +246,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
             </div>
             {t.description && t.description.length > 160 ? (
               <button type="button" className={styles.more} onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} aria-controls="description-texte">
-                {expanded ? "Afficher moins" : "Afficher plus"}
+                {expanded ? tr("showLess") : tr("showMore")}
               </button>
             ) : null}
           </section>

@@ -7,6 +7,7 @@
  * - Visiteurs : écoute qualifiée via POST /catalog/teachings/:id/listens/qualify (deviceId).
  * - Media Session API (écran verrouillé, touches multimédia), minuteur de sommeil.
  */
+import { rt } from "@/i18n/runtime";
 import { formatClock } from "../format";
 import {
   isFinished,
@@ -264,7 +265,7 @@ async function recoverFromError() {
     el.currentTime = pos;
     await el.play();
   } catch {
-    set({ playing: false, loading: false, error: "La lecture s'est interrompue. Touchez Lecture pour reprendre." });
+    set({ playing: false, loading: false, error: rt("Player.interrupted") });
   } finally {
     recovering = false;
   }
@@ -396,7 +397,7 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
     try {
       full = await api<Teaching>(`catalog/teachings/${teaching.id}`);
     } catch {
-      set({ loading: false, error: "Ce message n'est pas disponible pour le moment. Réessayez dans un instant." });
+      set({ loading: false, error: rt("Player.unavailable") });
       return;
     }
     if (state.current?.id !== teaching.id) return;
@@ -404,7 +405,7 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
   const mode: "audio" | "video" = full.mediaKind === "VIDEO" && full.videoUrl && !opts.audioOnly ? "video" : "audio";
   const src = sourceFor(full, mode);
   if (!src) {
-    set({ current: full, loading: false, error: "Ce message n'a pas encore de fichier à écouter." });
+    set({ current: full, loading: false, error: rt("Player.noFile") });
     return;
   }
   set({ current: full, mode });
@@ -419,7 +420,7 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
   const start = opts.startAt ?? resumePosition(best?.positionSec, best?.durationSec ?? full.durationSec);
   if (start > 0) {
     el.currentTime = start;
-    showNotice(`Reprise à ${formatClock(start)}`);
+    showNotice(rt("Player.resumeAt", { time: formatClock(start) }));
   }
   setTime({ position: start });
   lastServerSync = 0;
@@ -563,7 +564,7 @@ export function setSleep(minutes: number | "episode" | null) {
   sleepTimeout = setTimeout(() => {
     pause();
     set({ sleep: null });
-    showNotice("Minuteur terminé : lecture en pause. Bonne nuit !");
+    showNotice(rt("Player.sleepDone"));
   }, minutes * 60_000);
   set({ sleep: { kind: "minutes", endsAt, minutes } });
 }

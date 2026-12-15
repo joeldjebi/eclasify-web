@@ -1,22 +1,26 @@
 import type { IconName } from "../Icon";
 
-export const NAV: { href: string; label: string; icon: IconName }[] = [
-  { href: "/accueil", label: "Accueil", icon: "home" },
-  { href: "/explorer", label: "Explorer", icon: "compass" },
-  { href: "/tendances", label: "Tendances", icon: "flame" },
-  { href: "/bibliotheque", label: "Bibliothèque", icon: "library" },
+/** Clés de libellé : espace de noms « Nav » des messages. */
+export type NavKey = "home" | "explore" | "trending" | "library" | "search";
+export type LibraryKey = "recent" | "favorites" | "following" | "seeds";
+
+export const NAV: { href: string; key: NavKey; icon: IconName }[] = [
+  { href: "/accueil", key: "home", icon: "home" },
+  { href: "/explorer", key: "explore", icon: "compass" },
+  { href: "/tendances", key: "trending", icon: "flame" },
+  { href: "/bibliotheque", key: "library", icon: "library" },
 ];
 
 /** Section « Bibliothèque » de la barre latérale (onglets de /bibliotheque). */
-export const LIBRARY: { tab: string; href: string; label: string; icon: IconName }[] = [
-  { tab: "recents", href: "/bibliotheque", label: "Récents", icon: "clock" },
-  { tab: "favoris", href: "/bibliotheque?onglet=favoris", label: "Favoris", icon: "heart" },
-  { tab: "abonnements", href: "/bibliotheque?onglet=abonnements", label: "Abonnements", icon: "user" },
-  { tab: "semences", href: "/bibliotheque?onglet=semences", label: "Semences", icon: "seed" },
+export const LIBRARY: { tab: string; href: string; key: LibraryKey; icon: IconName }[] = [
+  { tab: "recents", href: "/bibliotheque", key: "recent", icon: "clock" },
+  { tab: "favoris", href: "/bibliotheque?onglet=favoris", key: "favorites", icon: "heart" },
+  { tab: "abonnements", href: "/bibliotheque?onglet=abonnements", key: "following", icon: "user" },
+  { tab: "semences", href: "/bibliotheque?onglet=semences", key: "seeds", icon: "seed" },
 ];
 
 /** Onglets du bas (mobile) : les rubriques, puis la recherche (comme les apps Apple). */
-export const TABS: { href: string; label: string; icon: IconName }[] = [...NAV, { href: "/recherche", label: "Rechercher", icon: "search" }];
+export const TABS: { href: string; key: NavKey; icon: IconName }[] = [...NAV, { href: "/recherche", key: "search", icon: "search" }];
 
 export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);

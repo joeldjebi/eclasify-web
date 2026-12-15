@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { formatDuration, seriesLabel } from "@/lib/format";
+import { formatDuration, seriesKind } from "@/lib/format";
 import { FEED_PAGE_SIZE as PAGE_SIZE, gridColumns } from "@/lib/layout";
 import { capRow } from "@/lib/rows";
 import { THEME_ICONS } from "@/lib/themes";
@@ -13,6 +14,7 @@ import type { LivePublic } from "@/lib/lives";
 import type { Featured, Follows, HistoryItem, OrganizationCard, Page, SeriesCard, Teaching, Theme } from "@/lib/types";
 import { ChurchTile, SeriesTile } from "../Cards";
 import { FeaturedTestimonyCard } from "../impact/Testimonies";
+import { ContentLangBadge } from "../ContentLangBadge";
 import { Avatar, Cover, coverGradient } from "../Cover";
 import { Icon } from "../Icon";
 import { LiveRow } from "../live/LiveRow";
@@ -21,7 +23,7 @@ import { SeeAllTile } from "../SeeAll";
 import { Segmented, type Segment } from "../Segmented";
 import { Shelf, ShelfItem } from "../Shelf";
 import { NeedsRow, type NeedShelfInitial } from "./NeedsTabs";
-import { audienceLabel, SkeletonCard, Thumb, VideoCard } from "./VideoCard";
+import { audienceLabel, SkeletonCard, Thumb, useFullTranslator, VideoCard } from "./VideoCard";
 
 export { NeedsRow };
 import styles from "./Feed.module.css";
@@ -108,28 +110,35 @@ function useResume(): Teaching[] {
 }
 
 function ShortsRow({ items, total }: { items: Teaching[]; total: number | null }) {
+  const t = useTranslations("HomeFeed");
+  const tc = useTranslations("Common");
+  const full = useFullTranslator();
+  const locale = useLocale();
   const row = capRow(items, total);
   return (
-    <Shelf id="courts-messages" title="Courts messages" href="/courts" size="tall" sub="Une parole en moins de 10 minutes">
-      {row.items.map((t) => (
-        <ShelfItem key={t.id}>
-          <Link href={`/t/${t.id}`} className={styles.short} prefetch={false}>
+    <Shelf id="courts-messages" title={t("shorts.title")} href="/courts" size="tall" sub={t("shorts.sub")}>
+      {row.items.map((x) => (
+        <ShelfItem key={x.id}>
+          <Link href={`/t/${x.id}`} className={styles.short} prefetch={false}>
             <span className={styles.shortCover}>
-              <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} rounded={false} className={styles.shortGen} />
+              <Cover src={x.coverUrl ?? x.coverWideUrl} title={x.title} rounded={false} className={styles.shortGen} />
               <span className={styles.shortShade} />
               <span className={styles.shortBy}>
-                <Avatar src={t.preacher?.avatarUrl ?? t.branch.organization.logoUrl} name={t.preacher?.name ?? t.branch.organization.name} size={20} />
-                <span className={styles.ellipsis}>{t.preacher?.name ?? t.branch.organization.name}</span>
+                <Avatar src={x.preacher?.avatarUrl ?? x.branch.organization.logoUrl} name={x.preacher?.name ?? x.branch.organization.name} size={20} />
+                <span className={styles.ellipsis}>{x.preacher?.name ?? x.branch.organization.name}</span>
               </span>
             </span>
-            <span className={styles.shortTitle}>{t.title}</span>
-            <span className={styles.metaSm}>{[audienceLabel(t), t.mediaKind === "AUDIO" ? "Audio" : "Vidéo"].filter(Boolean).join(" · ")}</span>
+            <span className={styles.shortTitle}>{x.title}</span>
+            <span className={styles.metaSm}>
+              {[audienceLabel(x, full, locale), tc(x.mediaKind === "AUDIO" ? "mediaKind.AUDIO" : "mediaKind.VIDEO")].filter(Boolean).join(" · ")}
+              <ContentLangBadge language={x.language} className={styles.langBadge} />
+            </span>
           </Link>
         </ShelfItem>
       ))}
       {row.seeAll ? (
         <ShelfItem>
-          <SeeAllTile href="/courts" total={row.seeAll.total} ratio="tall" label="Courts messages" />
+          <SeeAllTile href="/courts" total={row.seeAll.total} ratio="tall" label={t("shorts.title")} />
         </ShelfItem>
       ) : null}
     </Shelf>
@@ -177,6 +186,8 @@ function RowSection({
 
 /** Grande carte paysage du bandeau « À la une » (surtitre, titre, sous-titre, grande vignette). */
 function FeatureCard({ t, kicker, priority, queue }: { t: Teaching; kicker: string; priority: boolean; queue: Teaching[] }) {
+  const tc = useTranslations("Common");
+  const locale = useLocale();
   const org = t.branch.organization;
   const who = t.preacher?.name ?? org.name;
   return (
@@ -187,12 +198,15 @@ function FeatureCard({ t, kicker, priority, queue }: { t: Teaching; kicker: stri
           {t.title}
         </Link>
       </h3>
-      <p className={styles.featureSub}>{[who, t.preacher ? org.acronym ?? org.name : null].filter(Boolean).join(" · ")}</p>
+      <p className={styles.featureSub}>
+        {[who, t.preacher ? org.acronym ?? org.name : null].filter(Boolean).join(" · ")}
+        <ContentLangBadge language={t.language} className={styles.langBadge} />
+      </p>
       <div className={styles.featureArt}>
         <Link href={`/t/${t.id}`} className={styles.featureLink} prefetch={false} tabIndex={-1} aria-hidden="true">
           <Thumb t={t} priority={priority} />
           <span className={styles.featureShade} />
-          <span className={styles.featureNote}>{[t.mediaKind === "VIDEO" ? "Vidéo" : "Audio", t.durationSec ? formatDuration(t.durationSec) : null].filter(Boolean).join(" · ")}</span>
+          <span className={styles.featureNote}>{[tc(t.mediaKind === "VIDEO" ? "mediaKind.VIDEO" : "mediaKind.AUDIO"), t.durationSec ? formatDuration(t.durationSec, locale) : null].filter(Boolean).join(" · ")}</span>
         </Link>
         <PlayButton teaching={t} queue={queue} className={styles.featurePlay} size={20} />
       </div>
@@ -202,9 +216,10 @@ function FeatureCard({ t, kicker, priority, queue }: { t: Teaching; kicker: stri
 
 /** Tuiles colorées des thèmes (comme les catégories « Parcourir » d'une app de musique). */
 function ThemesRow({ themes }: { themes: Theme[] }) {
+  const tr = useTranslations("HomeFeed");
   if (themes.length === 0) return null;
   return (
-    <Shelf id="themes-accueil" title="Thèmes" href="/explorer" size="lg">
+    <Shelf id="themes-accueil" title={tr("themes")} href="/explorer" size="lg">
       {themes.map((t) => (
         <ShelfItem key={t.id}>
           <Link href={`/theme/${t.slug}`} className={styles.themeTile} style={{ background: coverGradient(t.name) }} prefetch={false}>
@@ -221,10 +236,11 @@ function ThemesRow({ themes }: { themes: Theme[] }) {
 
 /** « Ce message a touché des vies » : témoignages publiés, en grandes cartes citation. */
 export function TestimoniesRow({ items }: { items: TestimonyPublic[] }) {
+  const tr = useTranslations("HomeFeed");
   const list = items.filter((t) => t.teaching && t.text?.trim());
   if (list.length === 0) return null;
   return (
-    <Shelf id="touche-des-vies" title="Ce message a touché des vies" size="feature" sub="Ce que des fidèles disent avoir reçu">
+    <Shelf id="touche-des-vies" title={tr("testimonies.title")} size="feature" sub={tr("testimonies.sub")}>
       {list.map((t) => (
         <ShelfItem key={t.id}>
           <FeaturedTestimonyCard t={t} />
@@ -312,6 +328,8 @@ export function HomeFeed({
   renderedAt: string;
 }) {
   const s = useSession();
+  const t = useTranslations("HomeFeed");
+  const tc = useTranslations("Common");
   const mounted = useMounted();
   const columns = useGridColumns();
   const now = useMemo(() => new Date(renderedAt), [renderedAt]);
@@ -409,10 +427,10 @@ export function HomeFeed({
   }, [loadMore, filter, feed.page, feed.loading]);
 
   const segments: Segment[] = [
-    { key: "all", label: "Tout" },
-    { key: "audio", label: "Audio" },
-    { key: "video", label: "Vidéo" },
-    ...(s.status === "authenticated" ? [{ key: "mine", label: "Mes églises" }] : []),
+    { key: "all", label: t("filters.all") },
+    { key: "audio", label: tc("mediaKind.AUDIO") },
+    { key: "video", label: tc("mediaKind.VIDEO") },
+    ...(s.status === "authenticated" ? [{ key: "mine", label: t("filters.mine") }] : []),
   ];
 
   const isAll = filter === "all";
@@ -429,8 +447,8 @@ export function HomeFeed({
   return (
     <div className={`page ${styles.feed}`}>
       <header className={styles.pageHead}>
-        <h1 className="large-title">Accueil</h1>
-        <Segmented label="Type de messages" segments={segments} active={filter} onChange={choose} />
+        <h1 className="large-title">{t("title")}</h1>
+        <Segmented label={t("filterLabel")} segments={segments} active={filter} onChange={choose} />
       </header>
 
       {isAll ? (
@@ -439,24 +457,29 @@ export function HomeFeed({
           <LiveRow initial={lives} />
 
           {hero.length > 0 ? (
-            <Shelf id="a-la-une" title="À la une" size="feature">
-              {hero.map((t, i) => (
-                <ShelfItem key={t.id}>
-                  <FeatureCard t={t} kicker={featured.length > 0 ? "À la une" : t.series ? seriesLabel(t.series.type) : i === 0 ? "À découvrir" : "Recommandé"} priority={i < 2} queue={hero} />
+            <Shelf id="a-la-une" title={t("featured")} size="feature">
+              {hero.map((x, i) => (
+                <ShelfItem key={x.id}>
+                  <FeatureCard
+                    t={x}
+                    kicker={featured.length > 0 ? t("featured") : x.series ? tc(`seriesType.${seriesKind(x.series.type)}`) : i === 0 ? t("discover") : t("recommended")}
+                    priority={i < 2}
+                    queue={hero}
+                  />
                 </ShelfItem>
               ))}
             </Shelf>
           ) : null}
-          {resume.length > 0 ? <RowSection id="reprendre" title="Reprendre la lecture" href="/bibliotheque" items={resume} progress={progress} now={now} /> : null}
+          {resume.length > 0 ? <RowSection id="reprendre" title={t("resume")} href="/bibliotheque" items={resume} progress={progress} now={now} /> : null}
           {needs.length > 0 ? <NeedsRow needs={needs} initial={needsInitial} progress={progress} now={now} /> : <ThemesRow themes={themes} />}
           <TestimoniesRow items={testimonies} />
           {followedRecent.length > 0 ? (
-            <RowSection id="nouveautes" title="Nouveautés de vos églises" items={followedRecent} progress={progress} now={now} sub="Les derniers messages des églises et pasteurs que vous suivez" />
+            <RowSection id="nouveautes" title={t("followedNew.title")} items={followedRecent} progress={progress} now={now} sub={t("followedNew.sub")} />
           ) : (
-            <RowSection id="nouveautes" title="Nouveautés" items={withMedia(recent)} progress={progress} now={now} sub="Les derniers messages publiés" />
+            <RowSection id="nouveautes" title={t("recent.title")} items={withMedia(recent)} progress={progress} now={now} sub={t("recent.sub")} />
           )}
           {series.length > 0 ? (
-            <Shelf id="series-accueil" title="Séries & podcasts" href="/format/series" size="md">
+            <Shelf id="series-accueil" title={t("series")} href="/format/series" size="md">
               {series.slice(0, 12).map(({ s: x, cover, sub }) => (
                 <ShelfItem key={x.id}>
                   <SeriesTile series={x} cover={cover} subtitle={sub} />
@@ -478,7 +501,7 @@ export function HomeFeed({
             />
           ))}
           {churches.length > 0 ? (
-            <Shelf id="decouvrir-eglise" title="Découvrir une église" href="/explorer#eglises" size="person" sub="Une sélection différente chaque jour">
+            <Shelf id="decouvrir-eglise" title={t("discoverChurch.title")} href="/explorer#eglises" size="person" sub={t("discoverChurch.sub")}>
               {churches.map((o) => (
                 <ShelfItem key={o.id}>
                   <ChurchTile org={o} variant="circle" />
@@ -486,24 +509,24 @@ export function HomeFeed({
               ))}
             </Shelf>
           ) : null}
-          {trending.length >= 3 ? <RowSection id="tendances" title="Tendances" href="/tendances" items={trending} progress={progress} now={now} sub="Les plus écoutés cette semaine" /> : null}
+          {trending.length >= 3 ? <RowSection id="tendances" title={t("trending.title")} href="/tendances" items={trending} progress={progress} now={now} sub={t("trending.sub")} /> : null}
         </>
       ) : null}
 
       <section className={styles.all} aria-labelledby="tous-les-messages">
         <h2 id="tous-les-messages" className="section-title">
-          {isAll ? "Tous les messages" : filter === "audio" ? "Messages audio" : filter === "video" ? "Messages vidéo" : "Dans vos églises"}
+          {t(isAll ? "allTitle.all" : filter === "audio" ? "allTitle.audio" : filter === "video" ? "allTitle.video" : "allTitle.mine")}
         </h2>
         {feed.items.length > 0 ? (
           <div className={styles.grid}>
-            {feed.items.map((t, j) => (
-              <VideoCard key={t.id} teaching={t} progress={progress[t.id]} priority={!isAll && j < columns} now={now} />
+            {feed.items.map((x, j) => (
+              <VideoCard key={x.id} teaching={x} progress={progress[x.id]} priority={!isAll && j < columns} now={now} />
             ))}
           </div>
         ) : null}
 
         {showSkeleton ? (
-          <div className={styles.grid} aria-busy="true" aria-label="Chargement des messages">
+          <div className={styles.grid} aria-busy="true" aria-label={t("loadingMessages")}>
             {Array.from({ length: columns * (feed.items.length === 0 ? 3 : 1) }, (_, i) => (
               <SkeletonCard key={i} />
             ))}
@@ -512,19 +535,19 @@ export function HomeFeed({
 
         {!feed.loading && feed.done && feed.items.length === 0 ? (
           <div className={styles.empty}>
-            <p className={styles.emptyTitle}>{filter === "mine" ? "Rien de nouveau dans vos églises" : "Aucun message pour ce filtre"}</p>
-            <p>{filter === "mine" ? "Suivez des églises et des pasteurs depuis Explorer." : "Essayez un autre filtre, ou revenez bientôt."}</p>
+            <p className={styles.emptyTitle}>{filter === "mine" ? t("empty.mineTitle") : t("empty.filterTitle")}</p>
+            <p>{filter === "mine" ? t("empty.mineText") : t("empty.filterText")}</p>
             <Link href="/explorer" className="btn btn-soft btn-sm">
-              Explorer
+              {t("explore")}
             </Link>
           </div>
         ) : null}
 
         {feed.error ? (
           <div className={styles.empty}>
-            <p>Les messages prennent un peu de temps à arriver.</p>
+            <p>{t("slow")}</p>
             <button type="button" className="btn btn-soft btn-sm" onClick={() => void loadMore(filter, { ...feed, error: false })}>
-              Réessayer
+              {tc("retry")}
             </button>
           </div>
         ) : null}

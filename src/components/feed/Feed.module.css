@@ -651,3 +651,8 @@
   color: var(--label2);
   margin: 2px 0 14px;
 }
+
+/* Pastille de langue du contenu (FR / EN), seulement si elle diffère de l'interface */
+.langBadge {
+  margin-left: 2px;
+}

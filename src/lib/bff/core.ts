@@ -4,6 +4,7 @@
  * httpOnly ; le navigateur ne garde que le jeton d'accès, en mémoire.
  */
 import { createHash } from "node:crypto";
+import { acceptLanguageFor, LOCALE_COOKIE, resolveLocale, type Locale } from "@/i18n/config";
 import { API_URL } from "../config";
 
 /** Adresse de l'API vue par le serveur (API_INTERNAL_URL sur le serveur de production). */
@@ -95,7 +96,26 @@ export function clientIp(headers: Headers): string | null {
   return headers.get("x-real-ip");
 }
 
-/** En-têtes envoyés à l'API depuis le BFF. */
+/** Valeur d'un cookie dans l'en-tête `Cookie` (sans dépendre de NextRequest). */
+export function readCookie(headers: Headers, name: string): string | undefined {
+  const raw = headers.get("cookie");
+  if (!raw) return undefined;
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return undefined;
+}
+
+/** Langue choisie par le fidèle pour cette requête : cookie NEXT_LOCALE, puis navigateur, puis français. */
+export function requestLocaleOf(headers: Headers): Locale {
+  return resolveLocale(readCookie(headers, LOCALE_COOKIE), headers.get("accept-language"));
+}
+
+/**
+ * En-têtes envoyés à l'API depuis le BFF. `Accept-Language` reflète la langue CHOISIE sur le site
+ * (cookie), pas seulement celle du navigateur : l'API répond alors dans la langue de l'interface.
+ */
 export function forwardHeaders(incoming: Headers, extra: Record<string, string> = {}): Headers {
   const h = new Headers();
   h.set("accept", "application/json");
@@ -107,8 +127,7 @@ export function forwardHeaders(incoming: Headers, extra: Record<string, string> 
   if (ip) h.set("x-forwarded-for", ip);
   const ua = incoming.get("user-agent");
   if (ua) h.set("user-agent", ua);
-  const lang = incoming.get("accept-language");
-  if (lang) h.set("accept-language", lang);
+  h.set("accept-language", acceptLanguageFor(requestLocaleOf(incoming)));
   for (const [k, v] of Object.entries(extra)) h.set(k, v);
   return h;
 }

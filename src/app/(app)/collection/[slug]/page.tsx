@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
 import { VideoCard } from "@/components/feed/VideoCard";
 import feed from "@/components/feed/Feed.module.css";
 import styles from "@/components/Page.module.css";
 import { getFeatured } from "@/lib/api-server";
-import { plural, truncate } from "@/lib/format";
+import { formatCount, truncate } from "@/lib/format";
 
 export const revalidate = 120;
 
@@ -21,10 +23,11 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await load((await params).slug);
-  if (!c) return { title: "Collection introuvable", robots: { index: false } };
+  const t = await getTranslations("CollectionPage");
+  if (!c) return { title: t("notFound"), robots: { index: false } };
   return {
     title: c.title,
-    description: truncate(c.description || `La sélection « ${c.title} » sur Eclesify.`, 180),
+    description: truncate(c.description || t("metaDescription", { title: c.title }), 180),
     alternates: { canonical: `/collection/${c.slug}` },
   };
 }
@@ -34,11 +37,12 @@ export default async function CollectionPage({ params }: Props) {
   if (!c) notFound();
   const items = c.items.filter((t) => t.mediaKind);
   const now = new Date();
+  const [t, tc, locale] = await Promise.all([getTranslations("CollectionPage"), getTranslations("Common"), getLocale() as Promise<Locale>]);
   return (
     <div className="page">
-      <p className={styles.profileKicker}>Sélection</p>
+      <p className={styles.profileKicker}>{t("kicker")}</p>
       <h1 className={styles.pageTitle}>{c.title}</h1>
-      <p className="muted">{c.description ? `${c.description} · ` : ""}{plural(items.length, "message", "messages")}</p>
+      <p className="muted">{c.description ? `${c.description} · ` : ""}{tc("messages", { count: items.length, n: formatCount(items.length, locale) })}</p>
       <div className="section">
         <div className={feed.grid}>
           {items.map((t, i) => (

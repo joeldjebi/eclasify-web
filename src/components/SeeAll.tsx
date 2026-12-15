@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { plural } from "@/lib/format";
+import { useLocale, useTranslations } from "next-intl";
+import { formatCount } from "@/lib/format";
 import { Icon } from "./Icon";
 import styles from "./SeeAll.module.css";
 
@@ -21,30 +22,35 @@ export function SeeAllTile({
   href,
   total,
   ratio = "wide",
-  unit = ["message", "messages"],
+  unit = "messages",
   label,
 }: {
   href: string;
   total: number | null;
   ratio?: "wide" | "tall" | "square" | "round";
-  unit?: [string, string];
+  /** Unité du total (clé de `Common`, au pluriel ICU) */
+  unit?: "messages" | "episodes" | "preachers" | "churches";
   /** Nom de la rangée, pour les lecteurs d'écran */
   label?: string;
 }) {
-  const count = total !== null ? plural(total, unit[0], unit[1]) : null;
+  const t = useTranslations("SeeAll");
+  const tc = useTranslations("Common");
+  const locale = useLocale();
+  const count = total !== null ? tc(unit, { count: total, n: formatCount(total, locale) }) : null;
+  const name = label ? t("ariaLabel", { label }) : t("label");
   return (
     <Link
       href={href}
       className={`${styles.tile} ${styles[ratio]}`}
       prefetch={false}
-      aria-label={`Voir tout${label ? ` : ${label}` : ""}${count ? ` (${count})` : ""}`}
+      aria-label={count ? `${name} (${count})` : name}
       data-see-all=""
     >
       <span className={styles.box}>
         <span className={styles.circle} aria-hidden="true">
           <Icon name="chevronRight" size={26} strokeWidth={2.5} />
         </span>
-        <span className={styles.label}>Voir tout</span>
+        <span className={styles.label}>{t("label")}</span>
         {count ? <span className={styles.count}>{count}</span> : null}
       </span>
     </Link>

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { formatCount, formatRelative } from "@/lib/format";
@@ -13,17 +14,12 @@ import { Icon } from "./Icon";
 import { Popover } from "./player/Menus";
 import styles from "./Comments.module.css";
 
-const REASONS: { code: string; label: string }[] = [
-  { code: "SPAM", label: "Indésirable (spam)" },
-  { code: "ABUSE", label: "Insulte ou harcèlement" },
-  { code: "HATE", label: "Propos haineux" },
-  { code: "OFF_TOPIC", label: "Hors sujet" },
-  { code: "OTHER", label: "Autre raison" },
-];
+const REASONS = ["SPAM", "ABUSE", "HATE", "OFF_TOPIC", "OTHER"] as const;
 
 function Badge({ badge }: { badge: CommentBadge }) {
-  if (badge === "PREACHER") return <span className={`${styles.badge} ${styles.badgeAccent}`}>Pasteur</span>;
-  if (badge === "CHURCH_STAFF") return <span className={styles.badge}>Équipe de l&apos;église</span>;
+  const t = useTranslations("Comments");
+  if (badge === "PREACHER") return <span className={`${styles.badge} ${styles.badgeAccent}`}>{t("badgePreacher")}</span>;
+  if (badge === "CHURCH_STAFF") return <span className={styles.badge}>{t("badgeStaff")}</span>;
   return null;
 }
 
@@ -33,7 +29,7 @@ function Composer({
   onSubmit,
   onCancel,
   autoFocus,
-  submitLabel = "Publier",
+  submitLabel,
 }: {
   placeholder: string;
   initial?: string;
@@ -42,6 +38,7 @@ function Composer({
   autoFocus?: boolean;
   submitLabel?: string;
 }) {
+  const t = useTranslations("Comments");
   const [body, setBody] = useState(initial);
   const [busy, setBusy] = useState(false);
   const left = 1000 - body.length;
@@ -69,15 +66,15 @@ function Composer({
       />
       <div className={styles.composerRow}>
         <span className={styles.counter} aria-live="polite">
-          {left < 120 ? `${left} caractères restants` : ""}
+          {left < 120 ? t("charsLeft", { count: left }) : ""}
         </span>
         {onCancel ? (
           <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
-            Annuler
+            {t("cancel")}
           </button>
         ) : null}
         <button type="submit" className="btn btn-primary btn-sm" disabled={!body.trim() || busy}>
-          {submitLabel}
+          {submitLabel ?? t("publish")}
         </button>
       </div>
     </form>
@@ -98,12 +95,14 @@ function CommentItem({
   isReply?: boolean;
 }) {
   const s = useSession();
+  const t = useTranslations("Comments");
+  const locale = useLocale();
   const [editing, setEditing] = useState(false);
   const [reporting, setReporting] = useState(false);
   const authed = s.status === "authenticated";
 
   const like = async () => {
-    if (!authed) return toast("Connectez-vous pour aimer ce commentaire.");
+    if (!authed) return toast(t("likeLogin"));
     const next = !c.likedByMe;
     onChanged({ ...c, likedByMe: next, likeCount: Math.max(0, c.likeCount + (next ? 1 : -1)) });
     try {
@@ -114,11 +113,11 @@ function CommentItem({
     }
   };
   const remove = async () => {
-    if (!window.confirm("Supprimer ce commentaire ?")) return;
+    if (!window.confirm(t("confirmDelete"))) return;
     try {
       await api(`comments/${c.id}`, { method: "DELETE", auth: true });
       onDeleted(c);
-      toast("Commentaire supprimé");
+      toast(t("deleted"));
     } catch (e) {
       toast(messageOf(e));
     }
@@ -127,16 +126,16 @@ function CommentItem({
     setReporting(false);
     try {
       await api(`comments/${c.id}/report`, { method: "POST", body: { reason }, auth: true });
-      toast("Merci, l'équipe de l'église va regarder ce commentaire.");
+      toast(t("reportThanks"));
     } catch (e) {
       toast(messageOf(e));
     }
   };
 
   if (c.isDeleted) {
-    return <div className={`${styles.item} ${styles.deleted}`}>Commentaire supprimé</div>;
+    return <div className={`${styles.item} ${styles.deleted}`}>{t("deleted")}</div>;
   }
-  const name = c.author?.name ?? "Fidèle";
+  const name = c.author?.name ?? t("anonymous");
   return (
     <div className={`${styles.item} ${isReply ? styles.reply : ""}`}>
       <Avatar name={name} size={isReply ? 28 : 36} />
@@ -145,21 +144,21 @@ function CommentItem({
           <strong>{name}</strong>
           {c.author ? <Badge badge={c.author.badge} /> : null}
           <span className="faint">
-            {formatRelative(c.createdAt)}
-            {c.editedAt ? " · modifié" : ""}
+            {formatRelative(c.createdAt, undefined, locale)}
+            {c.editedAt ? ` · ${t("edited")}` : ""}
           </span>
           {c.isPinned ? (
             <span className={styles.pinned}>
-              <Icon name="flag" size={12} /> Épinglé
+              <Icon name="flag" size={12} /> {t("pinned")}
             </span>
           ) : null}
         </p>
         {editing ? (
           <Composer
-            placeholder="Modifier votre commentaire"
+            placeholder={t("editPlaceholder")}
             initial={c.body}
             autoFocus
-            submitLabel="Enregistrer"
+            submitLabel={t("save")}
             onCancel={() => setEditing(false)}
             onSubmit={async (body) => {
               try {
@@ -178,30 +177,30 @@ function CommentItem({
         )}
         <div className={styles.actions}>
           <button type="button" className={styles.small} aria-pressed={c.likedByMe} onClick={like}>
-            <Icon name="heart" size={15} filled={c.likedByMe} /> {c.likeCount > 0 ? formatCount(c.likeCount) : "J'aime"}
+            <Icon name="heart" size={15} filled={c.likedByMe} /> {c.likeCount > 0 ? formatCount(c.likeCount, locale) : t("like")}
           </button>
           {onReply && authed ? (
             <button type="button" className={styles.small} onClick={onReply}>
-              Répondre
+              {t("reply")}
             </button>
           ) : null}
           {authed ? (
-            <Popover label="Plus d'actions" up={false} button={<Icon name="more" size={18} strokeWidth={3} />}>
+            <Popover label={t("moreActions")} up={false} button={<Icon name="more" size={18} strokeWidth={3} />}>
               {(close) => (
                 <>
                   {c.canEdit ? (
                     <button type="button" className={styles.popItem} onClick={() => (close(), setEditing(true))}>
-                      <Icon name="edit" size={16} /> Modifier
+                      <Icon name="edit" size={16} /> {t("edit")}
                     </button>
                   ) : null}
                   {c.canDelete ? (
                     <button type="button" className={styles.popItem} onClick={() => (close(), void remove())}>
-                      <Icon name="trash" size={16} /> Supprimer
+                      <Icon name="trash" size={16} /> {t("delete")}
                     </button>
                   ) : null}
                   {!c.isMine ? (
                     <button type="button" className={styles.popItem} onClick={() => (close(), setReporting(true))}>
-                      <Icon name="flag" size={16} /> Signaler
+                      <Icon name="flag" size={16} /> {t("report")}
                     </button>
                   ) : null}
                 </>
@@ -210,15 +209,15 @@ function CommentItem({
           ) : null}
         </div>
         {reporting ? (
-          <div className={styles.report} role="group" aria-label="Motif du signalement">
-            <p className={styles.reportTitle}>Pourquoi signaler ce commentaire ?</p>
+          <div className={styles.report} role="group" aria-label={t("reportGroup")}>
+            <p className={styles.reportTitle}>{t("reportTitle")}</p>
             {REASONS.map((r) => (
-              <button key={r.code} type="button" className="chip" onClick={() => void report(r.code)}>
-                {r.label}
+              <button key={r} type="button" className="chip" onClick={() => void report(r)}>
+                {t(`reasons.${r}`)}
               </button>
             ))}
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReporting(false)}>
-              Annuler
+              {t("cancel")}
             </button>
           </div>
         ) : null}
@@ -228,6 +227,7 @@ function CommentItem({
 }
 
 function Thread({ c, onChanged, onDeleted }: { c: Comment; onChanged: (c: Comment) => void; onDeleted: (c: Comment) => void }) {
+  const t = useTranslations("Comments");
   const [replies, setReplies] = useState<Comment[] | null>(null);
   const [open, setOpen] = useState(false);
   const [replying, setReplying] = useState(false);
@@ -247,7 +247,7 @@ function Thread({ c, onChanged, onDeleted }: { c: Comment; onChanged: (c: Commen
       {replying ? (
         <div className={styles.replyBox}>
           <Composer
-            placeholder={`Répondre à ${c.author?.name ?? "ce commentaire"}`}
+            placeholder={c.author?.name ? t("replyTo", { name: c.author.name }) : t("replyToComment")}
             autoFocus
             onCancel={() => setReplying(false)}
             onSubmit={async (body) => {
@@ -272,7 +272,7 @@ function Thread({ c, onChanged, onDeleted }: { c: Comment; onChanged: (c: Commen
       ) : null}
       {c.replyCount > 0 && !open ? (
         <button type="button" className={styles.more} onClick={loadReplies}>
-          Voir {c.replyCount > 1 ? `les ${c.replyCount} réponses` : "la réponse"}
+          {t("showReplies", { count: c.replyCount })}
         </button>
       ) : null}
       {open && replies ? (
@@ -295,6 +295,8 @@ function Thread({ c, onChanged, onDeleted }: { c: Comment; onChanged: (c: Commen
 
 export function Comments({ teachingId, initial, enabled }: { teachingId: string; initial: CommentsPage | null; enabled: boolean }) {
   const s = useSession();
+  const t = useTranslations("Comments");
+  const locale = useLocale();
   const pathname = usePathname();
   const [sort, setSort] = useState<"top" | "recent">("top");
   const [data, setData] = useState<CommentsPage | null>(initial);
@@ -342,9 +344,9 @@ export function Comments({ teachingId, initial, enabled }: { teachingId: string;
     <section className={styles.wrap} aria-labelledby="commentaires" id="commentaires-section">
       <div className={styles.top}>
         <h2 id="commentaires" className="section-title">
-          Commentaires {total > 0 ? <span className="faint">· {formatCount(total)}</span> : null}
+          {t("title")} {total > 0 ? <span className="faint">· {formatCount(total, locale)}</span> : null}
         </h2>
-        <div className={styles.sort} role="tablist" aria-label="Trier les commentaires">
+        <div className={styles.sort} role="tablist" aria-label={t("sortLabel")}>
           {(["top", "recent"] as const).map((k) => (
             <button
               key={k}
@@ -357,16 +359,16 @@ export function Comments({ teachingId, initial, enabled }: { teachingId: string;
                 void load(1, k, false);
               }}
             >
-              {k === "top" ? "Top" : "Récents"}
+              {k === "top" ? t("sortTop") : t("sortRecent")}
             </button>
           ))}
         </div>
       </div>
       {!isEnabled ? (
-        <p className="muted">Les commentaires sont désactivés pour ce message.</p>
+        <p className="muted">{t("disabled")}</p>
       ) : s.status === "authenticated" ? (
         <Composer
-          placeholder="Ajouter un commentaire…"
+          placeholder={t("addPlaceholder")}
           onSubmit={async (body) => {
             try {
               const created = await api<Comment>(`teachings/${teachingId}/comments`, { method: "POST", body: { body }, auth: true });
@@ -381,7 +383,7 @@ export function Comments({ teachingId, initial, enabled }: { teachingId: string;
       ) : s.status === "guest" ? (
         <p className={styles.login}>
           <Link href={`/connexion?next=${encodeURIComponent(pathname)}`} className="btn btn-soft btn-sm">
-            Se connecter pour commenter
+            {t("signInToComment")}
           </Link>
         </p>
       ) : null}
@@ -392,11 +394,11 @@ export function Comments({ teachingId, initial, enabled }: { teachingId: string;
           ))}
         </ul>
       ) : isEnabled ? (
-        <p className="muted">Soyez le premier à partager ce que ce message vous a apporté.</p>
+        <p className="muted">{t("empty")}</p>
       ) : null}
       {data && data.items.length < data.total ? (
         <button type="button" className="btn btn-soft btn-sm" disabled={loading} onClick={() => void load(page + 1, sort, true)}>
-          Afficher plus de commentaires
+          {t("showMore")}
         </button>
       ) : null}
     </section>

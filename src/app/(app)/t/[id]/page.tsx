@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { CompactCard } from "@/components/feed/VideoCard";
 import { Comments } from "@/components/Comments";
 import { ImpactProvider, ImpactSection } from "@/components/impact/Impact";
@@ -22,9 +23,14 @@ async function load(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const t = await load(id);
-  if (!t) return { title: "Message introuvable", robots: { index: false } };
+  const tr = await getTranslations("TeachingPage");
+  if (!t) return { title: tr("notFound"), robots: { index: false } };
   const by = [t.preacher?.name, t.branch.organization.name].filter(Boolean).join(" · ");
-  const description = truncate(t.description || `${t.mediaKind === "VIDEO" ? "Regardez" : "Écoutez"} « ${t.title} »${by ? `, par ${by}` : ""}, sur Eclesify.`, 180);
+  const video = t.mediaKind === "VIDEO";
+  const fallback = by
+    ? tr(video ? "descWatch" : "descListen", { title: t.title, by })
+    : tr(video ? "descWatchNoBy" : "descListenNoBy", { title: t.title });
+  const description = truncate(t.description || fallback, 180);
   return {
     title: `${t.title}${t.preacher ? ` · ${t.preacher.name}` : ""}`,
     description,
@@ -43,6 +49,7 @@ export default async function TeachingPage({ params }: Props) {
   const { id } = await params;
   const t = await load(id);
   if (!t) notFound();
+  const tr = await getTranslations("TeachingPage");
 
   const [series, comments, byPreacher, preacher, discover, impact, testimonies] = await Promise.all([
     t.series ? getSeries(t.series.id) : Promise.resolve(null),
@@ -77,7 +84,7 @@ export default async function TeachingPage({ params }: Props) {
     uploadDate: t.publishedAt ?? undefined,
     thumbnailUrl: t.coverWideUrl ?? t.coverUrl ?? `${SITE_URL}/opengraph-image.png`,
     duration: t.durationSec ? `PT${Math.round(t.durationSec)}S` : undefined,
-    inLanguage: "fr",
+    inLanguage: t.language ?? "fr",
     author: t.preacher ? { "@type": "Person", name: t.preacher.name } : undefined,
     publisher: { "@type": "Organization", name: t.branch.organization.name },
   };
@@ -111,7 +118,7 @@ export default async function TeachingPage({ params }: Props) {
           </section>
         ) : null}
         <h2 id="a-suivre" className={styles.asideTitle}>
-          À suivre
+          {tr("upNext")}
         </h2>
         <div className={styles.list}>
           {sideList.map((e) => (

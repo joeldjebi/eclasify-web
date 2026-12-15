@@ -1,5 +1,6 @@
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { liveStatusLabel, platformLabel, type LivePublic } from "@/lib/lives";
+import { liveStatus, platformLabel, type LivePublic } from "@/lib/lives";
 import { Avatar, coverGradient } from "../Cover";
 import { Icon, type IconName } from "../Icon";
 import styles from "./Live.module.css";
@@ -13,14 +14,28 @@ export function liveBackground(seed: string): string {
 
 /** Badge de statut : « LIVE » (rouge), « Programmé · … », « Terminé ». `now` absent : date masquée (rendu serveur). */
 export function LiveBadge({ live, now }: { live: Pick<LivePublic, "status" | "scheduledAt">; now: Date | null }) {
-  if (live.status === "LIVE") return <span className={styles.badgeLive}>LIVE</span>;
-  if (live.status === "ENDED") return <span className={styles.badgeEnded}>Terminé</span>;
-  return <span className={styles.badgeSoon}>{now ? liveStatusLabel(live, now) : "Programmé"}</span>;
+  const t = useTranslations("Lives");
+  const locale = useLocale();
+  if (live.status === "LIVE") return <span className={styles.badgeLive}>{t("badgeLive")}</span>;
+  if (live.status === "ENDED") return <span className={styles.badgeEnded}>{t("status.ended")}</span>;
+  const st = now ? liveStatus(live, now, locale) : null;
+  return <span className={styles.badgeSoon}>{st ? t(`status.${st.key}`, { when: st.when }) : t("status.scheduled")}</span>;
 }
 
 /** Carte d'un live (rangée « En direct », page église). */
 export function LiveCard({ live, now, showOrg = true }: { live: LivePublic; now: Date | null; showOrg?: boolean }) {
-  const sub = live.status === "SCHEDULED" ? (now ? liveStatusLabel(live, now) : "Programmé") : live.status === "LIVE" ? `En direct sur ${platformLabel(live.platform)}` : "Terminé";
+  const t = useTranslations("Lives");
+  const locale = useLocale();
+  const platform = platformLabel(live.platform, t("platformFallback"));
+  const st = now ? liveStatus(live, now, locale) : null;
+  const sub =
+    live.status === "SCHEDULED"
+      ? st
+        ? t(`status.${st.key}`, { when: st.when })
+        : t("status.scheduled")
+      : live.status === "LIVE"
+        ? t("liveOn", { platform })
+        : t("status.ended");
   return (
     <Link href={`/live/${live.id}`} className={styles.card} prefetch={false}>
       <span className={styles.thumb} style={{ background: liveBackground(live.org.name) }}>
@@ -31,7 +46,7 @@ export function LiveCard({ live, now, showOrg = true }: { live: LivePublic; now:
           <LiveBadge live={live} now={now} />
         </span>
         <span className={styles.thumbPlatform}>
-          <Icon name={PLATFORM_ICON[live.platform]} size={18} title={platformLabel(live.platform)} />
+          <Icon name={PLATFORM_ICON[live.platform]} size={18} title={platform} />
         </span>
       </span>
       <span className={styles.cardMeta}>

@@ -16,9 +16,10 @@ export const THEME_ICONS: Record<string, IconName> = {
   "christian-life": "compass",
 };
 
-export const FORMATS: { slug: string; label: string; icon: IconName; text: string }[] = [
-  { slug: "audio", label: "Audio", icon: "headphones", text: "Léger, idéal en déplacement" },
-  { slug: "video", label: "Vidéo", icon: "video", text: "Cultes et enseignements filmés" },
-  { slug: "courts", label: "Courts messages", icon: "clock", text: "Moins de 10 minutes" },
-  { slug: "series", label: "Séries & podcasts", icon: "layers", text: "Des enseignements suivis" },
+/** Formats d'Explorer. Libellé et description : `Formats.<slug>.label` / `.text` dans messages/*.json. */
+export const FORMATS: { slug: "audio" | "video" | "courts" | "series"; icon: IconName }[] = [
+  { slug: "audio", icon: "headphones" },
+  { slug: "video", icon: "video" },
+  { slug: "courts", icon: "clock" },
+  { slug: "series", icon: "layers" },
 ];

@@ -1,4 +1,10 @@
-/** Règles de la semence (montants, référence), partagées et testées. */
+/**
+ * Règles de la semence (montants, référence), partagées et testées. Textes : espace de messages
+ * « Seed » (traducteur fourni par l'appelant, ou clés traduites par SeedFlow).
+ */
+import type { Locale } from "@/i18n/config";
+import type { Translate } from "@/i18n/runtime";
+import { formatAmount } from "./format";
 import type { LivePublic } from "./lives";
 import type { Country, PaymentMethod, Teaching } from "./types";
 
@@ -15,12 +21,18 @@ export function amountBounds(c: Pick<Country, "minAmount" | "maxAmount"> | null 
 }
 
 /** Message doux si le montant n'est pas accepté, sinon null. */
-export function amountProblem(amount: number, c: Pick<Country, "minAmount" | "maxAmount"> | null | undefined, symbol = "FCFA"): string | null {
+export function amountProblem(
+  amount: number,
+  c: Pick<Country, "minAmount" | "maxAmount"> | null | undefined,
+  t: Translate,
+  symbol = "FCFA",
+  locale: Locale = "fr",
+): string | null {
   const { min, max } = amountBounds(c);
-  if (!Number.isFinite(amount) || amount <= 0) return "Choisissez un montant.";
-  if (amount < min) return `Le montant minimum est de ${min.toLocaleString("fr-FR")} ${symbol}.`;
-  if (amount > max) return `Le montant maximum est de ${max.toLocaleString("fr-FR")} ${symbol}.`;
-  if (!Number.isInteger(amount)) return "Saisissez un montant sans centimes.";
+  if (!Number.isFinite(amount) || amount <= 0) return t("chooseAmount");
+  if (amount < min) return t("min", { amount: formatAmount(min, symbol, locale) });
+  if (amount > max) return t("max", { amount: formatAmount(max, symbol, locale) });
+  if (!Number.isInteger(amount)) return t("noCents");
   return null;
 }
 
@@ -43,10 +55,11 @@ export interface SeedTarget {
   title: string;
   orgName: string;
   coverUrl: string | null;
-  /** « Semer pour ce message », « Semer pendant ce live » */
-  kicker: string;
+  /** Clé « Seed » : « Semer pour ce message », « Semer pendant ce live »… */
+  kicker: "kickerTeaching" | "kickerLiveNow" | "kickerLive";
   backHref: string;
-  backLabel: string;
+  /** Clé « Seed » du lien de retour */
+  backLabel: "backTeaching" | "backLiveNow" | "backLive";
 }
 
 export function teachingSeedTarget(t: Teaching): SeedTarget {
@@ -54,9 +67,9 @@ export function teachingSeedTarget(t: Teaching): SeedTarget {
     title: t.title,
     orgName: t.branch.organization.name,
     coverUrl: t.coverUrl ?? null,
-    kicker: "Semer pour ce message",
+    kicker: "kickerTeaching",
     backHref: `/t/${t.id}`,
-    backLabel: "Reprendre l'écoute",
+    backLabel: "backTeaching",
   };
 }
 
@@ -65,8 +78,8 @@ export function liveSeedTarget(l: LivePublic): SeedTarget {
     title: l.title,
     orgName: l.org.name,
     coverUrl: l.org.logoUrl,
-    kicker: l.status === "LIVE" ? "Semer pendant ce live" : "Semer pour ce live",
+    kicker: l.status === "LIVE" ? "kickerLiveNow" : "kickerLive",
     backHref: `/live/${l.id}`,
-    backLabel: l.status === "LIVE" ? "Revenir au direct" : "Revenir au live",
+    backLabel: l.status === "LIVE" ? "backLiveNow" : "backLive",
   };
 }

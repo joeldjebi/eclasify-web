@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
@@ -10,6 +11,7 @@ import styles from "./Shell.module.css";
  */
 export function SearchBox({ onDone, autoFocus = false, id = "recherche" }: { onDone?: () => void; autoFocus?: boolean; id?: string }) {
   const router = useRouter();
+  const t = useTranslations("SearchBox");
   const params = useSearchParams();
   const pathname = usePathname();
   const initial = pathname === "/recherche" ? params.get("q") ?? "" : "";
@@ -42,13 +44,13 @@ export function SearchBox({ onDone, autoFocus = false, id = "recherche" }: { onD
         name="q"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Rechercher"
-        aria-label="Rechercher une prédication, un pasteur, une église"
+        placeholder={t("placeholder")}
+        aria-label={t("label")}
         enterKeyHint="search"
         autoComplete="off"
       />
       <button type="submit" className="sr-only">
-        Lancer la recherche
+        {t("submit")}
       </button>
     </form>
   );

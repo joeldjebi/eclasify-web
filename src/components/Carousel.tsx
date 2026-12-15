@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import styles from "./Shelf.module.css";
@@ -42,6 +43,7 @@ export function Carousel({
   busy?: boolean;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("Carousel");
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
 
@@ -94,10 +96,10 @@ export function Carousel({
           {action}
           {edges.left || edges.right ? (
             <span className={styles.arrows}>
-              <button type="button" className={styles.arrow} onClick={() => scrollBy(-1)} disabled={!edges.left} aria-label={`Défiler vers la gauche : ${label}`}>
+              <button type="button" className={styles.arrow} onClick={() => scrollBy(-1)} disabled={!edges.left} aria-label={t("scrollLeft", { label })}>
                 <Icon name="chevronLeft" size={18} strokeWidth={2.4} />
               </button>
-              <button type="button" className={styles.arrow} onClick={() => scrollBy(1)} disabled={!edges.right} aria-label={`Défiler vers la droite : ${label}`}>
+              <button type="button" className={styles.arrow} onClick={() => scrollBy(1)} disabled={!edges.right} aria-label={t("scrollRight", { label })}>
                 <Icon name="chevronRight" size={18} strokeWidth={2.4} />
               </button>
             </span>

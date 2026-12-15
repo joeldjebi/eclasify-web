@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { fullName } from "@/lib/format";
@@ -58,10 +59,11 @@ function useCompactTitle(pathname: string) {
  */
 export function TopBar() {
   const s = useSession();
+  const t = useTranslations("TopBar");
   const sb = useSidebar();
   const pathname = usePathname();
   const [mobileSearch, setMobileSearch] = useState(false);
-  const name = fullName(s.me) ?? "Mon profil";
+  const name = fullName(s.me);
   const compact = useCompactTitle(pathname);
 
   return (
@@ -71,13 +73,13 @@ export function TopBar() {
           type="button"
           className="icon-btn icon-btn-sm"
           onClick={() => toggleMenu(false)}
-          aria-label={sb.drawerOpen ? "Fermer le menu" : "Menu"}
+          aria-label={sb.drawerOpen ? t("closeMenu") : t("menu")}
           aria-controls="barre-laterale"
           aria-expanded={sb.drawerOpen || undefined}
         >
           <Icon name="menu" size={20} />
         </button>
-        <Link href="/accueil" className={styles.topLogo} aria-label="Eclesify, accueil">
+        <Link href="/accueil" className={styles.topLogo} aria-label={t("homeLink")}>
           <LogoImage height={22} />
         </Link>
       </div>
@@ -93,25 +95,25 @@ export function TopBar() {
               <SearchBox autoFocus id="recherche-entete" onDone={() => setMobileSearch(false)} />
             </Suspense>
             <button type="button" className={styles.cancel} onClick={() => setMobileSearch(false)}>
-              Annuler
+              {t("cancel")}
             </button>
           </>
         ) : null}
       </div>
 
       <div className={styles.topRight}>
-        <button type="button" className={`icon-btn icon-btn-sm ${styles.searchToggle}`} onClick={() => setMobileSearch(true)} aria-label="Rechercher">
+        <button type="button" className={`icon-btn icon-btn-sm ${styles.searchToggle}`} onClick={() => setMobileSearch(true)} aria-label={t("search")}>
           <Icon name="search" size={20} />
         </button>
         <ThemeToggle />
         {s.status === "authenticated" ? (
-          <Link href="/profil" className={styles.avatarLink} aria-label={`${name} : mon profil`}>
-            <Avatar src={s.me?.avatarUrl} name={fullName(s.me) ?? "Fidèle"} size={30} />
+          <Link href="/profil" className={styles.avatarLink} aria-label={name ? t("profileOf", { name }) : t("myProfile")}>
+            <Avatar src={s.me?.avatarUrl} name={name ?? t("member")} size={30} />
           </Link>
         ) : s.status === "guest" ? (
           <Link href={`/connexion?next=${encodeURIComponent(pathname)}`} className={styles.signIn}>
             <Icon name="user" size={18} />
-            <span>Se connecter</span>
+            <span>{t("signIn")}</span>
           </Link>
         ) : (
           <span className={styles.avatarSkeleton} aria-hidden="true" />

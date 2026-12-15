@@ -1,4 +1,5 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { setRate, setSleep } from "@/lib/client/player";
 import { usePlayer } from "@/lib/client/hooks";
@@ -53,12 +54,16 @@ export function Popover({
 }
 
 export function SpeedMenu({ up = true }: { up?: boolean }) {
+  const t = useTranslations("Player");
+  const locale = useLocale();
   const p = usePlayer();
+  // Séparateur décimal de la langue : « 1,5× » / « 1.5× »
+  const rate = (r: number) => `${new Intl.NumberFormat(locale).format(r)}×`;
   return (
-    <Popover label={`Vitesse de lecture : ${p.rate}×`} button={<span className={styles.speedLabel}>{String(p.rate).replace(".", ",")}×</span>} up={up}>
+    <Popover label={t("speedLabel", { rate: rate(p.rate) })} button={<span className={styles.speedLabel}>{rate(p.rate)}</span>} up={up}>
       {(close) => (
         <>
-          <p className={styles.popTitle}>Vitesse</p>
+          <p className={styles.popTitle}>{t("speed")}</p>
           {SPEEDS.map((s) => (
             <button
               key={s}
@@ -71,7 +76,7 @@ export function SpeedMenu({ up = true }: { up?: boolean }) {
                 close();
               }}
             >
-              {String(s).replace(".", ",")}×{s === 1 ? " (normale)" : ""}
+              {s === 1 ? t("speedNormal", { rate: rate(s) }) : rate(s)}
               {p.rate === s ? <Icon name="check" size={16} /> : null}
             </button>
           ))}
@@ -82,27 +87,25 @@ export function SpeedMenu({ up = true }: { up?: boolean }) {
 }
 
 export function SleepMenu({ up = true }: { up?: boolean }) {
+  const t = useTranslations("Player");
   const p = usePlayer();
   const active = !!p.sleep;
   const opts: { label: string; value: number | "episode" | null }[] = [
-    { label: "Désactivé", value: null },
-    { label: "5 minutes", value: 5 },
-    { label: "15 minutes", value: 15 },
-    { label: "30 minutes", value: 30 },
-    { label: "45 minutes", value: 45 },
-    { label: "1 heure", value: 60 },
-    { label: "Fin du message", value: "episode" },
+    { label: t("sleepOff"), value: null },
+    ...[5, 15, 30, 45].map((m) => ({ label: t("sleepMinutes", { count: m }), value: m })),
+    { label: t("sleepHour"), value: 60 },
+    { label: t("sleepEpisode"), value: "episode" },
   ];
   const current = p.sleep === null ? null : p.sleep.kind === "episode" ? "episode" : p.sleep.minutes;
   return (
     <Popover
-      label={active ? "Minuteur de sommeil actif" : "Minuteur de sommeil"}
+      label={active ? t("sleepActive") : t("sleep")}
       button={<Icon name="timer" size={20} className={active ? styles.activeIcon : undefined} />}
       up={up}
     >
       {(close) => (
         <>
-          <p className={styles.popTitle}>Minuteur de sommeil</p>
+          <p className={styles.popTitle}>{t("sleep")}</p>
           {opts.map((o) => (
             <button
               key={String(o.value)}

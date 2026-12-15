@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { setThemePref, type ThemePref } from "@/lib/client/storage";
 import { Icon } from "./Icon";
@@ -20,6 +21,7 @@ export function applyTheme(pref: ThemePref) {
 
 /** Bascule rapide clair/sombre (le Profil propose aussi « Automatique »). */
 export function ThemeToggle() {
+  const t = useTranslations("Theme");
   const theme = useSyncExternalStore(subscribe, getTheme, () => "light");
   const dark = theme === "dark";
   return (
@@ -27,7 +29,7 @@ export function ThemeToggle() {
       type="button"
       className="icon-btn"
       onClick={() => applyTheme(dark ? "light" : "dark")}
-      aria-label={dark ? "Passer en apparence claire" : "Passer en apparence sombre"}
+      aria-label={dark ? t("toLight") : t("toDark")}
     >
       <Icon name={dark ? "sun" : "moon"} size={20} />
     </button>

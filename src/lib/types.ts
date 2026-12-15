@@ -40,11 +40,14 @@ export interface ThemeRef {
 
 export type MediaKind = "AUDIO" | "VIDEO";
 export type SeriesType = "SERIES" | "PODCAST" | string;
+/** Langue d'un contenu (enseignement, série). */
+export type ContentLanguage = "fr" | "en";
 
 export interface SeriesRef {
   id: string;
   title: string;
   type: SeriesType;
+  language?: ContentLanguage | null;
 }
 
 export interface Teaching {
@@ -73,6 +76,8 @@ export interface Teaching {
   /** Personnes à qui ce message a fait du bien (« Ce message m'a aidé »). Facultatif : API plus ancienne. */
   helpedCount?: number;
   series: SeriesRef | null;
+  /** Langue du message. Facultatif : absent d'une API plus ancienne (le français est alors supposé). */
+  language?: ContentLanguage | null;
   mediaKind: MediaKind | null;
   durationSec: number | null;
   coverUrl?: string | null;
@@ -130,6 +135,7 @@ export interface SeriesCard {
   id: string;
   title: string;
   type: SeriesType;
+  language?: ContentLanguage | null;
   description?: string | null;
   coverUrl?: string | null;
   coverWideUrl?: string | null;
@@ -167,6 +173,8 @@ export interface SeriesDetail {
   title: string;
   description: string | null;
   type: SeriesType;
+  /** Langue de la série (facultatif, comme pour un message). */
+  language?: ContentLanguage | null;
   branch: { id: string; name: string; organization: OrgRef };
   coverUrl?: string | null;
   coverWideUrl?: string | null;
@@ -243,6 +251,8 @@ export interface Me {
   lastName: string | null;
   avatarUrl: string | null;
   deletionScheduledAt?: string | null;
+  /** Langue choisie pour le compte (null : pas encore choisie). */
+  locale?: "fr" | "en" | null;
   country?: { iso2: string; name: string; currencyCode: string } | null;
 }
 

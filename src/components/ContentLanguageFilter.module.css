@@ -1,0 +1,32 @@
+/* Filtre de langue des messages : petite pastille avec liste déroulante native */
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 4px 0 10px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label2);
+  transition: background 0.2s ease;
+}
+
+.filter:hover {
+  background: var(--fill-hover);
+}
+
+.filter:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.select {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font: 500 13px/1 var(--font);
+  padding: 0 8px 0 0;
+  cursor: pointer;
+  outline: none;
+}

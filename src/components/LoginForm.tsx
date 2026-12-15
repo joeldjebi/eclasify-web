@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_COUNTRY } from "@/lib/config";
@@ -13,6 +14,7 @@ import { LogoMark } from "./Logo";
 import styles from "./LoginForm.module.css";
 
 export function LoginForm() {
+  const t = useTranslations("Login");
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
@@ -36,8 +38,8 @@ export function LoginForm() {
 
   useEffect(() => {
     if (wait <= 0) return;
-    const t = setTimeout(() => setWait((w) => w - 1), 1000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(timer);
   }, [wait]);
 
   const send = async () => {
@@ -66,7 +68,7 @@ export function LoginForm() {
     setMessage(null);
     try {
       const r = await verifyOtp(country, phone.trim(), value);
-      toast(r.deletionCancelled ? "Bon retour ! La suppression de votre compte est annulée." : "Bienvenue sur Eclesify !");
+      toast(r.deletionCancelled ? t("welcomeBack") : t("welcome"));
       router.replace(next);
     } catch (e) {
       setMessage(messageOf(e));
@@ -88,17 +90,17 @@ export function LoginForm() {
             if (phone.trim().length >= 6) void send();
           }}
         >
-          <h1 className={styles.title}>Connexion</h1>
-          <p className="muted">Retrouvez vos favoris, vos abonnements et votre reprise de lecture sur tous vos appareils.</p>
+          <h1 className={styles.title}>{t("title")}</h1>
+          <p className="muted">{t("intro")}</p>
           <label className={styles.label} htmlFor="phone">
-            Numéro de téléphone
+            {t("phoneLabel")}
           </label>
           <div className={styles.phoneRow}>
             <select
               className={styles.country}
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              aria-label="Pays"
+              aria-label={t("country")}
             >
               {(countries ?? [{ iso2: "CI", name: "Côte d'Ivoire", phoneCode: "+225", flag: "🇨🇮" } as Country]).map((x) => (
                 <option key={x.iso2} value={x.iso2}>
@@ -113,7 +115,7 @@ export function LoginForm() {
               type="tel"
               inputMode="tel"
               autoComplete="tel-national"
-              placeholder={c?.phoneLength === 10 ? "07 00 00 00 00" : "Votre numéro"}
+              placeholder={c?.phoneLength === 10 ? "07 00 00 00 00" : t("phonePlaceholder")}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^\d\s.+-]/g, ""))}
               required
@@ -121,10 +123,10 @@ export function LoginForm() {
           </div>
           {message ? <p className={styles.message} role="status">{message}</p> : null}
           <button type="submit" className="btn btn-primary btn-lg" disabled={busy || phone.trim().length < 6}>
-            {busy ? "Envoi…" : "Recevoir le code par SMS"}
+            {busy ? t("sending") : t("sendCode")}
           </button>
           <p className={styles.small}>
-            <Icon name="lock" size={14} /> Pas de mot de passe : un code à usage unique vous est envoyé par SMS.
+            <Icon name="lock" size={14} /> {t("noPassword")}
           </p>
         </form>
       ) : (
@@ -135,15 +137,15 @@ export function LoginForm() {
             if (code.length === codeLength) void verify(code);
           }}
         >
-          <h1 className={styles.title}>Entrez le code</h1>
+          <h1 className={styles.title}>{t("codeTitle")}</h1>
           <p className="muted">
-            Envoyé par SMS au {c?.phoneCode ?? ""} {phone}.{" "}
+            {t("sentTo", { phone: `${c?.phoneCode ?? ""} ${phone}`.trim() })}{" "}
             <button type="button" className={styles.link} onClick={() => setStep("phone")}>
-              Modifier le numéro
+              {t("changeNumber")}
             </button>
           </p>
           <label className="sr-only" htmlFor="otp">
-            Code reçu par SMS ({codeLength} chiffres)
+            {t("codeLabel", { count: codeLength })}
           </label>
           <input
             id="otp"
@@ -164,15 +166,15 @@ export function LoginForm() {
           />
           {message ? <p className={styles.message} role="status">{message}</p> : null}
           <button type="submit" className="btn btn-primary btn-lg" disabled={busy || code.length !== codeLength}>
-            {busy ? "Vérification…" : "Se connecter"}
+            {busy ? t("verifying") : t("signIn")}
           </button>
           <p className={styles.small} aria-live="polite">
-            Code non reçu ?{" "}
+            {t("noCode")}{" "}
             {wait > 0 ? (
-              <span>Nouvel envoi possible dans {wait} s</span>
+              <span>{t("resendIn", { seconds: wait })}</span>
             ) : (
               <button type="button" className={styles.link} onClick={() => void send()} disabled={busy}>
-                Renvoyer le code
+                {t("resend")}
               </button>
             )}
           </p>

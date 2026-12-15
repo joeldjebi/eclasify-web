@@ -4,6 +4,7 @@
  * - Renouvelé via le BFF `/api/auth/refresh` (refresh token en cookie httpOnly).
  * - Tous les appels passent par le relais `/api/proxy/…` (même origine : pas de CORS).
  */
+import { rt } from "@/i18n/runtime";
 import { ApiError, type ApiErrorBody } from "../errors";
 import type { Me } from "../types";
 
@@ -126,7 +127,7 @@ export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
   };
 
   let token = await validToken();
-  if (opts.auth && !token) throw new ApiError(401, { message: "Connectez-vous pour continuer." });
+  if (opts.auth && !token) throw new ApiError(401, { message: rt("Errors.signInRequired") });
   let res: Response;
   try {
     res = await doFetch(token);

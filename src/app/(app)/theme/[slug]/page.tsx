@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { TeachingCard, ratioFor } from "@/components/Cards";
+import { ContentLanguageFilter } from "@/components/ContentLanguageFilter";
 import { EmptyState } from "@/components/EmptyState";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
 import { getTeachings, getThemes } from "@/lib/api-server";
+import { CONTENT_LANGUAGE_PARAM, parseContentLanguage } from "@/lib/content-language";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 export const revalidate = 300;
 
 async function load(slug: string) {
@@ -17,36 +21,43 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const theme = await load((await params).slug);
-  if (!theme) return { title: "Thème" };
+  const t = await getTranslations("ThemePage");
+  if (!theme) return { title: t("kicker") };
   return {
-    title: `${theme.name} : prédications`,
-    description: `Prédications sur le thème « ${theme.name} » à écouter sur Eclesify.`,
+    title: t("metaTitle", { name: theme.name }),
+    description: t("metaDescription", { name: theme.name }),
     alternates: { canonical: `/theme/${theme.slug}` },
   };
 }
 
-export default async function ThemePage({ params }: Props) {
+export default async function ThemePage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const language = parseContentLanguage((await searchParams)[CONTENT_LANGUAGE_PARAM]);
   const theme = await load(slug);
   if (!theme) notFound();
-  const data = await getTeachings({ theme: slug, limit: 60 });
+  const [data, t] = await Promise.all([getTeachings({ theme: slug, limit: 60, language }), getTranslations("ThemePage")]);
   const items = (data?.items ?? []).filter((t) => t.mediaKind);
   const ratio = ratioFor(items);
   return (
     <div className="page">
-      <p className={styles.profileKicker}>Thème</p>
+      <p className={styles.profileKicker}>{t("kicker")}</p>
       <h1 className={styles.pageTitle}>{theme.name}</h1>
+      <div className={styles.filters}>
+        <Suspense>
+          <ContentLanguageFilter />
+        </Suspense>
+      </div>
       {items.length > 0 ? (
         <div className="section">
           <Grid size={ratio === "wide" ? "wide" : "md"}>
-            {items.map((t) => (
-              <TeachingCard key={t.id} teaching={t} ratio={ratio} queue={items} />
+            {items.map((x) => (
+              <TeachingCard key={x.id} teaching={x} ratio={ratio} queue={items} />
             ))}
           </Grid>
         </div>
       ) : (
-        <EmptyState icon="layers" title="Pas encore de message">
-          <p>Aucun message n&apos;est encore classé dans ce thème. Revenez bientôt !</p>
+        <EmptyState icon="layers" title={t("empty.title")}>
+          <p>{language ? t("empty.language") : t("empty.text")}</p>
         </EmptyState>
       )}
     </div>

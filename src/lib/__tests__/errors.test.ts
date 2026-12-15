@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, friendlyMessage, GENERIC_MESSAGE, messageOf, OFFLINE_MESSAGE } from "../errors";
+import { setTestLocale } from "@/test/intl";
+import { ApiError, friendlyMessage, genericMessage, messageOf, offlineMessage } from "../errors";
+
+const GENERIC_MESSAGE = genericMessage();
+const OFFLINE_MESSAGE = offlineMessage();
 
 describe("friendlyMessage", () => {
   it("garde le message métier français de l'API (4xx)", () => {
@@ -30,5 +34,16 @@ describe("ApiError / messageOf", () => {
   it("traduit une coupure réseau et une erreur inconnue", () => {
     expect(messageOf(new TypeError("Failed to fetch"))).toBe(OFFLINE_MESSAGE);
     expect(messageOf(new Error("boom"))).toBe(GENERIC_MESSAGE);
+  });
+});
+
+describe("messages en anglais", () => {
+  it("traduit les messages du site, garde le message métier de l'API (déjà dans la langue demandée)", () => {
+    setTestLocale("en");
+    expect(friendlyMessage(0, {})).toMatch(/connection is unstable/);
+    expect(friendlyMessage(429, { retryAfterSec: 42 })).toBe("Please wait 42 s before trying again.");
+    expect(friendlyMessage(404, {})).toBe("This content is no longer available.");
+    expect(friendlyMessage(400, { message: "The comment is empty." })).toBe("The comment is empty.");
+    expect(messageOf(new Error("boom"))).toMatch(/Something went wrong/);
   });
 });

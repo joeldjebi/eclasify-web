@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import createNextIntlPlugin from "next-intl/plugin";
+
+/** next-intl : langue lue dans le cookie NEXT_LOCALE ou Accept-Language (sans préfixe d'adresse). */
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /**
  * Site public Eclesify (fidèles).
@@ -27,4 +31,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

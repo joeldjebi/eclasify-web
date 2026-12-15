@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ChurchTile, PreacherTile } from "@/components/Cards";
 import { coverGradient } from "@/components/Cover";
 import { Icon, type IconName } from "@/components/Icon";
@@ -7,47 +8,48 @@ import { TitleLink } from "@/components/SeeAll";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
 import { getOrganizations, getPreachers, getThemes } from "@/lib/api-server";
-import { plural } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
+import { formatCount } from "@/lib/format";
 import { FORMATS, THEME_ICONS } from "@/lib/themes";
 
 export const revalidate = 300;
-export const metadata: Metadata = {
-  title: "Explorer",
-  description: "Thèmes, formats, classements, pasteurs et églises vérifiées : trouvez le message qu’il vous faut.",
-  alternates: { canonical: "/explorer" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Explorer");
+  return { title: t("title"), description: t("metaDescription"), alternates: { canonical: "/explorer" } };
+}
 
-const RANKINGS: { type: string; label: string; icon: IconName; text: string }[] = [
-  { type: "trending", label: "Tendances", icon: "flame", text: "Les plus écoutés" },
-  { type: "most_liked", label: "Les plus aimés", icon: "heart", text: "Les plus de J'aime" },
-  { type: "most_shared", label: "Les plus partagés", icon: "share", text: "Transmis autour de vous" },
-  { type: "rising", label: "En progression", icon: "trendUp", text: "Ceux qui montent" },
+const RANKINGS: { type: "trending" | "most_liked" | "most_shared" | "rising"; icon: IconName }[] = [
+  { type: "trending", icon: "flame" },
+  { type: "most_liked", icon: "heart" },
+  { type: "most_shared", icon: "share" },
+  { type: "rising", icon: "trendUp" },
 ];
 
 export default async function Explorer() {
   const [themes, preachers, orgs] = await Promise.all([getThemes({ nonEmpty: true }), getPreachers({ limit: 48 }), getOrganizations({ limit: 60 })]);
+  const [t, tc, tf, locale] = await Promise.all([getTranslations("Explorer"), getTranslations("Common"), getTranslations("Formats"), getLocale() as Promise<Locale>]);
   return (
     <div className="page">
-      <h1 className={styles.pageTitle}>Explorer</h1>
-      <p className="muted">Trouvez un message selon ce que vous vivez, un format, un pasteur ou une église.</p>
+      <h1 className={styles.pageTitle}>{t("title")}</h1>
+      <p className="muted">{t("intro")}</p>
 
       {/* Seulement les thèmes qui ont au moins un message (filtre de l'API, repris dans getThemes) */}
       {themes && themes.length > 0 ? (
         <section className="section" aria-labelledby="themes">
           <h2 id="themes" className="section-title" style={{ marginBottom: 14 }}>
-            Thèmes
+            {t("themes")}
           </h2>
           <div className={styles.themeGrid}>
-            {themes.map((t) => (
-              <Link key={t.id} href={`/theme/${t.slug}`} className={styles.themeTile} data-tinted="" style={{ background: coverGradient(t.name) }}>
+            {themes.map((th) => (
+              <Link key={th.id} href={`/theme/${th.slug}`} className={styles.themeTile} data-tinted="" style={{ background: coverGradient(th.name) }}>
                 <span className={styles.themeIcon}>
-                  <Icon name={THEME_ICONS[t.iconKey ?? ""] ?? "sparkles"} />
+                  <Icon name={THEME_ICONS[th.iconKey ?? ""] ?? "sparkles"} />
                 </span>
                 <span>
-                  <span className={styles.themeName}>{t.name}</span>
+                  <span className={styles.themeName}>{th.name}</span>
                   <br />
                   <span className="faint" style={{ fontSize: 13 }}>
-                    {t.teachingCount > 0 ? plural(t.teachingCount, "message", "messages") : "Bientôt"}
+                    {th.teachingCount > 0 ? tc("messages", { count: th.teachingCount, n: formatCount(th.teachingCount, locale) }) : tc("soon")}
                   </span>
                 </span>
               </Link>
@@ -58,7 +60,7 @@ export default async function Explorer() {
 
       <section className="section" aria-labelledby="formats">
         <h2 id="formats" className="section-title" style={{ marginBottom: 14 }}>
-          Formats
+          {t("formats")}
         </h2>
         <div className={styles.themeGrid}>
           {FORMATS.map((f) => (
@@ -67,10 +69,10 @@ export default async function Explorer() {
                 <Icon name={f.icon} />
               </span>
               <span>
-                <span className={styles.themeName}>{f.label}</span>
+                <span className={styles.themeName}>{tf(`${f.slug}.label`)}</span>
                 <br />
                 <span className="faint" style={{ fontSize: 13 }}>
-                  {f.text}
+                  {tf(`${f.slug}.text`)}
                 </span>
               </span>
             </Link>
@@ -81,7 +83,7 @@ export default async function Explorer() {
       {/* Classements de popularité : retirés de l'accueil (qui met l'impact en avant), toujours ici */}
       <section id="classements" className="section" aria-labelledby="classements-t">
         <h2 id="classements-t" className="section-title" style={{ marginBottom: 14 }}>
-          <TitleLink href="/tendances">Classements</TitleLink>
+          <TitleLink href="/tendances">{t("rankings")}</TitleLink>
         </h2>
         <div className={styles.themeGrid}>
           {RANKINGS.map((r) => (
@@ -90,10 +92,10 @@ export default async function Explorer() {
                 <Icon name={r.icon} />
               </span>
               <span>
-                <span className={styles.themeName}>{r.label}</span>
+                <span className={styles.themeName}>{t(`ranking.${r.type}.label`)}</span>
                 <br />
                 <span className="faint" style={{ fontSize: 13 }}>
-                  {r.text}
+                  {t(`ranking.${r.type}.text`)}
                 </span>
               </span>
             </Link>
@@ -104,7 +106,7 @@ export default async function Explorer() {
       {preachers && preachers.items.length > 0 ? (
         <section id="pasteurs" className="section" aria-labelledby="pasteurs-t">
           <h2 id="pasteurs-t" className="section-title" style={{ marginBottom: 14 }}>
-            <TitleLink href="/pasteurs">Pasteurs</TitleLink>
+            <TitleLink href="/pasteurs">{t("pastors")}</TitleLink>
           </h2>
           <Grid size="person">
             {preachers.items.map((p) => (
@@ -117,7 +119,7 @@ export default async function Explorer() {
       {orgs && orgs.items.length > 0 ? (
         <section id="eglises" className="section" aria-labelledby="eglises-t">
           <h2 id="eglises-t" className="section-title" style={{ marginBottom: 14 }}>
-            Églises vérifiées
+            {t("churches")}
           </h2>
           <Grid size="church">
             {orgs.items.map((o) => (

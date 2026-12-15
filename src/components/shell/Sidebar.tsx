@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { PRO_URL } from "@/lib/config";
@@ -8,6 +9,7 @@ import { closeDrawer } from "@/lib/client/sidebar";
 import type { Follows } from "@/lib/types";
 import { Avatar } from "../Cover";
 import { Icon } from "../Icon";
+import { LanguageSwitcher } from "../LanguageSwitcher";
 import { LogoImage } from "../Logo";
 import { isActive, LIBRARY, NAV, scrollToTopIfCurrent } from "./nav";
 import { SearchBox, SearchBoxFallback } from "./SearchBox";
@@ -18,6 +20,7 @@ const VISIBLE_SUBS = 6;
 /** « Abonnements » : pasteurs (avatars) et églises (logos) suivis, ou invitation à se connecter. */
 function Subscriptions() {
   const s = useSession();
+  const t = useTranslations("Sidebar");
   const pathname = usePathname();
   const [all, setAll] = useState(false);
   const { data } = useApi<Follows>(s.status === "authenticated" ? "me/follows" : null);
@@ -25,10 +28,10 @@ function Subscriptions() {
   if (s.status === "guest") {
     return (
       <div className={styles.sideSignIn}>
-        <p>Connectez-vous pour suivre vos pasteurs et retrouver leurs nouveaux messages.</p>
+        <p>{t("signInPrompt")}</p>
         <Link href={`/connexion?next=${encodeURIComponent(pathname)}`} className="btn btn-soft btn-sm">
           <Icon name="user" size={18} />
-          <span>Se connecter</span>
+          <span>{t("signIn")}</span>
         </Link>
       </div>
     );
@@ -43,11 +46,11 @@ function Subscriptions() {
   return (
     <section aria-labelledby="abonnements" className={styles.sideGroup}>
       <h2 id="abonnements" className={styles.sideHeading}>
-        Abonnements
+        {t("following")}
       </h2>
       {data && subs.length === 0 ? (
         <p className={styles.sideNote}>
-          Suivez une église ou un pasteur depuis <Link href="/explorer">Explorer</Link> : ils apparaîtront ici.
+          {t.rich("followingEmpty", { link: (chunks) => <Link href="/explorer">{chunks}</Link> })}
         </p>
       ) : null}
       <ul className={styles.sideNav}>
@@ -63,7 +66,7 @@ function Subscriptions() {
           <li>
             <button type="button" className={styles.sideLink} onClick={() => setAll((v) => !v)} aria-expanded={all}>
               <Icon name={all ? "chevronUp" : "chevronDown"} size={20} className={styles.sideIcon} />
-              <span className={styles.sideLabel}>{all ? "Afficher moins" : `Afficher ${subs.length - VISIBLE_SUBS} de plus`}</span>
+              <span className={styles.sideLabel}>{all ? t("showLess") : t("showMore", { count: subs.length - VISIBLE_SUBS })}</span>
             </button>
           </li>
         ) : null}
@@ -82,15 +85,16 @@ function LibraryLinksWithParams({ pathname }: { pathname: string }) {
   return <LibraryList pathname={pathname} tab={params.get("onglet") ?? "recents"} />;
 }
 function LibraryList({ pathname, tab }: { pathname: string; tab: string | null }) {
+  const t = useTranslations("Nav");
   return (
     <ul className={styles.sideNav}>
       {LIBRARY.map((n) => {
         const active = pathname === "/bibliotheque" && tab === n.tab;
         return (
           <li key={n.tab}>
-            <Link href={n.href} className={`${styles.sideLink} ${styles.navLink}`} aria-current={active ? "page" : undefined} title={n.label}>
+            <Link href={n.href} className={`${styles.sideLink} ${styles.navLink}`} aria-current={active ? "page" : undefined} title={t(n.key)}>
               <Icon name={n.icon} size={20} className={styles.sideIcon} filled={active && n.icon === "heart"} />
-              <span className={styles.sideLabel}>{n.label}</span>
+              <span className={styles.sideLabel}>{t(n.key)}</span>
             </Link>
           </li>
         );
@@ -106,13 +110,15 @@ function LibraryList({ pathname, tab }: { pathname: string; tab: string | null }
  */
 export function Sidebar() {
   const pathname = usePathname();
+  const t = useTranslations("Sidebar");
+  const tn = useTranslations("Nav");
   return (
-    <aside id="barre-laterale" className={styles.sidebar} aria-label="Navigation principale">
+    <aside id="barre-laterale" className={styles.sidebar} aria-label={tn("main")}>
       <div className={styles.sideTop}>
-        <Link href="/accueil" aria-label="Eclesify, accueil" className={styles.sideLogo}>
+        <Link href="/accueil" aria-label={t("homeLink")} className={styles.sideLogo}>
           <LogoImage height={24} />
         </Link>
-        <button type="button" className={`icon-btn icon-btn-sm ${styles.drawerClose}`} onClick={closeDrawer} aria-label="Fermer le menu">
+        <button type="button" className={`icon-btn icon-btn-sm ${styles.drawerClose}`} onClick={closeDrawer} aria-label={t("closeMenu")}>
           <Icon name="close" size={20} />
         </button>
       </div>
@@ -121,11 +127,11 @@ export function Sidebar() {
           <SearchBox id="recherche-laterale" />
         </Suspense>
       </div>
-      <Link href="/recherche" className={`${styles.sideLink} ${styles.navLink} ${styles.railSearch}`} title="Rechercher" aria-current={pathname === "/recherche" ? "page" : undefined}>
+      <Link href="/recherche" className={`${styles.sideLink} ${styles.navLink} ${styles.railSearch}`} title={tn("search")} aria-current={pathname === "/recherche" ? "page" : undefined}>
         <Icon name="search" size={20} className={styles.sideIcon} />
-        <span className={styles.sideLabel}>Rechercher</span>
+        <span className={styles.sideLabel}>{tn("search")}</span>
       </Link>
-      <nav aria-label="Rubriques">
+      <nav aria-label={tn("sections")}>
         <ul className={styles.sideNav}>
           {NAV.filter((n) => n.href !== "/bibliotheque").map((n) => {
             const active = isActive(pathname, n.href);
@@ -135,12 +141,12 @@ export function Sidebar() {
                   href={n.href}
                   className={`${styles.sideLink} ${styles.navLink}`}
                   aria-current={active ? "page" : undefined}
-                  title={n.label}
+                  title={tn(n.key)}
                   // Déjà sur cette page (« Accueil » sur l'accueil) : retour en haut, en douceur
                   onClick={(e) => scrollToTopIfCurrent(e, pathname, n.href)}
                 >
                   <Icon name={n.icon} size={20} className={styles.sideIcon} filled={active && n.icon !== "compass"} />
-                  <span className={styles.sideLabel}>{n.label}</span>
+                  <span className={styles.sideLabel}>{tn(n.key)}</span>
                 </Link>
               </li>
             );
@@ -149,25 +155,33 @@ export function Sidebar() {
       </nav>
       <nav aria-labelledby="bibliotheque-t" className={styles.sideGroup}>
         <h2 id="bibliotheque-t" className={styles.sideHeading}>
-          Bibliothèque
+          {tn("library")}
         </h2>
         <Suspense fallback={<LibraryLinks withParams={false} />}>
           <LibraryLinks />
         </Suspense>
       </nav>
+      {/* Rail (icônes seules) : sélecteur compact empilé, en bas */}
+      <div className={styles.railLang}>
+        <LanguageSwitcher compact />
+      </div>
       <div className={styles.sideMore}>
         <Subscriptions />
         <div className={styles.sideCard}>
-          <p className={styles.sideCardTitle}>Vous êtes une église ?</p>
-          <p className={styles.sideCardText}>Publiez vos prédications et recevez les semences de vos fidèles.</p>
+          <p className={styles.sideCardTitle}>{t("churchTitle")}</p>
+          <p className={styles.sideCardText}>{t("churchText")}</p>
           <a href={PRO_URL} className="btn btn-primary btn-sm">
-            Inscrire mon église
+            {t("churchCta")}
           </a>
         </div>
-        <nav className={styles.sideLegal} aria-label="Informations">
-          <Link href="/">À propos</Link>
-          <Link href="/cgu">Conditions</Link>
-          <Link href="/confidentialite">Confidentialité</Link>
+        <div className={styles.sideLang}>
+          <span className={styles.sideLangLabel}>{t("language")}</span>
+          <LanguageSwitcher compact />
+        </div>
+        <nav className={styles.sideLegal} aria-label={t("legal")}>
+          <Link href="/">{t("about")}</Link>
+          <Link href="/cgu">{t("terms")}</Link>
+          <Link href="/confidentialite">{t("privacy")}</Link>
           <span>© {new Date().getFullYear()} Eclesify</span>
         </nav>
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client/session";
 import { needIcon, needTabLabel, nonEmptyNeeds, type Need } from "@/lib/impact";
@@ -47,6 +48,8 @@ export function NeedsRow({
   progress?: Record<string, number>;
   now?: Date;
 }) {
+  const t = useTranslations("NeedsTabs");
+  const tc = useTranslations("Common");
   const list = useMemo(() => nonEmptyNeeds(needs), [needs]);
   const [active, setActive] = useState<string | null>(null);
   const [pages, setPages] = useState<Record<string, Page<Teaching> | "error">>(() => (initial ? { [initial.themeSlug]: initial.page } : {}));
@@ -90,7 +93,7 @@ export function NeedsRow({
   const panelId = "besoins-messages";
 
   const tabs = (
-    <div className={impactStyles.needTabs} role="tablist" aria-label="Besoins">
+    <div className={impactStyles.needTabs} role="tablist" aria-label={t("tabsLabel")}>
       {list.map((n, i) => {
         const selected = n.slug === need.slug;
         return (
@@ -120,14 +123,14 @@ export function NeedsRow({
   const message =
     state === "error" ? (
       <div className={impactStyles.needEmpty}>
-        <p>Ces messages prennent un peu de temps à arriver.</p>
+        <p>{t("slow")}</p>
         <button type="button" className="btn btn-soft btn-sm" onClick={() => setPages((m) => withoutKey(m, need.themeSlug))}>
-          Réessayer
+          {tc("retry")}
         </button>
       </div>
     ) : !loading && row.items.length === 0 ? (
       <div className={impactStyles.needEmpty}>
-        <p>Pas encore de message pour ce besoin.</p>
+        <p>{t("empty")}</p>
       </div>
     ) : null;
 
@@ -135,9 +138,9 @@ export function NeedsRow({
     <div ref={box} style={{ minHeight: loading ? minHeight : undefined }} data-needs="">
       <Shelf
         id="pour-ce-que-vous-vivez"
-        title="Pour ce que vous vivez"
+        title={t("title")}
         size="wide"
-        sub="Un message pour chaque saison de la vie"
+        sub={t("sub")}
         toolbar={
           <>
             {tabs}

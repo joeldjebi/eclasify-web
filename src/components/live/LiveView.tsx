@@ -1,4 +1,5 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useLive, useNow } from "@/lib/client/lives";
 import { useMounted } from "@/lib/client/hooks";
@@ -15,12 +16,14 @@ import styles from "./Live.module.css";
  * attente d'un live programmé (bascule seule à l'événement `live.started`), message doux une fois terminé.
  */
 export function LiveView({ initial }: { initial: LivePublic }) {
+  const t = useTranslations("Lives");
+  const locale = useLocale();
   const live = useLive(initial);
   const mounted = useMounted();
   const now = useNow(30_000);
   const embed = safeEmbedUrl(live);
   const external = safeExternalUrl(live.url);
-  const platform = platformLabel(live.platform);
+  const platform = platformLabel(live.platform, t("platformFallback"));
   const orgHref = `/e/${live.org.slug}`;
   const bg = { background: liveBackground(live.org.name) };
 
@@ -29,20 +32,20 @@ export function LiveView({ initial }: { initial: LivePublic }) {
     stage = (
       <div className={styles.stage} style={bg}>
         <Avatar src={live.org.logoUrl} name={live.org.acronym ?? live.org.name} size={72} />
-        <p className={styles.stageTitle}>Ce live est terminé</p>
-        <p className={styles.stageText}>Merci de l&apos;avoir suivi. Retrouvez les prédications de {live.org.name} sur sa page.</p>
+        <p className={styles.stageTitle}>{t("endedTitle")}</p>
+        <p className={styles.stageText}>{t("endedText", { name: live.org.name })}</p>
         <Link href={orgHref} className="btn btn-soft">
-          <Icon name="church" size={18} /> Voir l&apos;église
+          <Icon name="church" size={18} /> {t("seeChurch")}
         </Link>
       </div>
     );
   } else if (live.status === "SCHEDULED") {
-    const when = mounted ? formatLiveDate(live.scheduledAt, now) : "";
+    const when = mounted ? formatLiveDate(live.scheduledAt, now, locale) : "";
     stage = (
       <div className={styles.stage} style={bg}>
         <Avatar src={live.org.logoUrl} name={live.org.acronym ?? live.org.name} size={72} />
-        <p className={styles.stageTitle}>{when ? `Le live commence ${when}` : "Ce live commence bientôt"}</p>
-        <p className={styles.stageText}>Restez sur cette page : le direct apparaîtra tout seul dès qu&apos;il commence.</p>
+        <p className={styles.stageTitle}>{when ? t("startsAt", { when }) : t("startsSoon")}</p>
+        <p className={styles.stageText}>{t("stayHere")}</p>
         <LiveAlertButton orgId={live.org.id} orgName={live.org.name} />
       </div>
     );
@@ -51,7 +54,7 @@ export function LiveView({ initial }: { initial: LivePublic }) {
       <div className={styles.player}>
         <iframe
           src={embed}
-          title={`${live.title} · en direct sur ${platform}`}
+          title={t("iframeTitle", { title: live.title, platform })}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
@@ -62,11 +65,11 @@ export function LiveView({ initial }: { initial: LivePublic }) {
     stage = (
       <div className={styles.stage} style={bg}>
         <Icon name={PLATFORM_ICON[live.platform]} size={44} />
-        <p className={styles.stageTitle}>Ce live est diffusé sur {platform}</p>
-        <p className={styles.stageText}>Il s&apos;ouvre dans {platform}, dans un nouvel onglet.</p>
+        <p className={styles.stageTitle}>{t("streamedOn", { platform })}</p>
+        <p className={styles.stageText}>{t("opensIn", { platform })}</p>
         {external ? (
           <a href={external} target="_blank" rel="noopener noreferrer" className="btn btn-soft">
-            <Icon name="external" size={18} /> Rejoindre le live sur {platform}
+            <Icon name="external" size={18} /> {t("joinOn", { platform })}
           </a>
         ) : null}
       </div>
@@ -75,10 +78,16 @@ export function LiveView({ initial }: { initial: LivePublic }) {
 
   const statusText =
     live.status === "LIVE"
-      ? `En direct sur ${platform}${live.startedAt && mounted ? ` · a commencé ${formatRelative(live.startedAt, now)}` : ""}`
+      ? live.startedAt && mounted
+        ? t("statusLiveSince", { platform, since: formatRelative(live.startedAt, now, locale) })
+        : t("liveOn", { platform })
       : live.status === "SCHEDULED"
-        ? `Sur ${platform}${mounted && live.scheduledAt ? ` · prévu ${formatLiveDate(live.scheduledAt, now)}` : ""}`
-        : `Diffusé sur ${platform}${live.endedAt && mounted ? ` · terminé ${formatRelative(live.endedAt, now)}` : ""}`;
+        ? mounted && live.scheduledAt
+          ? t("statusScheduledAt", { platform, when: formatLiveDate(live.scheduledAt, now, locale) })
+          : t("statusOn", { platform })
+        : live.endedAt && mounted
+          ? t("statusEndedAgo", { platform, ago: formatRelative(live.endedAt, now, locale) })
+          : t("statusStreamedOn", { platform });
 
   return (
     <div className={styles.watch}>
@@ -99,12 +108,12 @@ export function LiveView({ initial }: { initial: LivePublic }) {
           </Link>
           <div className={styles.actions}>
             <Link href={`/live/${live.id}/semer`} className="btn btn-primary btn-sm">
-              <Icon name="seed" size={18} /> Semer
+              <Icon name="seed" size={18} /> {t("sow")}
             </Link>
             {live.status !== "SCHEDULED" ? <LiveAlertButton orgId={live.org.id} orgName={live.org.name} /> : null}
             {external && live.status !== "ENDED" && embed ? (
               <a href={external} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm">
-                <Icon name="external" size={18} /> Ouvrir sur {platform}
+                <Icon name="external" size={18} /> {t("openOn", { platform })}
               </a>
             ) : null}
           </div>

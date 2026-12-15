@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { forwardHeaders, isProxyAllowed, serverApiBase } from "@/lib/bff/core";
-import { checkOrigin, forbiddenOrigin, json } from "@/lib/bff/http";
-import { OFFLINE_MESSAGE } from "@/lib/errors";
+import { bffError, checkOrigin, forbiddenOrigin, json } from "@/lib/bff/http";
+import { offlineMessage } from "@/lib/errors";
+import { bffTranslator } from "@/lib/bff/i18n";
 
 /**
  * Relais du navigateur vers l'API (évite le CORS et transmet l'adresse IP du fidèle).
@@ -14,9 +15,9 @@ async function relay(req: NextRequest, ctx: Ctx) {
   const { path } = await ctx.params;
   const joined = path.map(encodeURIComponent).join("/");
   if (!isProxyAllowed(req.method, joined)) {
-    return json({ statusCode: 404, message: "Ce contenu n'est pas disponible." }, 404);
+    return bffError(req, 404, "notAvailable");
   }
-  if (!checkOrigin(req)) return forbiddenOrigin();
+  if (!checkOrigin(req)) return forbiddenOrigin(req);
 
   const target = `${serverApiBase()}/${joined}${req.nextUrl.search}`;
   const hasBody = !["GET", "HEAD"].includes(req.method);
@@ -37,7 +38,7 @@ async function relay(req: NextRequest, ctx: Ctx) {
     if (retry) headers.set("retry-after", retry);
     return new Response(res.status === 204 ? null : res.body, { status: res.status, headers });
   } catch {
-    return json({ statusCode: 503, message: OFFLINE_MESSAGE }, 503);
+    return json({ statusCode: 503, message: offlineMessage(await bffTranslator(req.headers, "Errors")) }, 503);
   }
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { actionLabel, formatCount } from "@/lib/format";
@@ -40,9 +41,11 @@ export function LikeButton({
   dark?: boolean;
 }) {
   const requireAuth = useRequireAuth();
+  const t = useTranslations("Engagement");
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const click = async () => {
-    if (!requireAuth("Connectez-vous pour aimer ce message et le retrouver dans vos favoris.")) return;
+    if (!requireAuth(t("likeLogin"))) return;
     if (busy) return;
     const next = !liked;
     onChange?.(next, Math.max(0, count + (next ? 1 : -1)));
@@ -54,7 +57,7 @@ export function LikeButton({
       });
       onChange?.(r.likedByMe, r.likeCount);
       if (getPlayerState().current?.id === teachingId) patchCurrent({ likedByMe: r.likedByMe, likeCount: r.likeCount });
-      if (r.likedByMe) toast("Ajouté à vos favoris");
+      if (r.likedByMe) toast(t("addedToFavorites"));
     } catch (e) {
       onChange?.(liked, count);
       toast(messageOf(e));
@@ -62,14 +65,14 @@ export function LikeButton({
       setBusy(false);
     }
   };
-  const label = actionLabel("J’aime", count, "J’aime", "J’aime");
+  const label = actionLabel(t("like"), count, t("likeOne"), t("likeMany"), locale);
   return (
     <button
       type="button"
       className={`${styles.action} ${dark ? styles.dark : ""}`}
       aria-pressed={liked}
       aria-label={label}
-      title={liked ? "Je n’aime plus" : "J’aime"}
+      title={liked ? t("unlike") : t("like")}
       onClick={click}
     >
       <Icon name="heart" filled={liked} size={20} className={liked ? styles.liked : undefined} />
@@ -80,7 +83,8 @@ export function LikeButton({
 
 /** Compteur visible d'une pastille (masqué à 0 : l'icône seule suffit). */
 export function CountText({ n }: { n: number | null | undefined }) {
-  return n && n > 0 ? <span aria-hidden="true">{formatCount(n)}</span> : null;
+  const locale = useLocale();
+  return n && n > 0 ? <span aria-hidden="true">{formatCount(n, locale)}</span> : null;
 }
 
 export function FollowButton({
@@ -97,6 +101,7 @@ export function FollowButton({
   small?: boolean;
 }) {
   const requireAuth = useRequireAuth();
+  const t = useTranslations("Engagement");
   const [state, setState] = useState(followed);
   const [seen, setSeen] = useState(followed);
   if (followed !== seen) {
@@ -104,7 +109,7 @@ export function FollowButton({
     setState(followed);
   }
   const click = async () => {
-    if (!requireAuth("Connectez-vous pour suivre et ne manquer aucun nouveau message.")) return;
+    if (!requireAuth(t("followLogin"))) return;
     const next = !state;
     setState(next);
     try {
@@ -123,10 +128,10 @@ export function FollowButton({
     <button type="button" className={`btn ${state ? "btn-soft" : "btn-dark"} ${small ? "btn-sm" : ""}`} aria-pressed={state} onClick={click}>
       {state ? (
         <>
-          <Icon name="check" size={16} /> Abonné
+          <Icon name="check" size={16} /> {t("following")}
         </>
       ) : (
-        "Suivre"
+        t("follow")
       )}
     </button>
   );
@@ -149,6 +154,8 @@ export function ShareButton({
   onShared?: () => void;
   dark?: boolean;
 }) {
+  const t = useTranslations("Engagement");
+  const locale = useLocale();
   const fallback = `${SITE_URL}/t/${teachingId}`;
   const link = async (channel: "WHATSAPP" | "FACEBOOK" | "COPY" | "OTHER") => {
     try {
@@ -162,7 +169,7 @@ export function ShareButton({
       return fallback;
     }
   };
-  const text = `Écoutez « ${title} » sur Eclesify`;
+  const text = t("shareText", { title });
   const native = async () => {
     const url = await link("OTHER");
     try {
@@ -175,9 +182,9 @@ export function ShareButton({
     const url = await link("COPY");
     try {
       await navigator.clipboard.writeText(url);
-      toast("Lien copié. Collez-le où vous voulez !");
+      toast(t("linkCopied"));
     } catch {
-      window.prompt("Copiez ce lien :", url);
+      window.prompt(t("copyPrompt"), url);
     }
   };
   const open = async (channel: "WHATSAPP" | "FACEBOOK") => {
@@ -194,8 +201,8 @@ export function ShareButton({
   const canNative = typeof navigator !== "undefined" && typeof navigator.share === "function";
   return (
     <Popover
-      label={actionLabel("Partager", count, "partage", "partages")}
-      title="Partager"
+      label={actionLabel(t("share"), count, t("shareOne"), t("shareMany"), locale)}
+      title={t("share")}
       up={false}
       align="left"
       button={
@@ -207,7 +214,7 @@ export function ShareButton({
     >
       {(close) => (
         <>
-          <p className={styles.popTitle}>Partager ce message</p>
+          <p className={styles.popTitle}>{t("shareTitle")}</p>
           <button type="button" className={styles.popItem} onClick={() => (close(), void open("WHATSAPP"))}>
             <Icon name="whatsapp" size={18} /> WhatsApp
           </button>
@@ -215,11 +222,11 @@ export function ShareButton({
             <Icon name="globe" size={18} /> Facebook
           </button>
           <button type="button" className={styles.popItem} onClick={() => (close(), void copy())}>
-            <Icon name="link" size={18} /> Copier le lien
+            <Icon name="link" size={18} /> {t("copyLink")}
           </button>
           {canNative ? (
             <button type="button" className={styles.popItem} onClick={() => (close(), void native())}>
-              <Icon name="share" size={18} /> Autres applications
+              <Icon name="share" size={18} /> {t("otherApps")}
             </button>
           ) : null}
         </>

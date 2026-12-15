@@ -1,6 +1,7 @@
 /** Petites aides pour les route handlers du BFF (Next). */
 import { NextResponse, type NextRequest } from "next/server";
-import { GENERIC_MESSAGE, OFFLINE_MESSAGE } from "../errors";
+import { genericMessage, offlineMessage } from "../errors";
+import { bffTranslator } from "./i18n";
 import {
   forwardHeaders,
   hintCookieOptions,
@@ -17,8 +18,15 @@ export function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
-export function forbiddenOrigin() {
-  return json({ statusCode: 403, message: "Cette action doit être faite depuis le site Eclesify." }, 403);
+export async function forbiddenOrigin(req: NextRequest) {
+  const t = await bffTranslator(req.headers, "Bff");
+  return json({ statusCode: 403, message: t("wrongOrigin") }, 403);
+}
+
+/** Réponse d'erreur du BFF avec un message de l'espace « Bff », dans la langue de la requête. */
+export async function bffError(req: NextRequest, status: number, key: string) {
+  const t = await bffTranslator(req.headers, "Bff");
+  return json({ statusCode: status, message: t(key) }, status);
 }
 
 export function checkOrigin(req: NextRequest): boolean {
@@ -46,11 +54,11 @@ export async function callApi(
     try {
       data = text ? JSON.parse(text) : null;
     } catch {
-      data = { message: res.ok ? undefined : GENERIC_MESSAGE };
+      data = { message: res.ok ? undefined : genericMessage(await bffTranslator(req.headers, "Errors")) };
     }
     return { status: res.status, data };
   } catch {
-    return { status: 503, data: { statusCode: 503, message: OFFLINE_MESSAGE } };
+    return { status: 503, data: { statusCode: 503, message: offlineMessage(await bffTranslator(req.headers, "Errors")) } };
   }
 }
 

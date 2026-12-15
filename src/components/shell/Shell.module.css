@@ -288,6 +288,21 @@
   color: var(--label2);
   margin-bottom: 4px;
 }
+.sideLang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 10px;
+}
+.sideLangLabel {
+  font-size: 13px;
+  color: var(--label2);
+}
+/* Sélecteur du rail : seulement en mode « mini » (voir plus bas) */
+.railLang {
+  display: none;
+}
 .sideLegal {
   display: flex;
   flex-wrap: wrap;
@@ -331,6 +346,16 @@
   :global(:root[data-sidebar="mini"]) .railSearch {
     display: flex !important;
     margin-bottom: 1px;
+  }
+  :global(:root[data-sidebar="mini"]) .railLang {
+    display: flex;
+    justify-content: center;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  :global(:root[data-sidebar="mini"]) .railLang > * {
+    flex-direction: column;
+    border-radius: 14px;
   }
   :global(:root[data-sidebar="mini"]) .sideGroup {
     margin-top: 12px;

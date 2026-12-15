@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Locale } from "@/i18n/config";
+import { translatorFor } from "@/i18n/runtime";
+import { MESSAGES, setTestLocale } from "@/test/intl";
 import {
   alertOrgIds,
   applyEventToLive,
@@ -6,7 +9,7 @@ import {
   currentLiveOf,
   formatLiveDate,
   isLiveId,
-  liveStatusLabel,
+  liveStatus,
   notificationContent,
   realtimeOrigin,
   safeEmbedUrl,
@@ -130,10 +133,15 @@ describe("messages Socket.IO", () => {
 });
 
 describe("dates et statuts", () => {
+  /** Libellé affiché par les cartes : `Lives.status.<clé>` traduit. */
+  const statusLabel = (l: Pick<LivePublic, "status" | "scheduledAt">, locale: Locale = "fr") => {
+    const st = liveStatus(l, NOW, locale);
+    return translatorFor(MESSAGES[locale], locale, "Lives")(`status.${st.key}`, { when: st.when });
+  };
   const at = (d: number, h: number, m = 0) => new Date(2026, 11, d, h, m).toISOString();
 
   it("formate la date prévue en heure locale", () => {
-    expect(formatLiveDate(at(14, 18, 30), NOW)).toBe("aujourd'hui 18 h 30");
+    expect(formatLiveDate(at(14, 18, 30), NOW)).toBe("aujourd’hui 18 h 30");
     expect(formatLiveDate(at(15, 9), NOW)).toBe("demain 9 h");
     expect(formatLiveDate(at(19, 10), NOW)).toBe("sam. 19 déc. 10 h");
     expect(formatLiveDate(new Date(2027, 0, 3, 10).toISOString(), NOW)).toBe("3 janv. 2027 10 h");
@@ -142,10 +150,25 @@ describe("dates et statuts", () => {
   });
 
   it("donne un libellé de statut doux", () => {
-    expect(liveStatusLabel({ status: "LIVE", scheduledAt: null }, NOW)).toBe("En direct");
-    expect(liveStatusLabel({ status: "SCHEDULED", scheduledAt: at(15, 9) }, NOW)).toBe("Programmé · demain 9 h");
-    expect(liveStatusLabel({ status: "SCHEDULED", scheduledAt: null }, NOW)).toBe("Programmé");
-    expect(liveStatusLabel({ status: "ENDED", scheduledAt: null }, NOW)).toBe("Terminé");
+    expect(statusLabel({ status: "LIVE", scheduledAt: null })).toBe("En direct");
+    expect(statusLabel({ status: "SCHEDULED", scheduledAt: at(15, 9) })).toBe("Programmé · demain 9 h");
+    expect(statusLabel({ status: "SCHEDULED", scheduledAt: null })).toBe("Programmé");
+    expect(statusLabel({ status: "ENDED", scheduledAt: null })).toBe("Terminé");
+  });
+
+  it("en anglais : dates Intl et statuts traduits", () => {
+    expect(formatLiveDate(at(14, 18, 30), NOW, "en")).toBe("today 6:30 PM");
+    expect(formatLiveDate(at(15, 9), NOW, "en")).toBe("tomorrow 9 AM");
+    expect(formatLiveDate(at(19, 10), NOW, "en")).toBe("Sat, Dec 19 10 AM");
+    expect(formatLiveDate(new Date(2027, 0, 3, 10).toISOString(), NOW, "en")).toBe("Jan 3, 2027 10 AM");
+    expect(statusLabel({ status: "LIVE", scheduledAt: null }, "en")).toBe("Live");
+    expect(statusLabel({ status: "SCHEDULED", scheduledAt: at(15, 9) }, "en")).toBe("Scheduled · tomorrow 9 AM");
+    expect(statusLabel({ status: "ENDED", scheduledAt: null }, "en")).toBe("Ended");
+  });
+
+  it("notification dans la langue de l'interface", () => {
+    setTestLocale("en");
+    expect(notificationContent(live({ id: "n2", title: "Praise service" })).title).toBe("Église Grâce is live");
   });
 });
 
@@ -210,6 +233,6 @@ describe("liens et lecteur", () => {
 
   it("prépare la semence pendant un live, au bénéfice de son église", () => {
     const t = liveSeedTarget(live({ id: "s" }));
-    expect(t).toMatchObject({ orgName: "Église Grâce", kicker: "Semer pendant ce live", backHref: "/live/s" });
+    expect(t).toMatchObject({ orgName: "Église Grâce", kicker: "kickerLiveNow", backLabel: "backLiveNow", backHref: "/live/s" });
   });
 });

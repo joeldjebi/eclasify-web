@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Avatar } from "@/components/Cover";
 import { Icon } from "@/components/Icon";
 import { getCountries, getOrganization, getOrganizations, getPreachers } from "@/lib/api-server";
-import { plural } from "@/lib/format";
+import { getLocale, getTranslations } from "next-intl/server";
+import { formatCount } from "@/lib/format";
+import type { Locale } from "@/i18n/config";
 import { PRO_URL } from "@/lib/config";
 import type { OrganizationCard, PreacherCard } from "@/lib/types";
 import { buildCommunity, mainCity } from "./communityData";
@@ -12,7 +14,6 @@ import styles from "./Landing.module.css";
 const MAX_PAGES = 3;
 const SHOWN = 12;
 
-const num = (n: number) => n.toLocaleString("fr-FR");
 
 async function allPages<T>(load: (page: number) => Promise<{ items: T[]; total: number } | null>) {
   const first = await load(1);
@@ -30,46 +31,47 @@ export async function Community() {
     getCountries(),
   ]);
   if (!orgs || orgs.items.length === 0) return null;
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations("Community");
+  const tc = await getTranslations("Common");
+  const num = (n: number) => n.toLocaleString(locale === "en" ? "en-US" : "fr-FR");
 
-  const draft = buildCommunity({ orgs: orgs.items, orgTotal: orgs.total, preachers: preachers?.items ?? [], preacherTotal: preachers?.total, countries, maxChurches: SHOWN, maxPreachers: SHOWN });
+  const draft = buildCommunity({ orgs: orgs.items, orgTotal: orgs.total, preachers: preachers?.items ?? [], preacherTotal: preachers?.total, countries, maxChurches: SHOWN, maxPreachers: SHOWN, locale });
   // Ville du siège, pour les églises affichées seulement (fiches publiques mises en cache)
   const details = await Promise.all(draft.churches.map((c) => getOrganization(c.org.slug)));
   const cities = Object.fromEntries(details.flatMap((d) => (d ? [[d.id, mainCity(d.branches)]] : [])));
-  const data = buildCommunity({ orgs: orgs.items, orgTotal: orgs.total, preachers: preachers?.items ?? [], preacherTotal: preachers?.total, countries, cities, maxChurches: SHOWN, maxPreachers: SHOWN });
+  const data = buildCommunity({ orgs: orgs.items, orgTotal: orgs.total, preachers: preachers?.items ?? [], preacherTotal: preachers?.total, countries, cities, maxChurches: SHOWN, maxPreachers: SHOWN, locale });
 
   return (
     <section id="communaute" className={styles.block} aria-labelledby="communaute-title">
       <div className={styles.head}>
-        <p className={styles.kicker}>Communauté</p>
+        <p className={styles.kicker}>{t("kicker")}</p>
         <h2 id="communaute-title" className={styles.h2}>
-          Ils sont déjà sur Eclesify
+          {t("title")}
         </h2>
-        <p className={styles.lead}>
-          Chaque église est vérifiée avant de publier. Rejoignez les communautés qui partagent déjà leurs prédications
-          {data.countries.length > 1 ? " d'un pays à l'autre" : ""}.
-        </p>
+        <p className={styles.lead}>{data.countries.length > 1 ? t("leadCountries") : t("lead")}</p>
       </div>
 
       {data.showStats ? (
         <dl className={styles.stats}>
           <div>
-            <dt>{data.churchCount > 1 ? "églises vérifiées" : "église vérifiée"}</dt>
+            <dt>{t("statChurches", { count: data.churchCount })}</dt>
             <dd>{num(data.churchCount)}</dd>
           </div>
           {data.preacherCount > 0 ? (
             <div>
-              <dt>{data.preacherCount > 1 ? "pasteurs" : "pasteur"}</dt>
+              <dt>{t("statPreachers", { count: data.preacherCount })}</dt>
               <dd>{num(data.preacherCount)}</dd>
             </div>
           ) : null}
           <div>
-            <dt>pays</dt>
+            <dt>{t("statCountries", { count: data.countries.length })}</dt>
             <dd>{data.countries.length}</dd>
           </div>
         </dl>
       ) : null}
 
-      <h3 className={styles.h3}>Églises vérifiées</h3>
+      <h3 className={styles.h3}>{t("verifiedChurches")}</h3>
       <ul className={styles.churches}>
         {data.churches.map(({ org, city, country }) => (
           <li key={org.id}>
@@ -79,7 +81,7 @@ export async function Community() {
               </span>
               <span className={styles.churchName}>
                 {org.name}
-                <Icon name="verified" size={14} filled className={styles.verified} title="Église vérifiée" />
+                <Icon name="verified" size={14} filled className={styles.verified} title={t("verifiedChurch")} />
               </span>
               {city || country ? (
                 <span className={styles.place}>
@@ -94,14 +96,14 @@ export async function Community() {
       {data.churchCount > data.churches.length ? (
         <p className={styles.more}>
           <Link href="/explorer#eglises" className="section-link">
-            Voir les {num(data.churchCount)} églises
+            {t("seeAllChurches", { n: num(data.churchCount) })}
           </Link>
         </p>
       ) : null}
 
       {data.preachers.length > 0 ? (
         <>
-          <h3 className={styles.h3}>Leurs pasteurs</h3>
+          <h3 className={styles.h3}>{t("theirPastors")}</h3>
           <ul className={styles.preachers}>
             {data.preachers.map((p) => {
               const church = p.churches.find((c) => c.verified !== false) ?? p.churches[0];
@@ -121,7 +123,7 @@ export async function Community() {
 
       {data.countries.length > 0 ? (
         <>
-          <h3 className={styles.h3}>{data.countries.length > 1 ? "Pays représentés" : "Pays représenté"}</h3>
+          <h3 className={styles.h3}>{t("countriesTitle", { count: data.countries.length })}</h3>
           <ul className={styles.countries}>
             {data.countries.map((c) => (
               <li key={c.iso2} className={styles.country}>
@@ -130,7 +132,7 @@ export async function Community() {
                 </span>
                 <span>
                   <strong>{c.name}</strong>
-                  <span className={styles.place}>{plural(c.churches, "église", "églises")}</span>
+                  <span className={styles.place}>{tc("churches", { count: c.churches, n: formatCount(c.churches, locale) })}</span>
                 </span>
               </li>
             ))}
@@ -140,11 +142,11 @@ export async function Community() {
 
       <div className={styles.joinBand}>
         <p>
-          <strong>Votre église n&apos;y est pas encore ?</strong>
-          <span>Inscrivez-la avec ses branches : elle rejoint la communauté après vérification.</span>
+          <strong>{t("joinTitle")}</strong>
+          <span>{t("joinText")}</span>
         </p>
         <a href={PRO_URL} className="btn btn-primary">
-          Inscrire mon église
+          {t("register")}
         </a>
       </div>
     </section>

@@ -32,6 +32,18 @@
   align-items: center;
   gap: 8px;
 }
+/* Sélecteur de langue : discret dans l'en-tête (masqué sur petit écran, il reste dans le pied de page) */
+.headerLang {
+  margin-right: 4px;
+}
+.footerLang {
+  align-self: flex-start;
+}
+@media (max-width: 560px) {
+  .headerLang {
+    display: none;
+  }
+}
 .footer {
   border-top: 1px solid var(--sep);
   margin-top: 40px;

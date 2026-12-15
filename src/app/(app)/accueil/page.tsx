@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { HomeFeed } from "@/components/feed/HomeFeed";
 import { FEED_PAGE_SIZE } from "@/lib/layout";
 import { getFeatured, getFeaturedTestimonies, getLives, getNeeds, getOrganizations, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
@@ -7,11 +8,10 @@ import { ROW_MAX } from "@/lib/rows";
 
 export const revalidate = 120;
 
-export const metadata: Metadata = {
-  title: "Accueil",
-  description: "Des messages qui touchent des vies : témoignages de fidèles, messages pour ce que vous vivez, nouveautés de vos églises.",
-  alternates: { canonical: "/accueil" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("HomeFeed");
+  return { title: t("title"), description: t("metaDescription"), alternates: { canonical: "/accueil" } };
+}
 
 /** Graine de l'ordre aléatoire : stable dans la journée (cache partagé), reprise par le défilement infini. */
 function daySeed(now: Date) {

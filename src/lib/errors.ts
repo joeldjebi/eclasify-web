@@ -1,8 +1,9 @@
 /**
  * Messages d'erreur rassurants (règle du propriétaire : jamais de message rouge ni technique).
- * L'API renvoie déjà `message` en français lisible ; on le garde pour les erreurs « métier »
- * (4xx) et on le remplace par une phrase générique pour tout le reste.
+ * L'API renvoie déjà `message` lisible dans la langue demandée ; on le garde pour les erreurs
+ * « métier » (4xx) et on le remplace par une phrase générique pour tout le reste.
  */
+import { rt, type Translate } from "@/i18n/runtime";
 
 export interface ApiErrorBody {
   statusCode?: number;
@@ -31,31 +32,36 @@ export class ApiError extends Error {
   }
 }
 
-export const OFFLINE_MESSAGE =
-  "Connexion instable : vérifiez votre réseau, nous réessayons dès que possible.";
-export const GENERIC_MESSAGE =
-  "Un petit contretemps de notre côté. Réessayez dans un instant.";
-export const SESSION_MESSAGE = "Votre session a pris fin : reconnectez-vous pour continuer.";
+/** Traduction des messages d'erreur : `rt` (navigateur), ou un traducteur explicite (serveur, espace « Errors »). */
+function tr(t: Translate | undefined, key: string, values?: Record<string, string | number>): string {
+  return t ? t(key, values) : rt(`Errors.${key}`, values);
+}
+
+export const offlineMessage = (t?: Translate) => tr(t, "offline");
+export const genericMessage = (t?: Translate) => tr(t, "generic");
+export const sessionMessage = (t?: Translate) => tr(t, "session");
 
 /** Mots qui trahissent un message technique, à ne jamais afficher. */
 const TECHNICAL = /(prisma|exception|stack|undefined|null|sql|econn|internal server|typeerror|\bat\s+\w+\.)/i;
 
-export function friendlyMessage(status: number, body: ApiErrorBody | null | undefined): string {
+/**
+ * L'API renvoie ses messages « métier » dans la langue de la requête (en-tête Accept-Language
+ * posé par le BFF) : on les garde tels quels pour les 4xx.
+ */
+export function friendlyMessage(status: number, body: ApiErrorBody | null | undefined, t?: Translate): string {
   const raw = Array.isArray(body?.message) ? body?.message[0] : body?.message;
-  if (status === 0) return OFFLINE_MESSAGE;
-  if (status === 401) return SESSION_MESSAGE;
+  if (status === 0) return offlineMessage(t);
+  if (status === 401) return sessionMessage(t);
   if (status === 429) {
     const wait = typeof body?.retryAfterSec === "number" ? body.retryAfterSec : undefined;
-    return wait
-      ? `Patientez ${formatWait(wait)} avant de réessayer.`
-      : "Beaucoup de demandes en peu de temps : patientez un instant avant de réessayer.";
+    return wait ? tr(t, "waitBeforeRetry", { wait: formatWait(wait) }) : tr(t, "tooManyRequests");
   }
-  if (status >= 500) return GENERIC_MESSAGE;
-  if (status === 404) return raw && !TECHNICAL.test(raw) ? raw : "Ce contenu n'est plus disponible.";
+  if (status >= 500) return genericMessage(t);
+  if (status === 404) return raw && !TECHNICAL.test(raw) ? raw : tr(t, "notFound");
   if (typeof raw === "string" && raw.trim() && raw.length <= 240 && !TECHNICAL.test(raw)) {
     return raw.trim();
   }
-  return "Cette action n'a pas pu aboutir. Vérifiez les informations et réessayez.";
+  return tr(t, "actionFailed");
 }
 
 export function formatWait(sec: number): string {
@@ -68,6 +74,6 @@ export function formatWait(sec: number): string {
 /** Message à afficher pour n'importe quelle erreur attrapée. */
 export function messageOf(err: unknown): string {
   if (err instanceof ApiError) return err.message;
-  if (err instanceof TypeError) return OFFLINE_MESSAGE; // fetch hors ligne
-  return GENERIC_MESSAGE;
+  if (err instanceof TypeError) return offlineMessage(); // fetch hors ligne
+  return genericMessage();
 }

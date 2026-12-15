@@ -1,13 +1,13 @@
 import type { NextRequest } from "next/server";
 import { rotateOnce, serverApiBase, forwardHeaders, type TokenPair } from "@/lib/bff/core";
 import { ApiError } from "@/lib/errors";
-import { checkOrigin, clearSessionCookies, forbiddenOrigin, json, readRefreshCookie, setSessionCookies } from "@/lib/bff/http";
+import { bffError, checkOrigin, clearSessionCookies, forbiddenOrigin, json, readRefreshCookie, setSessionCookies } from "@/lib/bff/http";
 
 /** Renouveler le jeton d'accès à partir du cookie httpOnly (rotation du refresh token). */
 export async function POST(req: NextRequest) {
-  if (!checkOrigin(req)) return forbiddenOrigin();
+  if (!checkOrigin(req)) return forbiddenOrigin(req);
   const token = readRefreshCookie(req);
-  if (!token) return json({ statusCode: 401, message: "Aucune session ouverte." }, 401);
+  if (!token) return bffError(req, 401, "noSession");
 
   try {
     const pair = await rotateOnce(token, async (t) => {
@@ -29,10 +29,10 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     // Session révoquée ou expirée : on efface les cookies. API injoignable : on les garde.
     if (err instanceof ApiError && (err.status === 401 || err.status === 400 || err.status === 403)) {
-      const res = json({ statusCode: 401, message: "Votre session a pris fin : reconnectez-vous." }, 401);
+      const res = await bffError(req, 401, "sessionEnded");
       clearSessionCookies(res, req);
       return res;
     }
-    return json({ statusCode: 503, message: "Connexion instable, nous réessayons bientôt." }, 503);
+    return bffError(req, 503, "unstable");
   }
 }

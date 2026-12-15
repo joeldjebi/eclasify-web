@@ -1,5 +1,8 @@
 "use client";
+import { useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { accountLocaleToApply, writeLocaleCookie } from "@/lib/client/locale";
 import { init, mergeServerHistory, skip, toggle, toggleMute, getPlayerState } from "@/lib/client/player";
 import { api, bootstrapSession } from "@/lib/client/session";
 import { useSession } from "@/lib/client/hooks";
@@ -17,6 +20,8 @@ function isTypingTarget(t: EventTarget | null): boolean {
 export function Providers({ children }: { children: React.ReactNode }) {
   const session = useSession();
   const merged = useRef(false);
+  const locale = useLocale();
+  const router = useRouter();
 
   useEffect(() => {
     init();
@@ -31,6 +36,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
       .then((h) => mergeServerHistory(h.items))
       .catch(() => undefined);
   }, [session.status]);
+
+  // À la connexion : reprendre la langue du compte si elle existe (cookie + nouveau rendu traduit)
+  const accountLocale = accountLocaleToApply(session.me, locale);
+  const appliedLocale = useRef<string | null>(null);
+  useEffect(() => {
+    // Une seule fois par langue (pas de boucle si le cookie est refusé par le navigateur)
+    if (!accountLocale || appliedLocale.current === accountLocale) return;
+    appliedLocale.current = accountLocale;
+    writeLocaleCookie(accountLocale);
+    router.refresh();
+  }, [accountLocale, router]);
 
   // Raccourcis : Espace / K = lecture-pause, ← → (J / L) = ∓15 s, M = muet
   useEffect(() => {

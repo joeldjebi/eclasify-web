@@ -90,3 +90,14 @@
 :global(:root[data-theme="dark"]) .card {
   box-shadow: none;
 }
+
+/* Ligne « Langue » sous l'apparence */
+.langRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid var(--sep);
+}

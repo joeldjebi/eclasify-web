@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { closeDrawer, useSidebar } from "@/lib/client/sidebar";
@@ -18,6 +19,7 @@ export const isWatchPath = (pathname: string) => pathname.startsWith("/t/");
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const t = useTranslations("AppShell");
   const sb = useSidebar();
 
   // Le tiroir se ferme à chaque navigation et avec Échap
@@ -34,11 +36,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.shell} data-layout="browse" data-page={isWatchPath(pathname) ? "watch" : undefined} data-drawer={sb.drawerOpen ? "open" : "closed"}>
       <a href="#contenu" className="skip-link">
-        Aller au contenu
+        {t("skipToContent")}
       </a>
       <TopBar />
       <Sidebar />
-      <button type="button" className={styles.scrim} aria-label="Fermer le menu" tabIndex={-1} onClick={closeDrawer} />
+      <button type="button" className={styles.scrim} aria-label={t("closeMenu")} tabIndex={-1} onClick={closeDrawer} />
       <div className={styles.main}>
         <main id="contenu" className={styles.content} tabIndex={-1}>
           {children}

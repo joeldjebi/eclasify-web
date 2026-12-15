@@ -3,7 +3,7 @@ import { callApi, checkOrigin, clearSessionCookies, forbiddenOrigin, json, readR
 
 /** Se déconnecter : révoque le refresh token côté API et efface les cookies. */
 export async function POST(req: NextRequest) {
-  if (!checkOrigin(req)) return forbiddenOrigin();
+  if (!checkOrigin(req)) return forbiddenOrigin(req);
   const token = readRefreshCookie(req);
   if (token) await callApi(req, "auth/logout", { method: "POST", body: { refreshToken: token } });
   const res = json({ ok: true });

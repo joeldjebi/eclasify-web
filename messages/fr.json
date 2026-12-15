@@ -1,0 +1,1009 @@
+{
+  "Common": {
+    "appName": "Eclesify",
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bonjour",
+      "evening": "Bonsoir"
+    },
+    "seriesType": {
+      "series": "Série",
+      "podcast": "Podcast"
+    },
+    "mediaKind": {
+      "AUDIO": "Audio",
+      "VIDEO": "Vidéo"
+    },
+    "listens": "{count, plural, =0 {} one {{n} écoute} other {{n} écoutes}}",
+    "messages": "{count, plural, one {{n} message} other {{n} messages}}",
+    "episodes": "{count, plural, one {{n} épisode} other {{n} épisodes}}",
+    "followers": "{count, plural, one {{n} abonné} other {{n} abonnés}}",
+    "preachers": "{count, plural, one {{n} pasteur} other {{n} pasteurs}}",
+    "churches": "{count, plural, one {{n} église} other {{n} églises}}",
+    "seeAll": "Tout voir",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "loading": "Chargement…",
+    "play": "Écouter",
+    "pause": "Pause",
+    "share": "Partager",
+    "signIn": "Se connecter",
+    "soon": "Bientôt"
+  },
+  "Metadata": {
+    "tagline": "Les prédications de vos églises, partout avec vous",
+    "description": "Écoutez et regardez les prédications de vos églises d'Afrique francophone : enseignements audio et vidéo, séries, lives et pasteurs, même avec peu de data.",
+    "skipToContent": "Aller au contenu"
+  },
+  "Errors": {
+    "offline": "Connexion instable : vérifiez votre réseau, nous réessayons dès que possible.",
+    "generic": "Un petit contretemps de notre côté. Réessayez dans un instant.",
+    "session": "Votre session a pris fin : reconnectez-vous pour continuer.",
+    "waitBeforeRetry": "Patientez {wait} avant de réessayer.",
+    "tooManyRequests": "Beaucoup de demandes en peu de temps : patientez un instant avant de réessayer.",
+    "notFound": "Ce contenu n'est plus disponible.",
+    "actionFailed": "Cette action n'a pas pu aboutir. Vérifiez les informations et réessayez.",
+    "signInRequired": "Connectez-vous pour continuer."
+  },
+  "Bff": {
+    "wrongOrigin": "Cette action doit être faite depuis le site Eclesify.",
+    "notAvailable": "Ce contenu n'est pas disponible.",
+    "missingPhone": "Saisissez votre numéro de téléphone.",
+    "missingCode": "Saisissez le code reçu par SMS.",
+    "wrongCode": "Ce code ne correspond pas ou a expiré. Vérifiez-le ou demandez-en un nouveau.",
+    "noSession": "Aucune session ouverte.",
+    "sessionEnded": "Votre session a pris fin : reconnectez-vous.",
+    "unstable": "Connexion instable, nous réessayons bientôt."
+  },
+  "LanguageSwitcher": {
+    "label": "Langue",
+    "choose": "Choisir la langue",
+    "fr": "Français",
+    "en": "English",
+    "short": {
+      "fr": "FR",
+      "en": "EN"
+    },
+    "saveFailed": "Langue changée sur cet appareil ; votre compte la retiendra à la prochaine connexion."
+  },
+  "ContentLanguage": {
+    "badge": {
+      "fr": "FR",
+      "en": "EN"
+    },
+    "badgeLabel": {
+      "fr": "En français",
+      "en": "En anglais"
+    },
+    "filterLabel": "Langue des messages",
+    "all": "Toutes les langues",
+    "fr": "Français",
+    "en": "English"
+  },
+  "Landing": {
+    "metaDescription": "Eclesify réunit les prédications audio et vidéo des églises d'Afrique francophone : séries, lives, pasteurs et branches. Audio léger, écoute hors connexion, en français.",
+    "hero": {
+      "kicker": "Pour les églises d'Afrique francophone",
+      "lead": "Eclesify réunit les prédications audio et vidéo, les séries et les lives de vos églises et de leurs branches. Écoutez partout, même avec peu de data.",
+      "listen": "Écouter sur le web",
+      "register": "Inscrire mon église",
+      "note": "Gratuit · Sans compte pour écouter · Téléphone et ordinateur"
+    },
+    "why": {
+      "kicker": "Pourquoi Eclesify",
+      "title": "La Parole, accessible à tous",
+      "lead": "Beaucoup de messages restent dans la salle du culte ou se perdent dans les groupes WhatsApp. Eclesify les rassemble au même endroit, pensé pour les réalités de l'Afrique francophone.",
+      "data": {
+        "title": "Pensé pour la data chère",
+        "text": "Audio léger, environ 30 Mo par heure. Les vidéos ne démarrent jamais seules et s'écoutent en audio seul."
+      },
+      "offline": {
+        "title": "Même sans connexion",
+        "text": "Téléchargez les messages dans l'application et écoutez-les hors ligne, au bureau comme en voyage."
+      },
+      "branches": {
+        "title": "Une église, toutes ses branches",
+        "text": "Le siège et chaque branche publient sur une même page vérifiée, avec leurs pasteurs, séries et lives."
+      },
+      "africa": {
+        "title": "En français, pour l'Afrique",
+        "text": "Connexion par numéro de téléphone, mobile money, et la diaspora reste reliée à son église d'origine."
+      }
+    },
+    "how": {
+      "kicker": "Comment ça marche",
+      "title": "Une plateforme, deux usages",
+      "believersTitle": "Pour les fidèles",
+      "churchesTitle": "Pour les églises",
+      "believers": {
+        "listen": "Écoutez prédications, séries et lives, et reprenez là où vous vous étiez arrêté.",
+        "follow": "Suivez vos pasteurs et vos églises pour ne manquer aucun message.",
+        "testify": "Témoignez de ce qu'un message a changé dans votre vie.",
+        "share": "Partagez un message en un geste sur WhatsApp."
+      },
+      "churches": {
+        "publish": "Publiez vos cultes en audio ou en vidéo : nous préparons des versions légères.",
+        "series": "Organisez vos séries et diffusez vos lives.",
+        "manage": "Gérez le siège, les branches et l'équipe depuis un seul espace.",
+        "audience": "Suivez votre audience et les témoignages de vos fidèles."
+      }
+    },
+    "app": {
+      "title": "Emportez vos prédications partout",
+      "lead": "L'application permet d'écouter hors connexion, en téléchargeant en Wi-Fi uniquement si vous le souhaitez."
+    },
+    "faqTitle": "Questions fréquentes"
+  },
+  "Faq": {
+    "free": {
+      "q": "Eclesify est-il gratuit ?",
+      "a": "Oui. Écouter, regarder et suivre vos églises est gratuit. Soutenir votre église reste libre et facultatif."
+    },
+    "account": {
+      "q": "Faut-il un compte pour écouter ?",
+      "a": "Non. Un compte (votre numéro et un code reçu par SMS) sert seulement à retrouver vos abonnements, favoris et reprises de lecture."
+    },
+    "data": {
+      "q": "Est-ce que cela consomme beaucoup de données ?",
+      "a": "Peu : un message d'une heure en audio pèse environ 30 Mo. Les vidéos ne démarrent jamais seules et peuvent s'écouter en audio seul."
+    },
+    "offline": {
+      "q": "Puis-je écouter sans connexion ?",
+      "a": "Oui, avec l'application : téléchargez vos messages, en Wi-Fi si vous le souhaitez, puis écoutez-les hors ligne."
+    },
+    "church": {
+      "q": "Mon église peut-elle publier ses prédications ?",
+      "a": "Oui. Inscrivez-la sur l'espace des églises : après vérification, vos branches et vos pasteurs publient messages, séries et lives."
+    },
+    "abroad": {
+      "q": "Puis-je écouter depuis l'étranger ou sur ordinateur ?",
+      "a": "Oui. Eclesify fonctionne partout, sur téléphone comme sur ordinateur : la diaspora garde le lien avec son église."
+    }
+  },
+  "Community": {
+    "kicker": "Communauté",
+    "title": "Ils sont déjà sur Eclesify",
+    "lead": "Chaque église est vérifiée avant de publier. Rejoignez les communautés qui partagent déjà leurs prédications.",
+    "leadCountries": "Chaque église est vérifiée avant de publier. Rejoignez les communautés qui partagent déjà leurs prédications d'un pays à l'autre.",
+    "statChurches": "{count, plural, one {église vérifiée} other {églises vérifiées}}",
+    "statPreachers": "{count, plural, one {pasteur} other {pasteurs}}",
+    "statCountries": "pays",
+    "verifiedChurches": "Églises vérifiées",
+    "verifiedChurch": "Église vérifiée",
+    "seeAllChurches": "Voir les {n} églises",
+    "theirPastors": "Leurs pasteurs",
+    "countriesTitle": "{count, plural, one {Pays représenté} other {Pays représentés}}",
+    "joinTitle": "Votre église n'y est pas encore ?",
+    "joinText": "Inscrivez-la avec ses branches : elle rejoint la communauté après vérification.",
+    "register": "Inscrire mon église"
+  },
+  "SiteHeader": {
+    "sections": "Sections",
+    "why": "Pourquoi Eclesify",
+    "churches": "Pour les églises",
+    "community": "Ils y sont déjà",
+    "faq": "Questions",
+    "listen": "Écouter sur le web"
+  },
+  "SiteFooter": {
+    "tagline": "Les prédications de vos églises, partout avec vous.",
+    "listen": "Écouter",
+    "home": "Accueil",
+    "explore": "Explorer",
+    "trending": "Tendances",
+    "churches": "Églises",
+    "register": "Inscrire mon église",
+    "churchSpace": "Espace des églises",
+    "legal": "Informations légales",
+    "info": "Informations",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Confidentialité",
+    "language": "Langue",
+    "copy": "© {year} Eclesify · Fait avec soin en Côte d'Ivoire"
+  },
+  "StoreButtons": {
+    "appStoreSmall": "Télécharger sur",
+    "appStore": "l'App Store",
+    "playSmall": "Disponible sur",
+    "play": "Google Play",
+    "soonSmall": "Bientôt sur",
+    "soonLabel": "{store} : bientôt disponible"
+  },
+  "Legal": {
+    "draft": "Cette page est en cours de rédaction. La version définitive sera publiée avant le lancement officiel.",
+    "terms": {
+      "metaTitle": "Conditions d'utilisation",
+      "title": "Conditions générales d'utilisation",
+      "purposeTitle": "Objet",
+      "purpose": "Eclesify permet aux fidèles d'écouter et de regarder les prédications publiées par des églises vérifiées, et de les soutenir par des semences.",
+      "accountTitle": "Compte",
+      "account": "La connexion se fait avec votre numéro de téléphone et un code reçu par SMS. Vous pouvez supprimer votre compte à tout moment depuis votre profil.",
+      "contentTitle": "Contenus",
+      "content": "Les messages restent la propriété des églises qui les publient. Les commentaires doivent rester respectueux ; ils peuvent être signalés et modérés.",
+      "seedsTitle": "Semences",
+      "seeds": "Les paiements sont traités par notre partenaire FineoPay. Les semences sont versées à l'église bénéficiaire."
+    },
+    "privacy": {
+      "metaTitle": "Confidentialité",
+      "title": "Politique de confidentialité",
+      "dataTitle": "Données collectées",
+      "data": "Votre numéro de téléphone (connexion), votre nom et votre photo si vous les ajoutez, vos J'aime, abonnements et positions de lecture (reprise sur vos appareils).",
+      "audienceTitle": "Mesure d'audience",
+      "audience": "Pour compter les écoutes sans les gonfler, nous utilisons un identifiant d'appareil anonyme. Les adresses IP et identifiants ne sont conservés que sous forme d'empreinte chiffrée.",
+      "cookiesTitle": "Cookies",
+      "cookies": "Un cookie technique, protégé, garde votre session ouverte ; un autre retient la langue que vous avez choisie. Aucun cookie publicitaire.",
+      "rightsTitle": "Vos droits",
+      "rights": "Vous pouvez modifier ou supprimer vos informations et supprimer votre compte depuis votre profil."
+    }
+  },
+  "NotFound": {
+    "title": "Cette page n'est plus disponible",
+    "text": "Le message a peut-être été retiré par son église. Beaucoup d'autres vous attendent !",
+    "home": "Retour à l'accueil"
+  },
+  "VideoCard": {
+    "likes": "{count, plural, one {{n} j'aime} other {{n} j'aime}}",
+    "signInToLike": "Connectez-vous pour aimer ce message et le retrouver dans vos favoris.",
+    "addedToFavorites": "Ajouté à vos favoris",
+    "removedFromFavorites": "Retiré de vos favoris",
+    "shareText": "Écoutez « {title} » sur Eclesify",
+    "linkCopied": "Lien copié. Collez-le où vous voulez !",
+    "copyPrompt": "Copiez ce lien :",
+    "moreActions": "Plus d'actions : {title}",
+    "like": "J'aime",
+    "unlike": "Je n'aime plus",
+    "viewPastor": "Voir le pasteur",
+    "viewChurch": "Voir l'église",
+    "viewWho": "Voir {name}",
+    "verified": "Église vérifiée"
+  },
+  "PlayButton": {
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "watch": "Regarder",
+    "listen": "Écouter",
+    "aria": "{action} : {title}"
+  },
+  "Carousel": {
+    "scrollLeft": "Défiler vers la gauche : {label}",
+    "scrollRight": "Défiler vers la droite : {label}"
+  },
+  "SeeAll": {
+    "label": "Voir tout",
+    "ariaLabel": "Voir tout : {label}"
+  },
+  "Pager": {
+    "label": "Pages",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "status": "Page {page} sur {pages}"
+  },
+  "RecentSearches": {
+    "title": "Recherches récentes",
+    "clear": "Effacer"
+  },
+  "EmptyState": {
+    "soonTitle": "Bientôt ici",
+    "soonText": "Les églises publient régulièrement : revenez dans quelques jours."
+  },
+  "NeedsTabs": {
+    "title": "Pour ce que vous vivez",
+    "sub": "Un message pour chaque saison de la vie",
+    "tabsLabel": "Besoins",
+    "slow": "Ces messages prennent un peu de temps à arriver.",
+    "empty": "Pas encore de message pour ce besoin."
+  },
+  "HomeFeed": {
+    "title": "Accueil",
+    "metaDescription": "Des messages qui touchent des vies : témoignages de fidèles, messages pour ce que vous vivez, nouveautés de vos églises.",
+    "filterLabel": "Type de messages",
+    "filters": {
+      "all": "Tout",
+      "mine": "Mes églises"
+    },
+    "shorts": {
+      "title": "Courts messages",
+      "sub": "Une parole en moins de 10 minutes"
+    },
+    "featured": "À la une",
+    "discover": "À découvrir",
+    "recommended": "Recommandé",
+    "resume": "Reprendre la lecture",
+    "themes": "Thèmes",
+    "testimonies": {
+      "title": "Ce message a touché des vies",
+      "sub": "Ce que des fidèles disent avoir reçu"
+    },
+    "followedNew": {
+      "title": "Nouveautés de vos églises",
+      "sub": "Les derniers messages des églises et pasteurs que vous suivez"
+    },
+    "recent": {
+      "title": "Nouveautés",
+      "sub": "Les derniers messages publiés"
+    },
+    "series": "Séries & podcasts",
+    "discoverChurch": {
+      "title": "Découvrir une église",
+      "sub": "Une sélection différente chaque jour"
+    },
+    "trending": {
+      "title": "Tendances",
+      "sub": "Les plus écoutés cette semaine"
+    },
+    "allTitle": {
+      "all": "Tous les messages",
+      "audio": "Messages audio",
+      "video": "Messages vidéo",
+      "mine": "Dans vos églises"
+    },
+    "loadingMessages": "Chargement des messages",
+    "empty": {
+      "mineTitle": "Rien de nouveau dans vos églises",
+      "filterTitle": "Aucun message pour ce filtre",
+      "mineText": "Suivez des églises et des pasteurs depuis Explorer.",
+      "filterText": "Essayez un autre filtre, ou revenez bientôt."
+    },
+    "explore": "Explorer",
+    "slow": "Les messages prennent un peu de temps à arriver."
+  },
+  "Explorer": {
+    "title": "Explorer",
+    "metaDescription": "Thèmes, formats, classements, pasteurs et églises vérifiées : trouvez le message qu’il vous faut.",
+    "intro": "Trouvez un message selon ce que vous vivez, un format, un pasteur ou une église.",
+    "themes": "Thèmes",
+    "formats": "Formats",
+    "rankings": "Classements",
+    "ranking": {
+      "trending": {
+        "label": "Tendances",
+        "text": "Les plus écoutés"
+      },
+      "most_liked": {
+        "label": "Les plus aimés",
+        "text": "Les plus de J'aime"
+      },
+      "most_shared": {
+        "label": "Les plus partagés",
+        "text": "Transmis autour de vous"
+      },
+      "rising": {
+        "label": "En progression",
+        "text": "Ceux qui montent"
+      }
+    },
+    "pastors": "Pasteurs",
+    "churches": "Églises vérifiées"
+  },
+  "Formats": {
+    "title": "Formats",
+    "kicker": "Format",
+    "audio": {
+      "label": "Audio",
+      "text": "Léger, idéal en déplacement"
+    },
+    "video": {
+      "label": "Vidéo",
+      "text": "Cultes et enseignements filmés"
+    },
+    "courts": {
+      "label": "Courts messages",
+      "text": "Moins de 10 minutes"
+    },
+    "series": {
+      "label": "Séries & podcasts",
+      "text": "Des enseignements suivis"
+    }
+  },
+  "Shorts": {
+    "title": "Courts messages",
+    "metaDescription": "Une parole en moins de 10 minutes : les prédications courtes, en audio et en vidéo.",
+    "sub": "Une parole en moins de 10 minutes"
+  },
+  "CollectionPage": {
+    "notFound": "Collection introuvable",
+    "metaDescription": "La sélection « {title} » sur Eclesify.",
+    "kicker": "Sélection"
+  },
+  "PastorsPage": {
+    "title": "Pasteurs",
+    "metaDescription": "Les pasteurs et prédicateurs des églises vérifiées sur Eclesify.",
+    "emptyPage": "Aucun pasteur sur cette page",
+    "coming": "Les pasteurs arrivent",
+    "backSoon": "Revenez dans un instant."
+  },
+  "Trending": {
+    "title": "Tendances",
+    "metaDescription": "Les prédications les plus écoutées, aimées et partagées de la semaine.",
+    "rankingsLabel": "Classements",
+    "types": {
+      "trending": "Tendances",
+      "most_liked": "Plus aimés",
+      "most_shared": "Plus partagés",
+      "rising": "En progression"
+    },
+    "period": "Période",
+    "days": "{days} jours",
+    "mediaType": "Type de média",
+    "all": "Tout",
+    "audio": "Audio",
+    "video": "Vidéo",
+    "theme": "Thème",
+    "allThemes": "Tous les thèmes",
+    "metric": {
+      "likes": "{count, plural, one {{n} J'aime} other {{n} J'aime}}",
+      "shares": "{count, plural, one {{n} partage} other {{n} partages}}",
+      "listeners": "{count, plural, one {{n} auditeur} other {{n} auditeurs}}",
+      "rising": "{count, plural, one {{n} auditeur} other {{n} auditeurs}} (+{delta})"
+    },
+    "empty": {
+      "title": "Le classement se prépare",
+      "text": "Pas encore assez d'écoutes sur cette période. Essayez 30 jours ou un autre thème."
+    },
+    "formula": "Calcul : {formula}"
+  },
+  "ThemePage": {
+    "kicker": "Thème",
+    "metaTitle": "{name} : prédications",
+    "metaDescription": "Prédications sur le thème « {name} » à écouter sur Eclesify.",
+    "empty": {
+      "title": "Pas encore de message",
+      "text": "Aucun message n'est encore classé dans ce thème. Revenez bientôt !",
+      "language": "Aucun message dans cette langue pour ce thème. Essayez « Toutes les langues »."
+    }
+  },
+  "Search": {
+    "title": "Recherche",
+    "metaQuery": "« {q} »",
+    "hint": "Un titre, un pasteur, une église, un thème…",
+    "browse": "Parcourir les thèmes",
+    "results": "Résultats pour « {q} »",
+    "resultsType": "Type de résultats",
+    "tabs": {
+      "all": "Tous",
+      "messages": "Messages",
+      "churches": "Églises",
+      "preachers": "Prédicateurs"
+    },
+    "empty": {
+      "title": "Aucun résultat pour le moment",
+      "text": "Essayez un autre mot, le nom d'un pasteur ou d'une église, ou parcourez les thèmes."
+    },
+    "explore": "Explorer"
+  },
+  "Engagement": {
+    "likeLogin": "Connectez-vous pour aimer ce message et le retrouver dans vos favoris.",
+    "addedToFavorites": "Ajouté à vos favoris",
+    "like": "J’aime",
+    "unlike": "Je n’aime plus",
+    "likeOne": "J’aime",
+    "likeMany": "J’aime",
+    "followLogin": "Connectez-vous pour suivre et ne manquer aucun nouveau message.",
+    "following": "Abonné",
+    "follow": "Suivre",
+    "shareText": "Écoutez « {title} » sur Eclesify",
+    "linkCopied": "Lien copié. Collez-le où vous voulez !",
+    "copyPrompt": "Copiez ce lien :",
+    "share": "Partager",
+    "shareOne": "partage",
+    "shareMany": "partages",
+    "shareTitle": "Partager ce message",
+    "copyLink": "Copier le lien",
+    "otherApps": "Autres applications"
+  },
+  "Impact": {
+    "reasons": {
+      "CONSOLED": "M'a consolé",
+      "STRENGTHENED": "M'a fortifié",
+      "FREED": "M'a libéré",
+      "MOVED_FORWARD": "M'a fait avancer",
+      "ANSWERED": "A répondu à ma question"
+    },
+    "reasonCounts": {
+      "CONSOLED": "{count, plural, one {{n} consolé} other {{n} consolés}}",
+      "STRENGTHENED": "{count, plural, one {{n} fortifié} other {{n} fortifiés}}",
+      "FREED": "{count, plural, one {{n} libéré} other {{n} libérés}}",
+      "MOVED_FORWARD": "{count, plural, one {{n} a avancé} other {{n} ont avancé}}",
+      "ANSWERED": "{count, plural, one {{n} réponse trouvée} other {{n} réponses trouvées}}"
+    },
+    "reasonShort": {
+      "CONSOLED": "Consolé",
+      "STRENGTHENED": "Fortifié",
+      "FREED": "Libéré",
+      "MOVED_FORWARD": "A avancé",
+      "ANSWERED": "Réponse trouvée"
+    },
+    "helped": "Ce message m'a aidé",
+    "helpedWithCount": "{count, plural, one {Ce message m'a aidé, {n} personne} other {Ce message m'a aidé, {n} personnes}}",
+    "helpedTitle": "{count, plural, one {Ce message a aidé {n} personne} other {Ce message a aidé {n} personnes}}",
+    "anonymous": "Un fidèle",
+    "status": {
+      "hiddenTitle": "Mis en retrait",
+      "hiddenDetail": "Votre témoignage n'est plus affiché pour le moment. Vous pouvez le reformuler ou le retirer.",
+      "approvedTitle": "Publié",
+      "approvedDetail": "Votre témoignage est visible sous ce message. Merci de l'avoir partagé.",
+      "rejectedTitle": "Non retenu",
+      "rejectedDetailWhy": "L'église ne l'a pas publié : {why} Vous pouvez le reformuler.",
+      "rejectedDetail": "L'église ne l'a pas publié cette fois. Vous pouvez le reformuler.",
+      "pendingTitle": "En relecture",
+      "pendingDetail": "L'église relit votre témoignage avant de le publier."
+    },
+    "thanksTitle": "Merci !",
+    "thanksWithTestimony": "Votre témoignage sera relu par l'église avant d'être publié.",
+    "thanksNoTestimony": "Votre retour encourage l'église et ceux qui écouteront ce message.",
+    "staff": "Vous faites partie de l'équipe de cette église : ce sont les fidèles qui disent ici ce que le message a fait pour eux. Merci pour votre service !",
+    "rate": "Vous avez déjà beaucoup partagé aujourd'hui, merci ! Réessayez un peu plus tard.",
+    "login": "Connectez-vous pour dire ce que ce message a fait pour vous.",
+    "problemMinReasons": "Choisissez au moins une raison.",
+    "problemMaxReasons": "Choisissez {max} raisons au plus.",
+    "problemTooShort": "{count, plural, one {Encore # caractère pour partager votre témoignage, ou laissez la zone vide.} other {Encore # caractères pour partager votre témoignage, ou laissez la zone vide.}}",
+    "problemTooLong": "{max} caractères au plus.",
+    "charter": "Les témoignages sont là pour encourager. Avant de publier, gardez en tête ces quelques repères :\n• Parlez de ce que le message a fait pour vous, avec vos mots, simplement.\n• Respectez la vie privée : pas de nom, de numéro ni de détail qui permettrait de reconnaître quelqu'un.\n• Pas de publicité, de lien, ni de propos blessants envers qui que ce soit.\n• L'église relit chaque témoignage avant de le publier ; elle peut ne pas le retenir et vous en dira la raison.\n• Vous pouvez publier anonymement : seul « Un fidèle » apparaîtra.\n• Vous gardez la main : modifiez ou retirez votre témoignage à tout moment.",
+    "removed": "C'est retiré. Vous pourrez toujours revenir le dire.",
+    "helpedEdit": "Ce message vous a aidé : modifier",
+    "helpedShort": "M'a aidé",
+    "yourFeedback": "Votre retour",
+    "yourTestimony": "Votre témoignage",
+    "helpedYou": "Ce message vous a aidé",
+    "thanksForSaying": "Merci de l'avoir dit. Vous pouvez aussi raconter en quelques mots.",
+    "edit": "Modifier",
+    "addTestimony": "Ajouter un témoignage",
+    "remove": "Retirer",
+    "testimonies": "Témoignages",
+    "breakdownLabel": "Ce que ce message a fait",
+    "sayIt": "Ce message vous a aidé ? Dites-le",
+    "loading": "Chargement…",
+    "seeMore": "Voir plus",
+    "sheetTitle": "Qu'est-ce que ce message a fait pour vous ?",
+    "sheetSub": "Choisissez de 1 à {max} réponses.",
+    "close": "Fermer",
+    "reasonsGroup": "Ce que ce message a fait pour vous",
+    "testimonyLabel": "Racontez en quelques mots (facultatif)",
+    "testimonyPlaceholder": "Ce que vous viviez, ce que ce message a changé…",
+    "atLeast": "Au moins {min} caractères",
+    "reviewed": "Relu par l'église avant publication",
+    "anonymousSwitch": "Publier anonymement",
+    "anonymousHint": "Seul « Un fidèle » apparaîtra à la place de votre prénom.",
+    "charterIntro": "Restez bienveillant et discret sur la vie des autres : chaque témoignage est relu par l'église.",
+    "hideCharter": "Masquer la charte",
+    "readCharter": "Lire la charte",
+    "charterLoading": "Chargement de la charte…",
+    "removeMine": "Retirer mon « m'a aidé »",
+    "sending": "Envoi…",
+    "send": "Envoyer"
+  },
+  "Testimonies": {
+    "reportReasons": {
+      "privacy": "Révèle la vie privée de quelqu'un",
+      "hurtful": "Propos blessants",
+      "spam": "Publicité ou indésirable",
+      "other": "Autre raison"
+    },
+    "reportThanks": "Merci, l'église va relire ce témoignage.",
+    "reported": "Signalé",
+    "moreActions": "Plus d'actions pour le témoignage de {who}",
+    "reportLogin": "Connectez-vous pour signaler ce témoignage.",
+    "report": "Signaler",
+    "reportGroup": "Motif du signalement",
+    "reportTitle": "Pourquoi signaler ce témoignage ?",
+    "cancel": "Annuler",
+    "featuredLabel": "Témoignage de {who} : « {text} ». Ouvrir le message {title}"
+  },
+  "Comments": {
+    "reasons": {
+      "SPAM": "Indésirable (spam)",
+      "ABUSE": "Insulte ou harcèlement",
+      "HATE": "Propos haineux",
+      "OFF_TOPIC": "Hors sujet",
+      "OTHER": "Autre raison"
+    },
+    "badgePreacher": "Pasteur",
+    "badgeStaff": "Équipe de l'église",
+    "publish": "Publier",
+    "charsLeft": "{count, plural, one {# caractère restant} other {# caractères restants}}",
+    "cancel": "Annuler",
+    "likeLogin": "Connectez-vous pour aimer ce commentaire.",
+    "confirmDelete": "Supprimer ce commentaire ?",
+    "deleted": "Commentaire supprimé",
+    "reportThanks": "Merci, l'équipe de l'église va regarder ce commentaire.",
+    "anonymous": "Fidèle",
+    "edited": "modifié",
+    "pinned": "Épinglé",
+    "editPlaceholder": "Modifier votre commentaire",
+    "save": "Enregistrer",
+    "like": "J'aime",
+    "reply": "Répondre",
+    "moreActions": "Plus d'actions",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "report": "Signaler",
+    "reportGroup": "Motif du signalement",
+    "reportTitle": "Pourquoi signaler ce commentaire ?",
+    "replyTo": "Répondre à {name}",
+    "replyToComment": "Répondre à ce commentaire",
+    "showReplies": "{count, plural, one {Voir la réponse} other {Voir les # réponses}}",
+    "title": "Commentaires",
+    "sortLabel": "Trier les commentaires",
+    "sortTop": "Top",
+    "sortRecent": "Récents",
+    "disabled": "Les commentaires sont désactivés pour ce message.",
+    "addPlaceholder": "Ajouter un commentaire…",
+    "signInToComment": "Se connecter pour commenter",
+    "empty": "Soyez le premier à partager ce que ce message vous a apporté.",
+    "showMore": "Afficher plus de commentaires"
+  },
+  "TeachingView": {
+    "watchTitle": "Regarder : {title}",
+    "audioOnlyNote": "Lecture en audio seul · toucher pour revoir l'image",
+    "back15": "Reculer de 15 secondes",
+    "fwd15": "Avancer de 15 secondes",
+    "pause": "Pause",
+    "play": "Lecture",
+    "showVideo": "Revoir l'image",
+    "audioOnlySaveData": "Audio seul (économise les données)",
+    "audioOnly": "Audio seul",
+    "fullscreen": "Plein écran",
+    "resumeAt": "Reprendre à {time}",
+    "watch": "Regarder",
+    "listen": "Écouter",
+    "videoNeverAutoplays": "la vidéo ne démarre jamais seule",
+    "lightAudio": "audio léger",
+    "fileSoon": "Le fichier de ce message arrive bientôt.",
+    "seeOwner": "Voir {name}",
+    "verifiedChurch": "Église vérifiée",
+    "sow": "Semer",
+    "comment": "Commenter",
+    "commentOne": "commentaire",
+    "commentMany": "commentaires",
+    "description": "Description",
+    "episode": "Épisode {n}",
+    "showLess": "Afficher moins",
+    "showMore": "Afficher plus"
+  },
+  "Cards": {
+    "video": "Vidéo",
+    "preacher": "Prédicateur",
+    "verifiedChurch": "Église vérifiée"
+  },
+  "Seed": {
+    "chooseAmount": "Choisissez un montant.",
+    "min": "Le montant minimum est de {amount}.",
+    "max": "Le montant maximum est de {amount}.",
+    "noCents": "Saisissez un montant sans centimes.",
+    "kickerTeaching": "Semer pour ce message",
+    "kickerLiveNow": "Semer pendant ce live",
+    "kickerLive": "Semer pour ce live",
+    "backTeaching": "Reprendre l'écoute",
+    "backLiveNow": "Revenir au direct",
+    "backLive": "Revenir au live",
+    "metaTitle": "Semer"
+  },
+  "SeedFlow": {
+    "mobileMoney": "Mobile money",
+    "doneTitle": "Merci, votre semence est reçue",
+    "blessing": "Que Dieu vous bénisse.",
+    "amount": "Montant",
+    "beneficiary": "Bénéficiaire",
+    "for": "Pour",
+    "method": "Moyen",
+    "reference": "Référence",
+    "demoDone": "Démonstration : aucun paiement réel n'a été effectué.",
+    "stepKicker": "Semence · Étape 2 sur 2",
+    "validateTitle": "Validez le paiement sur votre téléphone",
+    "summary": "{amount} pour {org}, via {method}.",
+    "requestSent": "Demande envoyée à {method}",
+    "confirmCode": "Confirmez avec votre code secret",
+    "smsReceipt": "Reçu envoyé par SMS",
+    "waiting": "En attente de votre validation · {time}",
+    "expired": "La demande a expiré. Aucun montant n'a été débité.",
+    "simulate": "Simuler la confirmation du paiement",
+    "resend": "Je n'ai rien reçu : renvoyer la demande",
+    "cancel": "Annuler",
+    "demoPending": "Démonstration : aucun paiement réel. Le paiement sécurisé FineoPay arrive bientôt.",
+    "beneficiaryOf": "Au bénéfice de {org}",
+    "otherAmount": "Autre montant",
+    "paymentMethod": "Moyen de paiement",
+    "methodsSoon": "Les moyens de paiement seront bientôt disponibles.",
+    "wordForPreacher": "Un mot pour le prédicateur (facultatif)",
+    "sow": "Semer",
+    "sowAmount": "Semer {amount}",
+    "secure": "Paiement sécurisé par FineoPay"
+  },
+  "TeachingPage": {
+    "notFound": "Message introuvable",
+    "descWatch": "Regardez « {title} », par {by}, sur Eclesify.",
+    "descListen": "Écoutez « {title} », par {by}, sur Eclesify.",
+    "descWatchNoBy": "Regardez « {title} » sur Eclesify.",
+    "descListenNoBy": "Écoutez « {title} » sur Eclesify.",
+    "upNext": "À suivre"
+  },
+  "SeriesPage": {
+    "notFound": "Série introuvable",
+    "description": "{kind} de {org} sur Eclesify.",
+    "playFromStart": "Lire depuis le début",
+    "episodes": "Épisodes"
+  },
+  "OgImage": {
+    "fallbackBy": "Les prédications de vos églises",
+    "video": "VIDÉO",
+    "sermon": "PRÉDICATION",
+    "listenOn": "Écouter sur Eclesify"
+  },
+  "PastorPage": {
+    "notFound": "Pasteur introuvable",
+    "description": "Écoutez les prédications de {name} sur Eclesify.",
+    "descriptionChurch": "Écoutez les prédications de {name} ({church}) sur Eclesify.",
+    "preacher": "Prédicateur",
+    "verifiedChurch": "Église vérifiée",
+    "listen": "Écouter",
+    "sow": "Semer",
+    "sections": "Sections",
+    "messages": "Messages",
+    "series": "Séries",
+    "about": "À propos",
+    "empty": "Les premiers messages arrivent bientôt.",
+    "seriesPodcasts": "Séries & podcasts"
+  },
+  "ChurchPage": {
+    "notFound": "Église introuvable",
+    "description": "Les prédications de {name} sur Eclesify.",
+    "verifiedChurch": "Église vérifiée",
+    "listen": "Écouter",
+    "sow": "Semer",
+    "sections": "Sections",
+    "lives": "Lives",
+    "messages": "Messages",
+    "series": "Séries",
+    "pastors": "Pasteurs",
+    "about": "À propos",
+    "seriesPodcasts": "Séries & podcasts",
+    "branches": "{count, plural, one {Église locale} other {Églises locales}} : {list}",
+    "channels": "Chaînes de l'église"
+  },
+  "Nav": {
+    "main": "Navigation principale",
+    "sections": "Rubriques",
+    "home": "Accueil",
+    "explore": "Explorer",
+    "trending": "Tendances",
+    "library": "Bibliothèque",
+    "search": "Rechercher",
+    "recent": "Récents",
+    "favorites": "Favoris",
+    "following": "Abonnements",
+    "seeds": "Semences"
+  },
+  "Sidebar": {
+    "signInPrompt": "Connectez-vous pour suivre vos pasteurs et retrouver leurs nouveaux messages.",
+    "signIn": "Se connecter",
+    "following": "Abonnements",
+    "followingEmpty": "Suivez une église ou un pasteur depuis <link>Explorer</link> : ils apparaîtront ici.",
+    "showLess": "Afficher moins",
+    "showMore": "Afficher {count} de plus",
+    "homeLink": "Eclesify, accueil",
+    "closeMenu": "Fermer le menu",
+    "churchTitle": "Vous êtes une église ?",
+    "churchText": "Publiez vos prédications et recevez les semences de vos fidèles.",
+    "churchCta": "Inscrire mon église",
+    "language": "Langue",
+    "legal": "Informations",
+    "about": "À propos",
+    "terms": "Conditions",
+    "privacy": "Confidentialité"
+  },
+  "TopBar": {
+    "closeMenu": "Fermer le menu",
+    "menu": "Menu",
+    "homeLink": "Eclesify, accueil",
+    "cancel": "Annuler",
+    "search": "Rechercher",
+    "profileOf": "{name} : mon profil",
+    "myProfile": "Mon profil",
+    "member": "Fidèle",
+    "signIn": "Se connecter"
+  },
+  "AppShell": {
+    "skipToContent": "Aller au contenu",
+    "closeMenu": "Fermer le menu"
+  },
+  "SearchBox": {
+    "placeholder": "Rechercher",
+    "label": "Rechercher une prédication, un pasteur, une église",
+    "submit": "Lancer la recherche"
+  },
+  "Profile": {
+    "metaTitle": "Mon profil",
+    "appearance": "Apparence",
+    "themeSystem": "Automatique",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeHint": "« Automatique » suit le réglage de votre appareil.",
+    "language": "Langue",
+    "member": "Fidèle",
+    "saved": "Profil enregistré",
+    "photoTooBig": "Choisissez une photo de moins de 5 Mo.",
+    "photoType": "Choisissez une photo JPEG, PNG ou WebP.",
+    "photoUpdated": "Photo mise à jour",
+    "photoRemoved": "Photo retirée",
+    "changePhoto": "Changer la photo",
+    "addPhoto": "Ajouter une photo",
+    "removePhoto": "Retirer",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "save": "Enregistrer",
+    "soleAdmin": "Vous êtes le seul administrateur d'une église : nommez d'abord un autre administrateur depuis l'espace Pro.",
+    "deletionScheduled": "Votre compte sera supprimé. Reconnectez-vous d'ici là pour annuler.",
+    "wrongCode": "Ce code ne correspond pas ou a expiré. Vérifiez-le et réessayez.",
+    "deleteTitle": "Supprimer mon compte",
+    "deleteIntro": "Vos favoris, abonnements et historique seront effacés. Vous pourrez changer d'avis pendant 30 jours en vous reconnectant.",
+    "continue": "Continuer",
+    "reasonLabel": "Pourquoi partez-vous ? (facultatif)",
+    "reasons": {
+      "none": "Je préfère ne pas le dire",
+      "notUseful": "L'application ne m'est pas utile",
+      "privacy": "Je m'inquiète pour mes données",
+      "notifications": "Trop de notifications",
+      "otherAccount": "J'ai un autre compte",
+      "technical": "Des soucis techniques",
+      "other": "Autre raison"
+    },
+    "getCode": "Recevoir un code de confirmation",
+    "smsCode": "Code reçu par SMS",
+    "password": "Votre mot de passe",
+    "deleteWhen": "La suppression aura lieu dans {days} jours ; vous serez déconnecté de tous vos appareils.",
+    "confirmDelete": "Confirmer la suppression",
+    "cancel": "Annuler",
+    "guestTitle": "Votre profil",
+    "guestText": "Connectez-vous pour personnaliser votre profil et retrouver vos favoris partout.",
+    "signIn": "Se connecter",
+    "mySeeds": "Mes semences",
+    "signedOut": "Vous êtes déconnecté. À bientôt !",
+    "signOut": "Se déconnecter"
+  },
+  "Theme": {
+    "toLight": "Passer en apparence claire",
+    "toDark": "Passer en apparence sombre"
+  },
+  "Library": {
+    "signInTitle": "Connectez-vous",
+    "signIn": "Se connecter",
+    "loading": "Chargement…",
+    "recentEmptyTitle": "Rien écouté pour l'instant",
+    "recentEmptyText": "Les messages que vous écoutez apparaîtront ici, avec votre reprise de lecture.",
+    "recentEmptyLocal": "Les messages que vous écoutez sur cet appareil apparaîtront ici.",
+    "finished": "Terminé",
+    "resumeAt": "À {time}",
+    "removeFromHistory": "Retirer « {title} » de l'historique",
+    "favoritesSignIn": "Aimez des messages pour les retrouver ici, sur tous vos appareils.",
+    "favoritesEmptyTitle": "Pas encore de favoris",
+    "favoritesEmptyText": "Touchez « J'aime » sur un message pour le garder ici.",
+    "followingSignIn": "Suivez vos églises et vos pasteurs pour ne manquer aucun nouveau message.",
+    "followingEmptyTitle": "Aucun abonnement",
+    "followingEmptyText": "Suivez une église ou un pasteur pour retrouver ici leurs nouveaux messages.",
+    "findChurch": "Trouver mon église",
+    "churches": "Églises",
+    "pastors": "Pasteurs",
+    "seedsEmptyTitle": "Aucune semence",
+    "seedsEmptyText": "Vos semences apparaîtront ici avec leur reçu.",
+    "seedsDemo": "Démonstration : aucun paiement réel n'a été effectué."
+  },
+  "Login": {
+    "title": "Connexion",
+    "welcomeBack": "Bon retour ! La suppression de votre compte est annulée.",
+    "welcome": "Bienvenue sur Eclesify !",
+    "intro": "Retrouvez vos favoris, vos abonnements et votre reprise de lecture sur tous vos appareils.",
+    "phoneLabel": "Numéro de téléphone",
+    "country": "Pays",
+    "phonePlaceholder": "Votre numéro",
+    "sending": "Envoi…",
+    "sendCode": "Recevoir le code par SMS",
+    "noPassword": "Pas de mot de passe : un code à usage unique vous est envoyé par SMS.",
+    "codeTitle": "Entrez le code",
+    "sentTo": "Envoyé par SMS au {phone}.",
+    "changeNumber": "Modifier le numéro",
+    "codeLabel": "Code reçu par SMS ({count} chiffres)",
+    "verifying": "Vérification…",
+    "signIn": "Se connecter",
+    "noCode": "Code non reçu ?",
+    "resendIn": "Nouvel envoi possible dans {seconds} s",
+    "resend": "Renvoyer le code"
+  },
+  "Lives": {
+    "status": {
+      "live": "En direct",
+      "ended": "Terminé",
+      "scheduled": "Programmé",
+      "scheduledAt": "Programmé · {when}"
+    },
+    "badgeLive": "LIVE",
+    "platformFallback": "le direct",
+    "liveOn": "En direct sur {platform}",
+    "watchNow": "En direct : regarder le live",
+    "upcoming": "Prochains lives",
+    "rowLive": "Vos églises diffusent en ce moment",
+    "rowUpcoming": "Les prochains rendez-vous de vos églises",
+    "notificationsBlocked": "Les notifications sont désactivées dans votre navigateur.",
+    "notificationsLater": "D'accord. Vous pourrez activer les notifications plus tard dans les réglages du navigateur.",
+    "alertOn": "Vous serez prévenu quand {name} sera en direct",
+    "alertOnThisChurch": "Vous serez prévenu quand cette église sera en direct",
+    "alertOff": "Vous ne serez plus prévenu pour cette église",
+    "alertFollowed": "Vous serez prévenu quand les églises que vous suivez seront en direct",
+    "alertGuest": "C'est noté. Touchez « Me prévenir » sur la page d'une église pour suivre ses lives.",
+    "alertSet": "Vous serez prévenu",
+    "alertsEnabled": "Alertes activées",
+    "notifyMe": "Me prévenir",
+    "endedTitle": "Ce live est terminé",
+    "endedText": "Merci de l'avoir suivi. Retrouvez les prédications de {name} sur sa page.",
+    "seeChurch": "Voir l'église",
+    "startsAt": "Le live commence {when}",
+    "startsSoon": "Ce live commence bientôt",
+    "stayHere": "Restez sur cette page : le direct apparaîtra tout seul dès qu'il commence.",
+    "iframeTitle": "{title} · en direct sur {platform}",
+    "streamedOn": "Ce live est diffusé sur {platform}",
+    "opensIn": "Il s'ouvre dans {platform}, dans un nouvel onglet.",
+    "joinOn": "Rejoindre le live sur {platform}",
+    "statusLiveSince": "En direct sur {platform} · a commencé {since}",
+    "statusScheduledAt": "Sur {platform} · prévu {when}",
+    "statusOn": "Sur {platform}",
+    "statusEndedAgo": "Diffusé sur {platform} · terminé {ago}",
+    "statusStreamedOn": "Diffusé sur {platform}",
+    "sow": "Semer",
+    "openOn": "Ouvrir sur {platform}",
+    "notFoundTitle": "Ce live n'est plus disponible",
+    "notFoundText": "Il a peut-être été retiré par son église. Les prochains directs apparaissent sur l'accueil.",
+    "backHome": "Retour à l'accueil",
+    "metaNotFound": "Live introuvable",
+    "metaLeadLive": "{name} est en direct sur {platform}",
+    "metaLeadScheduled": "Live de {name} sur {platform}",
+    "metaLeadEnded": "Live de {name}",
+    "metaWithDescription": "{lead} : {description}",
+    "metaFollow": "{lead}. Suivez-le sur Eclesify.",
+    "notifyTitle": "{name} est en direct"
+  },
+  "Player": {
+    "interrupted": "La lecture s'est interrompue. Touchez Lecture pour reprendre.",
+    "unavailable": "Ce message n'est pas disponible pour le moment. Réessayez dans un instant.",
+    "noFile": "Ce message n'a pas encore de fichier à écouter.",
+    "resumeAt": "Reprise à {time}",
+    "sleepDone": "Minuteur terminé : lecture en pause. Bonne nuit !",
+    "speedLabel": "Vitesse de lecture : {rate}",
+    "speed": "Vitesse",
+    "speedNormal": "{rate} (normale)",
+    "sleepOff": "Désactivé",
+    "sleepMinutes": "{count} minutes",
+    "sleepHour": "1 heure",
+    "sleepEpisode": "Fin du message",
+    "sleepActive": "Minuteur de sommeil actif",
+    "sleep": "Minuteur de sommeil",
+    "stopped": "Lecture arrêtée",
+    "undo": "Annuler",
+    "player": "Lecteur",
+    "open": "Ouvrir {title}",
+    "openFull": "Ouvrir le lecteur plein écran",
+    "openFullTitle": "{title} : ouvrir le lecteur plein écran",
+    "back15": "Reculer de 15 secondes",
+    "forward15": "Avancer de 15 secondes",
+    "pause": "Pause",
+    "play": "Lecture",
+    "unmute": "Rétablir le son",
+    "mute": "Couper le son",
+    "volume": "Volume",
+    "fullScreen": "Lecteur plein écran",
+    "stop": "Arrêter et fermer le lecteur",
+    "nowPlaying": "Lecture en cours : {title}",
+    "minimize": "Réduire le lecteur",
+    "seePage": "Voir la page du message",
+    "showVideo": "Revoir l'image",
+    "audioOnlyLong": "Audio seul (économise les données)",
+    "audioOnly": "Audio seul",
+    "position": "Position de lecture",
+    "positionValue": "{position} sur {duration}"
+  },
+  "AppError": {
+    "title": "Un petit contretemps",
+    "text": "Nous n'avons pas pu afficher cette page. Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer"
+  }
+}

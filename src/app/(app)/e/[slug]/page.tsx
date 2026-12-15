@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { PreacherTile, SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
 import { Avatar } from "@/components/Cover";
 import { Icon } from "@/components/Icon";
@@ -24,8 +25,9 @@ const valid = (slug: string) => /^[a-z0-9-]{1,120}$/i.test(slug);
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const o = valid(slug) ? await getOrganization(slug) : null;
-  if (!o) return { title: "Église introuvable", robots: { index: false } };
-  const description = truncate(o.description || `Les prédications de ${o.name} sur Eclesify.`, 180);
+  const tr = await getTranslations("ChurchPage");
+  if (!o) return { title: tr("notFound"), robots: { index: false } };
+  const description = truncate(o.description || tr("description", { name: o.name }), 180);
   return {
     title: o.name,
     description,
@@ -39,6 +41,7 @@ export default async function ChurchPage({ params }: Props) {
   if (!valid(slug)) notFound();
   const o = await getOrganization(slug);
   if (!o) notFound();
+  const tr = await getTranslations("ChurchPage");
   const [teachings, livesRes] = await Promise.all([getTeachings({ organizationId: o.id, limit: 48 }), getOrganizationLives(o.id)]);
   const lives = livesRes?.items ?? [];
   const hasLives = visibleLives(lives, new Date(), Number.POSITIVE_INFINITY).length > 0;
@@ -59,7 +62,7 @@ export default async function ChurchPage({ params }: Props) {
         </span>
         <div className={styles.profileBody}>
           <span className={styles.profileKicker}>
-            Église vérifiée <Icon name="verified" size={14} filled className="verified" />
+            {tr("verifiedChurch")} <Icon name="verified" size={14} filled className="verified" />
           </span>
           <h1 className={styles.profileName}>
             {o.name} <ChurchLiveBadge orgId={o.id} initial={lives} isLive={!!o.isLive} />
@@ -68,11 +71,11 @@ export default async function ChurchPage({ params }: Props) {
           <div className={styles.profileActions}>
             <ProfileFollow kind="organizations" id={o.id} detailPath={`catalog/organizations/${o.slug}`} followerCount={o.followerCount} />
             {items[0] ? (
-              <PlayButton teaching={items[0]} queue={items.slice(1)} className="btn btn-primary" label="Écouter" size={18} />
+              <PlayButton teaching={items[0]} queue={items.slice(1)} className="btn btn-primary" label={tr("listen")} size={18} />
             ) : null}
             {items[0] ? (
               <Link href={`/semer/${items[0].id}`} className="btn btn-soft">
-                <Icon name="seed" size={18} /> Semer
+                <Icon name="seed" size={18} /> {tr("sow")}
               </Link>
             ) : null}
             <LiveAlertButton orgId={o.id} orgName={o.name} />
@@ -80,12 +83,12 @@ export default async function ChurchPage({ params }: Props) {
         </div>
       </header>
 
-      <nav className={styles.tabs} aria-label="Sections">
-        {hasLives ? <a href="#lives" className="chip">Lives</a> : null}
-        {items.length > 0 ? <a href="#messages" className="chip">Messages</a> : null}
-        {o.series.length > 0 ? <a href="#series" className="chip">Séries</a> : null}
-        {o.preachers.length > 0 ? <a href="#pasteurs" className="chip">Pasteurs</a> : null}
-        <a href="#a-propos" className="chip">À propos</a>
+      <nav className={styles.tabs} aria-label={tr("sections")}>
+        {hasLives ? <a href="#lives" className="chip">{tr("lives")}</a> : null}
+        {items.length > 0 ? <a href="#messages" className="chip">{tr("messages")}</a> : null}
+        {o.series.length > 0 ? <a href="#series" className="chip">{tr("series")}</a> : null}
+        {o.preachers.length > 0 ? <a href="#pasteurs" className="chip">{tr("pastors")}</a> : null}
+        <a href="#a-propos" className="chip">{tr("about")}</a>
       </nav>
 
       <ChurchLives orgId={o.id} initial={lives} />
@@ -93,7 +96,7 @@ export default async function ChurchPage({ params }: Props) {
       {items.length > 0 ? (
         <section id="messages" className="section" aria-labelledby="m-t">
           <h2 id="m-t" className="section-title" style={{ marginBottom: 14 }}>
-            Messages
+            {tr("messages")}
           </h2>
           <Grid size={ratio === "wide" ? "wide" : "md"}>
             {items.map((t) => (
@@ -106,7 +109,7 @@ export default async function ChurchPage({ params }: Props) {
       {o.series.length > 0 ? (
         <section id="series" className="section" aria-labelledby="s-t">
           <h2 id="s-t" className="section-title" style={{ marginBottom: 14 }}>
-            Séries & podcasts
+            {tr("seriesPodcasts")}
           </h2>
           <Grid size="md">
             {o.series.map((s) => (
@@ -119,7 +122,7 @@ export default async function ChurchPage({ params }: Props) {
       {o.preachers.length > 0 ? (
         <section id="pasteurs" className="section" aria-labelledby="p-t">
           <h2 id="p-t" className="section-title" style={{ marginBottom: 14 }}>
-            Pasteurs
+            {tr("pastors")}
           </h2>
           <Grid size="person">
             {o.preachers.map((p) => (
@@ -131,16 +134,19 @@ export default async function ChurchPage({ params }: Props) {
 
       <section id="a-propos" className="section" aria-labelledby="a-t">
         <h2 id="a-t" className="section-title" style={{ marginBottom: 10 }}>
-          À propos
+          {tr("about")}
         </h2>
         {o.description ? <p className={styles.about}>{o.description}</p> : null}
         {o.branches.length > 0 ? (
           <p className="muted" style={{ marginTop: 10 }}>
-            {o.branches.length > 1 ? "Églises locales" : "Église locale"} : {o.branches.map((b) => `${b.name}${b.city && b.city !== b.name ? ` (${b.city})` : ""}`).join(", ")}
+            {tr("branches", {
+              count: o.branches.length,
+              list: o.branches.map((b) => `${b.name}${b.city && b.city !== b.name ? ` (${b.city})` : ""}`).join(", "),
+            })}
           </p>
         ) : null}
         {channels.length > 0 ? (
-          <div className={liveStyles.channels} aria-label="Chaînes de l'église">
+          <div className={liveStyles.channels} aria-label={tr("channels")}>
             {channels.map((c) => (
               <a key={c.key} href={c.href!} target="_blank" rel="noopener noreferrer" className="btn btn-soft btn-sm">
                 <Icon name={c.icon} size={18} /> {c.label}

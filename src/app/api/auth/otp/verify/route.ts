@@ -1,16 +1,16 @@
 import type { NextRequest } from "next/server";
 import type { TokenPair } from "@/lib/bff/core";
-import { callApi, checkOrigin, forbiddenOrigin, json, setSessionCookies } from "@/lib/bff/http";
+import { bffError, callApi, checkOrigin, forbiddenOrigin, json, setSessionCookies } from "@/lib/bff/http";
 
 /**
  * Valider le code : relais vers POST /auth/otp/verify. Le refresh token est rangé dans un cookie
  * httpOnly ; seul le jeton d'accès (courte durée) est renvoyé au navigateur.
  */
 export async function POST(req: NextRequest) {
-  if (!checkOrigin(req)) return forbiddenOrigin();
+  if (!checkOrigin(req)) return forbiddenOrigin(req);
   const body = (await req.json().catch(() => null)) as { country?: unknown; phone?: unknown; code?: unknown } | null;
   if (!body || typeof body.country !== "string" || typeof body.phone !== "string" || typeof body.code !== "string") {
-    return json({ statusCode: 400, message: "Saisissez le code reçu par SMS." }, 400);
+    return bffError(req, 400, "missingCode");
   }
   const { status, data } = await callApi(req, "auth/otp/verify", {
     method: "POST",
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (status !== 200 || !data || typeof (data as TokenPair).refreshToken !== "string") {
     // 401 « code invalide » : message dédié (ce n'est pas une session expirée)
     if (status === 401) {
-      return json({ statusCode: 400, message: "Ce code ne correspond pas ou a expiré. Vérifiez-le ou demandez-en un nouveau." }, 400);
+      return bffError(req, 400, "wrongCode");
     }
     return json(data, status === 200 ? 502 : status);
   }

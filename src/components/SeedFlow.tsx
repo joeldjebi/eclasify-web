@@ -1,8 +1,10 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatAmount } from "@/lib/format";
 import { addDemoSeed } from "@/lib/client/storage";
+import type { Translate } from "@/i18n/runtime";
 import { amountProblem, demoReference, METHOD_COLORS, sortMethods, type SeedTarget } from "@/lib/seed";
 import type { Country } from "@/lib/types";
 import { Cover } from "./Cover";
@@ -22,6 +24,10 @@ import styles from "./SeedFlow.module.css";
 type Step = "form" | "pending" | "done";
 
 export function SeedFlow({ target, country }: { target: SeedTarget; country: Country | null }) {
+  const tr = useTranslations("SeedFlow");
+  const ts = useTranslations("Seed");
+  const locale = useLocale();
+  const money = (n: number) => formatAmount(n, symbol, locale);
   const symbol = country?.currencySymbol ?? "FCFA";
   const suggested = (country?.suggestedAmounts ?? ["500", "1000", "2000", "5000"]).map(Number).filter((n) => n > 0);
   const methods = sortMethods(country?.paymentMethods ?? []);
@@ -34,8 +40,8 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
   const [reference, setReference] = useState("");
 
   const total = custom ? Number(custom) : amount;
-  const problem = amountProblem(total, country, symbol);
-  const methodName = methods.find((m) => m.code === method)?.name ?? "Mobile money";
+  const problem = amountProblem(total, country, ts as unknown as Translate, symbol, locale);
+  const methodName = methods.find((m) => m.code === method)?.name ?? tr("mobileMoney");
   const org = { name: target.orgName };
 
   useEffect(() => {
@@ -57,23 +63,23 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
         <span className={styles.okIcon}>
           <Icon name="check" size={34} />
         </span>
-        <h1 className={styles.title}>Merci, votre semence est reçue</h1>
-        <p className="muted">Que Dieu vous bénisse.</p>
+        <h1 className={styles.title}>{tr("doneTitle")}</h1>
+        <p className="muted">{tr("blessing")}</p>
         <dl className={styles.receipt}>
-          <dt>Montant</dt>
-          <dd>{formatAmount(total, symbol)}</dd>
-          <dt>Bénéficiaire</dt>
+          <dt>{tr("amount")}</dt>
+          <dd>{money(total)}</dd>
+          <dt>{tr("beneficiary")}</dt>
           <dd>{org.name}</dd>
-          <dt>Pour</dt>
+          <dt>{tr("for")}</dt>
           <dd>{target.title}</dd>
-          <dt>Moyen</dt>
+          <dt>{tr("method")}</dt>
           <dd>{methodName}</dd>
-          <dt>Référence</dt>
+          <dt>{tr("reference")}</dt>
           <dd>{reference}</dd>
         </dl>
-        <p className={styles.demo}>Démonstration : aucun paiement réel n&apos;a été effectué.</p>
+        <p className={styles.demo}>{tr("demoDone")}</p>
         <Link href={target.backHref} className="btn btn-primary btn-lg">
-          {target.backLabel}
+          {ts(target.backLabel)}
         </Link>
       </div>
     );
@@ -84,35 +90,35 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
     const ss = String(left % 60).padStart(2, "0");
     return (
       <div className={styles.card}>
-        <p className={styles.kicker}>Semence · Étape 2 sur 2</p>
-        <h1 className={styles.title}>Validez le paiement sur votre téléphone</h1>
+        <p className={styles.kicker}>{tr("stepKicker")}</p>
+        <h1 className={styles.title}>{tr("validateTitle")}</h1>
         <p className="muted">
-          {formatAmount(total, symbol)} pour {org.name}, via {methodName}.
+          {tr("summary", { amount: money(total), org: org.name, method: methodName })}
         </p>
         <ol className={styles.steps}>
           <li data-state="done">
-            <Icon name="check" size={16} /> Demande envoyée à {methodName}
+            <Icon name="check" size={16} /> {tr("requestSent", { method: methodName })}
           </li>
           <li data-state="current">
-            <Icon name="phone" size={16} /> Confirmez avec votre code secret
+            <Icon name="phone" size={16} /> {tr("confirmCode")}
           </li>
           <li data-state="todo">
-            <Icon name="comment" size={16} /> Reçu envoyé par SMS
+            <Icon name="comment" size={16} /> {tr("smsReceipt")}
           </li>
         </ol>
         <p className={styles.timer} aria-live="polite">
-          {left > 0 ? `En attente de votre validation · ${mm}:${ss}` : "La demande a expiré. Aucun montant n'a été débité."}
+          {left > 0 ? tr("waiting", { time: `${mm}:${ss}` }) : tr("expired")}
         </p>
         <button type="button" className="btn btn-primary btn-lg" onClick={confirmDemo}>
-          Simuler la confirmation du paiement
+          {tr("simulate")}
         </button>
         <button type="button" className="btn btn-soft" onClick={() => setLeft(120)}>
-          Je n&apos;ai rien reçu : renvoyer la demande
+          {tr("resend")}
         </button>
         <button type="button" className="btn btn-ghost" onClick={() => setStep("form")}>
-          Annuler
+          {tr("cancel")}
         </button>
-        <p className={styles.demo}>Démonstration : aucun paiement réel. Le paiement sécurisé FineoPay arrive bientôt.</p>
+        <p className={styles.demo}>{tr("demoPending")}</p>
       </div>
     );
   }
@@ -132,16 +138,16 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
           <Cover src={target.coverUrl} title={target.title} />
         </div>
         <div style={{ minWidth: 0 }}>
-          <p className={styles.kicker}>{target.kicker}</p>
+          <p className={styles.kicker}>{ts(target.kicker)}</p>
           <h1 className={styles.titleSm}>{target.title}</h1>
           <p className="muted" style={{ fontSize: 14 }}>
-            Au bénéfice de {org.name}
+            {tr("beneficiaryOf", { org: org.name })}
           </p>
         </div>
       </div>
 
       <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>Montant</legend>
+        <legend className={styles.legend}>{tr("amount")}</legend>
         <div className={styles.chips}>
           {suggested.map((a) => (
             <button
@@ -154,16 +160,16 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
                 setCustom("");
               }}
             >
-              {formatAmount(a, symbol)}
+              {money(a)}
             </button>
           ))}
         </div>
         <label className={styles.customRow}>
-          <span className="sr-only">Autre montant</span>
+          <span className="sr-only">{tr("otherAmount")}</span>
           <input
             className="input"
             inputMode="numeric"
-            placeholder="Autre montant"
+            placeholder={tr("otherAmount")}
             value={custom}
             onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").slice(0, 8))}
           />
@@ -172,11 +178,11 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
       </fieldset>
 
       <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>Moyen de paiement</legend>
+        <legend className={styles.legend}>{tr("paymentMethod")}</legend>
         {methods.length === 0 ? (
-          <p className="muted">Les moyens de paiement seront bientôt disponibles.</p>
+          <p className="muted">{tr("methodsSoon")}</p>
         ) : (
-          <div className={styles.methods} role="radiogroup" aria-label="Moyen de paiement">
+          <div className={styles.methods} role="radiogroup" aria-label={tr("paymentMethod")}>
             {methods.map((m) => (
               <button key={m.code} type="button" role="radio" aria-checked={method === m.code} className={styles.method} onClick={() => setMethod(m.code)}>
                 <span className={styles.dot} style={{ background: METHOD_COLORS[m.code] ?? "var(--label3)" }} aria-hidden="true">
@@ -191,16 +197,16 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
       </fieldset>
 
       <label>
-        <span className={styles.legend}>Un mot pour le prédicateur (facultatif)</span>
+        <span className={styles.legend}>{tr("wordForPreacher")}</span>
         <textarea className={`input ${styles.textarea}`} value={message} onChange={(e) => setMessage(e.target.value.slice(0, 280))} rows={2} />
       </label>
 
       {problem && (custom || total) ? <p className="notice">{problem}</p> : null}
       <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || !method}>
-        <Icon name="seed" size={18} /> Semer {Number.isFinite(total) && total > 0 ? formatAmount(total, symbol) : ""}
+        <Icon name="seed" size={18} /> {Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(total) }) : tr("sow")}
       </button>
       <p className={styles.secure}>
-        <Icon name="lock" size={14} /> Paiement sécurisé par FineoPay
+        <Icon name="lock" size={14} /> {tr("secure")}
       </p>
     </form>
   );

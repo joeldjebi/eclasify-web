@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { close, play, setVolume, skip, toggle, toggleMute } from "@/lib/client/player";
@@ -20,6 +21,7 @@ import styles from "./Player.module.css";
  */
 export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
   const p = usePlayer();
+  const tr = useTranslations("Player");
   const pathname = usePathname();
   const [full, setFull] = useState(false);
   const t = p.current;
@@ -31,26 +33,26 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
     const snapshot = t;
     setFull(false);
     close();
-    toast("Lecture arrêtée", { label: "Annuler", run: () => void play(snapshot) });
+    toast(tr("stopped"), { label: tr("undo"), run: () => void play(snapshot) });
   };
 
   return (
     <>
-      <div className={`${styles.bar} ${withTabBar ? styles.barAboveTabs : ""}`} role="region" aria-label="Lecteur">
+      <div className={`${styles.bar} ${withTabBar ? styles.barAboveTabs : ""}`} role="region" aria-label={tr("player")}>
         <div className={styles.mobileLine}>
           <ProgressLine />
         </div>
         <div className={styles.left}>
           {showMiniVideo ? (
-            <Link href={`/t/${t.id}`} className={`${styles.thumb} ${styles.thumbVideo}`} aria-label={`Ouvrir ${t.title}`}>
+            <Link href={`/t/${t.id}`} className={`${styles.thumb} ${styles.thumbVideo}`} aria-label={tr("open", { title: t.title })}>
               <VideoHost priority={1} className={styles.miniVideo} />
             </Link>
           ) : (
-            <button type="button" className={styles.thumb} onClick={() => setFull(true)} aria-label="Ouvrir le lecteur plein écran">
+            <button type="button" className={styles.thumb} onClick={() => setFull(true)} aria-label={tr("openFull")}>
               <Cover src={t.coverUrl ?? t.coverWideUrl} title={t.title} rounded={false} />
             </button>
           )}
-          <button type="button" className={styles.info} onClick={() => setFull(true)} aria-label={`${t.title} : ouvrir le lecteur plein écran`}>
+          <button type="button" className={styles.info} onClick={() => setFull(true)} aria-label={tr("openFullTitle", { title: t.title })}>
             <span className={styles.title}>{t.title}</span>
             <span className={styles.sub}>{t.preacher?.name ?? t.branch.organization.name}</span>
           </button>
@@ -58,19 +60,19 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
 
         <div className={styles.center}>
           <div className={styles.controls}>
-            <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => skip(-15)} aria-label="Reculer de 15 secondes">
+            <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => skip(-15)} aria-label={tr("back15")}>
               <Icon name="back15" size={22} />
             </button>
             <button
               type="button"
               className={styles.mainBtn}
               onClick={toggle}
-              aria-label={p.playing ? "Pause" : "Lecture"}
+              aria-label={p.playing ? tr("pause") : tr("play")}
               data-loading={p.loading || undefined}
             >
               <Icon name={p.playing ? "pause" : "play"} size={24} filled />
             </button>
-            <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => skip(15)} aria-label="Avancer de 15 secondes">
+            <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => skip(15)} aria-label={tr("forward15")}>
               <Icon name="fwd15" size={22} />
             </button>
           </div>
@@ -87,7 +89,7 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
             <SleepMenu />
           </span>
           <span className={`${styles.volume} ${styles.hideMd}`}>
-            <button type="button" className={styles.ctl} onClick={toggleMute} aria-label={p.muted ? "Rétablir le son" : "Couper le son"}>
+            <button type="button" className={styles.ctl} onClick={toggleMute} aria-label={p.muted ? tr("unmute") : tr("mute")}>
               <Icon name={p.muted || p.volume === 0 ? "mute" : "volume"} size={18} />
             </button>
             <input
@@ -97,15 +99,15 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
               step={0.05}
               value={p.muted ? 0 : p.volume}
               onChange={(e) => setVolume(Number(e.target.value))}
-              aria-label="Volume"
+              aria-label={tr("volume")}
               className={styles.volRange}
               style={{ ["--vol" as string]: `${(p.muted ? 0 : p.volume) * 100}%` }}
             />
           </span>
-          <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => setFull(true)} aria-label="Lecteur plein écran">
+          <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => setFull(true)} aria-label={tr("fullScreen")}>
             <Icon name="expand" size={18} />
           </button>
-          <button type="button" className={styles.ctl} onClick={stop} aria-label="Arrêter et fermer le lecteur">
+          <button type="button" className={styles.ctl} onClick={stop} aria-label={tr("stop")}>
             <Icon name="close" size={18} />
           </button>
         </div>

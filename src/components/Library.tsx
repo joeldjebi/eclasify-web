@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { formatAmount, formatClock, formatRelative } from "@/lib/format";
@@ -16,28 +17,32 @@ import { Icon } from "./Icon";
 import { Grid } from "./Shelf";
 import styles from "./Page.module.css";
 
+/** Onglet (valeur dans l'adresse) → libellé de l'espace « Nav ». */
 const TABS = [
-  ["recents", "Récents"],
-  ["favoris", "Favoris"],
-  ["abonnements", "Abonnements"],
-  ["semences", "Semences"],
+  ["recents", "recent"],
+  ["favoris", "favorites"],
+  ["abonnements", "following"],
+  ["semences", "seeds"],
 ] as const;
 
 function LoginPrompt({ text }: { text: string }) {
   const pathname = usePathname();
   const params = useSearchParams();
+  const t = useTranslations("Library");
   const here = `${pathname}${params.toString() ? `?${params}` : ""}`;
   return (
-    <EmptyState icon="user" title="Connectez-vous">
+    <EmptyState icon="user" title={t("signInTitle")}>
       <p>{text}</p>
       <Link href={`/connexion?next=${encodeURIComponent(here)}`} className="btn btn-primary">
-        Se connecter
+        {t("signIn")}
       </Link>
     </EmptyState>
   );
 }
 
 function Recents() {
+  const t = useTranslations("Library");
+  const locale = useLocale();
   const s = useSession();
   const mounted = useMounted();
   const { data, setData, loading, error } = useApi<Page<HistoryItem>>(s.status === "authenticated" ? "me/history?limit=100" : null);
@@ -57,13 +62,13 @@ function Recents() {
   };
 
   if (s.status === "authenticated") {
-    if (loading) return <p className="muted">Chargement…</p>;
+    if (loading) return <p className="muted">{t("loading")}</p>;
     if (error) return <p className="notice">{error}</p>;
     const items = data?.items ?? [];
     if (items.length === 0)
       return (
-        <EmptyState icon="clock" title="Rien écouté pour l'instant">
-          <p>Les messages que vous écoutez apparaîtront ici, avec votre reprise de lecture.</p>
+        <EmptyState icon="clock" title={t("recentEmptyTitle")}>
+          <p>{t("recentEmptyText")}</p>
         </EmptyState>
       );
     return (
@@ -76,9 +81,9 @@ function Recents() {
             extra={
               <span style={{ display: "flex", alignItems: "center", gap: 6, flex: "none" }}>
                 <span className="faint" style={{ fontSize: 13 }}>
-                  {h.progress.completed ? "Terminé" : `À ${formatClock(h.progress.positionSec)}`}
+                  {h.progress.completed ? t("finished") : t("resumeAt", { time: formatClock(h.progress.positionSec) })}
                 </span>
-                <button type="button" className="icon-btn" aria-label={`Retirer « ${h.title} » de l'historique`} onClick={() => void removeServer(h.id)}>
+                <button type="button" className="icon-btn" aria-label={t("removeFromHistory", { title: h.title })} onClick={() => void removeServer(h.id)}>
                   <Icon name="close" size={18} />
                 </button>
               </span>
@@ -91,8 +96,8 @@ function Recents() {
   if (!mounted) return null;
   if (local.length === 0)
     return (
-      <EmptyState icon="clock" title="Rien écouté pour l'instant">
-        <p>Les messages que vous écoutez sur cet appareil apparaîtront ici.</p>
+      <EmptyState icon="clock" title={t("recentEmptyTitle")}>
+        <p>{t("recentEmptyLocal")}</p>
       </EmptyState>
     );
   return (
@@ -106,13 +111,13 @@ function Recents() {
             <strong style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.title}</strong>
             <span className="muted" style={{ fontSize: 13 }}>
               {p.preacher ? `${p.preacher} · ` : ""}
-              {p.completed ? "Terminé" : `À ${formatClock(p.positionSec)}`} · {formatRelative(p.updatedAt)}
+              {p.completed ? t("finished") : t("resumeAt", { time: formatClock(p.positionSec) })} · {formatRelative(p.updatedAt, undefined, locale)}
             </span>
           </Link>
           <button
             type="button"
             className="icon-btn"
-            aria-label={`Retirer « ${p.title} » de l'historique`}
+            aria-label={t("removeFromHistory", { title: p.title ?? "" })}
             onClick={() => {
               removeLocalProgress(id);
               setLocalVersion((v) => v + 1);
@@ -127,39 +132,41 @@ function Recents() {
 }
 
 function Favoris() {
+  const t = useTranslations("Library");
   const s = useSession();
   const { data, loading, error } = useApi<Page<Teaching>>(s.status === "authenticated" ? "me/likes?limit=100" : null);
-  if (s.status === "guest") return <LoginPrompt text="Aimez des messages pour les retrouver ici, sur tous vos appareils." />;
-  if (loading || s.status === "unknown") return <p className="muted">Chargement…</p>;
+  if (s.status === "guest") return <LoginPrompt text={t("favoritesSignIn")} />;
+  if (loading || s.status === "unknown") return <p className="muted">{t("loading")}</p>;
   if (error) return <p className="notice">{error}</p>;
   const items = data?.items ?? [];
   if (items.length === 0)
     return (
-      <EmptyState icon="heart" title="Pas encore de favoris">
-        <p>Touchez « J&apos;aime » sur un message pour le garder ici.</p>
+      <EmptyState icon="heart" title={t("favoritesEmptyTitle")}>
+        <p>{t("favoritesEmptyText")}</p>
       </EmptyState>
     );
   return (
     <div className={styles.list}>
-      {items.map((t, i) => (
-        <TeachingRow key={t.id} teaching={t} queue={items.slice(i + 1)} />
+      {items.map((item, i) => (
+        <TeachingRow key={item.id} teaching={item} queue={items.slice(i + 1)} />
       ))}
     </div>
   );
 }
 
 function Abonnements() {
+  const t = useTranslations("Library");
   const s = useSession();
   const { data, loading, error } = useApi<Follows>(s.status === "authenticated" ? "me/follows" : null);
-  if (s.status === "guest") return <LoginPrompt text="Suivez vos églises et vos pasteurs pour ne manquer aucun nouveau message." />;
-  if (loading || s.status === "unknown") return <p className="muted">Chargement…</p>;
+  if (s.status === "guest") return <LoginPrompt text={t("followingSignIn")} />;
+  if (loading || s.status === "unknown") return <p className="muted">{t("loading")}</p>;
   if (error) return <p className="notice">{error}</p>;
   if (!data || (data.preachers.length === 0 && data.organizations.length === 0))
     return (
-      <EmptyState icon="church" title="Aucun abonnement">
-        <p>Suivez une église ou un pasteur pour retrouver ici leurs nouveaux messages.</p>
+      <EmptyState icon="church" title={t("followingEmptyTitle")}>
+        <p>{t("followingEmptyText")}</p>
         <Link href="/explorer#eglises" className="btn btn-primary">
-          Trouver mon église
+          {t("findChurch")}
         </Link>
       </EmptyState>
     );
@@ -168,7 +175,7 @@ function Abonnements() {
       {data.organizations.length > 0 ? (
         <section className="section">
           <h2 className="section-title" style={{ marginBottom: 12 }}>
-            Églises
+            {t("churches")}
           </h2>
           <Grid size="church">
             {data.organizations.map((o) => (
@@ -180,7 +187,7 @@ function Abonnements() {
       {data.preachers.length > 0 ? (
         <section className="section">
           <h2 className="section-title" style={{ marginBottom: 12 }}>
-            Pasteurs
+            {t("pastors")}
           </h2>
           <Grid size="person">
             {data.preachers.map((p) => (
@@ -194,18 +201,20 @@ function Abonnements() {
 }
 
 function Semences() {
+  const t = useTranslations("Library");
+  const locale = useLocale();
   const mounted = useMounted();
   const seeds = mounted ? getDemoSeeds() : [];
   if (seeds.length === 0)
     return (
-      <EmptyState icon="seed" title="Aucune semence">
-        <p>Vos semences apparaîtront ici avec leur reçu.</p>
+      <EmptyState icon="seed" title={t("seedsEmptyTitle")}>
+        <p>{t("seedsEmptyText")}</p>
       </EmptyState>
     );
   return (
     <div className={styles.list}>
       <p className="notice" style={{ marginBottom: 12 }}>
-        Démonstration : aucun paiement réel n&apos;a été effectué.
+        {t("seedsDemo")}
       </p>
       {seeds.map((s) => (
         <div key={s.reference} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 8px", borderBottom: "1px solid var(--sep)" }}>
@@ -213,10 +222,10 @@ function Semences() {
             <strong>{s.orgName}</strong>
             <br />
             <span className="muted" style={{ fontSize: 13 }}>
-              {s.title} · {s.method} · {formatRelative(s.at)} · {s.reference}
+              {s.title} · {s.method} · {formatRelative(s.at, undefined, locale)} · {s.reference}
             </span>
           </span>
-          <strong style={{ whiteSpace: "nowrap" }}>{formatAmount(s.amount, s.symbol)}</strong>
+          <strong style={{ whiteSpace: "nowrap" }}>{formatAmount(s.amount, s.symbol, locale)}</strong>
         </div>
       ))}
     </div>
@@ -224,13 +233,14 @@ function Semences() {
 }
 
 export function Library() {
+  const t = useTranslations("Nav");
   const params = useSearchParams();
   const router = useRouter();
   const tab = TABS.some(([k]) => k === params.get("onglet")) ? (params.get("onglet") as string) : "recents";
   return (
     <div className="page">
-      <h1 className={styles.pageTitle}>Bibliothèque</h1>
-      <div className={`segmented ${styles.tabs}`} role="tablist" aria-label="Bibliothèque">
+      <h1 className={styles.pageTitle}>{t("library")}</h1>
+      <div className={`segmented ${styles.tabs}`} role="tablist" aria-label={t("library")}>
         {TABS.map(([k, l]) => (
           <button
             key={k}
@@ -240,7 +250,7 @@ export function Library() {
             className="chip"
             onClick={() => router.replace(k === "recents" ? "/bibliotheque" : `/bibliotheque?onglet=${k}`, { scroll: false })}
           >
-            {l}
+            {t(l)}
           </button>
         ))}
       </div>

@@ -1,6 +1,7 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { plural } from "@/lib/format";
+import { formatCount } from "@/lib/format";
 import { useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { FollowButton } from "./Engagement";
@@ -18,6 +19,8 @@ export function ProfileFollow({
   followerCount: number;
 }) {
   const s = useSession();
+  const t = useTranslations("Common");
+  const locale = useLocale();
   const [followed, setFollowed] = useState(false);
   const [count, setCount] = useState(followerCount);
   useEffect(() => {
@@ -36,7 +39,7 @@ export function ProfileFollow({
   }, [s.status, detailPath]);
   return (
     <>
-      <span className="muted">{plural(count, "abonné", "abonnés")}</span>
+      <span className="muted">{t("followers", { count, n: formatCount(count, locale) })}</span>
       <FollowButton
         kind={kind}
         id={id}

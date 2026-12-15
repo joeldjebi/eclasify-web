@@ -292,3 +292,9 @@
   color: var(--verified);
   vertical-align: -2px;
 }
+
+/* Pastille de langue du contenu (seulement si elle diffère de l'interface) */
+.lang {
+  margin-right: 6px;
+  vertical-align: 1px;
+}

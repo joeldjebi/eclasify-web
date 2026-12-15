@@ -71,3 +71,10 @@ describe("buildCommunity", () => {
     expect(c.showStats).toBe(true);
   });
 });
+
+describe("buildCommunity : tri selon la langue", () => {
+  it("trie les noms avec la langue de l'interface", () => {
+    const orgs = [org("b", "CI"), org("a", "CI")].map((o, i) => ({ ...o, name: i === 0 ? "Église Zoé" : "Église Ange" }));
+    expect(buildCommunity({ orgs, preachers: [], locale: "en" }).churches.map((c) => c.org.name)).toEqual(["Église Ange", "Église Zoé"]);
+  });
+});

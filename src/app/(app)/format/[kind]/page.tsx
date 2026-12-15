@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
 import { EmptyState } from "@/components/EmptyState";
 import { Grid } from "@/components/Shelf";
@@ -18,13 +19,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { kind } = await params;
   const f = FORMATS.find((x) => x.slug === kind);
-  return f ? { title: f.label, alternates: { canonical: `/format/${f.slug}` } } : { title: "Formats" };
+  const t = await getTranslations("Formats");
+  return f ? { title: t(`${f.slug}.label`), alternates: { canonical: `/format/${f.slug}` } } : { title: t("title") };
 }
 
 export default async function FormatPage({ params }: Props) {
   const { kind } = await params;
   const f = FORMATS.find((x) => x.slug === kind);
   if (!f) notFound();
+  const [t, te] = await Promise.all([getTranslations("Formats"), getTranslations("EmptyState")]);
   const data = await getTeachings({ limit: 100 });
   const all = (data?.items ?? []).filter((t) => t.mediaKind);
   const pick: Record<string, (t: Teaching) => boolean> = {
@@ -39,8 +42,8 @@ export default async function FormatPage({ params }: Props) {
   const ratio = ratioFor(items);
   return (
     <div className="page">
-      <p className={styles.profileKicker}>Format</p>
-      <h1 className={styles.pageTitle}>{f.label}</h1>
+      <p className={styles.profileKicker}>{t("kicker")}</p>
+      <h1 className={styles.pageTitle}>{t(`${f.slug}.label`)}</h1>
       <div className="section">
         {kind === "series" && series.size > 0 ? (
           <Grid size="md">
@@ -55,8 +58,8 @@ export default async function FormatPage({ params }: Props) {
             ))}
           </Grid>
         ) : (
-          <EmptyState icon={f.icon} title="Bientôt ici">
-            <p>Les églises publient régulièrement : revenez dans quelques jours.</p>
+          <EmptyState icon={f.icon} title={te("soonTitle")}>
+            <p>{te("soonText")}</p>
           </EmptyState>
         )}
       </div>

@@ -47,8 +47,10 @@ export function buildCommunity(input: {
   cities?: Record<string, string | null | undefined>;
   maxChurches?: number;
   maxPreachers?: number;
+  /** Langue de l'interface, pour trier les noms (français par défaut). */
+  locale?: string;
 }): Community {
-  const { orgs, preachers, cities = {}, maxChurches = 12, maxPreachers = 12 } = input;
+  const { orgs, preachers, cities = {}, maxChurches = 12, maxPreachers = 12, locale = "fr" } = input;
   const verified = orgs.filter((o) => o.verified !== false);
   const ref = new Map((input.countries ?? []).map((c) => [c.iso2.toUpperCase(), c]));
 
@@ -63,10 +65,10 @@ export function buildCommunity(input: {
       byIso.set(iso, { iso2: iso, name: c?.name ?? o.country.name, flag: c?.flag || flagEmoji(iso), churches: 1 });
     }
   }
-  const countries = [...byIso.values()].sort((a, b) => b.churches - a.churches || a.name.localeCompare(b.name, "fr"));
+  const countries = [...byIso.values()].sort((a, b) => b.churches - a.churches || a.name.localeCompare(b.name, locale));
 
   const churches = [...verified]
-    .sort((a, b) => (b.followerCount ?? 0) - (a.followerCount ?? 0) || a.name.localeCompare(b.name, "fr"))
+    .sort((a, b) => (b.followerCount ?? 0) - (a.followerCount ?? 0) || a.name.localeCompare(b.name, locale))
     .slice(0, maxChurches)
     .map((org) => ({
       org,

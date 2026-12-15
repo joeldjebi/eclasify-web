@@ -1,88 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Icon, type IconName } from "@/components/Icon";
 import { StoreButtons } from "@/components/StoreButtons";
 import { Community } from "@/components/site/Community";
 import { Faq, type FaqItem } from "@/components/site/Faq";
 import styles from "@/components/site/Landing.module.css";
-import { PRO_URL, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/config";
+import { OG_LOCALE, type Locale } from "@/i18n/config";
+import { PRO_URL, SITE_NAME, SITE_URL } from "@/lib/config";
 
 export const revalidate = 300;
 
-const TITLE = `${SITE_NAME} · ${SITE_TAGLINE}`;
-const DESCRIPTION =
-  "Eclesify réunit les prédications audio et vidéo des églises d'Afrique francophone : séries, lives, pasteurs et branches. Audio léger, écoute hors connexion, en français.";
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await getLocale()) as Locale;
+  const tm = await getTranslations("Metadata");
+  const t = await getTranslations("Landing");
+  const title = `${SITE_NAME} · ${tm("tagline")}`;
+  const description = t("metaDescription");
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: { type: "website", siteName: SITE_NAME, locale: OG_LOCALE[locale], url: "/", title, description },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: SITE_NAME, locale: "fr_FR", url: "/", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
-};
+/** Clés des questions fréquentes (textes dans `Faq.<clé>.q` / `.a`). */
+const FAQ_KEYS = ["free", "account", "data", "offline", "church", "abroad"] as const;
 
-const FAQ: FaqItem[] = [
-  {
-    q: "Eclesify est-il gratuit ?",
-    a: "Oui. Écouter, regarder et suivre vos églises est gratuit. Soutenir votre église reste libre et facultatif.",
-  },
-  {
-    q: "Faut-il un compte pour écouter ?",
-    a: "Non. Un compte (votre numéro et un code reçu par SMS) sert seulement à retrouver vos abonnements, favoris et reprises de lecture.",
-  },
-  {
-    q: "Est-ce que cela consomme beaucoup de données ?",
-    a: "Peu : un message d'une heure en audio pèse environ 30 Mo. Les vidéos ne démarrent jamais seules et peuvent s'écouter en audio seul.",
-  },
-  {
-    q: "Puis-je écouter sans connexion ?",
-    a: "Oui, avec l'application : téléchargez vos messages, en Wi-Fi si vous le souhaitez, puis écoutez-les hors ligne.",
-  },
-  {
-    q: "Mon église peut-elle publier ses prédications ?",
-    a: "Oui. Inscrivez-la sur l'espace des églises : après vérification, vos branches et vos pasteurs publient messages, séries et lives.",
-  },
-  {
-    q: "Puis-je écouter depuis l'étranger ou sur ordinateur ?",
-    a: "Oui. Eclesify fonctionne partout, sur téléphone comme sur ordinateur : la diaspora garde le lien avec son église.",
-  },
+const WHY: { icon: IconName; key: "data" | "offline" | "branches" | "africa" }[] = [
+  { icon: "headphones", key: "data" },
+  { icon: "download", key: "offline" },
+  { icon: "church", key: "branches" },
+  { icon: "globe", key: "africa" },
 ];
 
-const WHY: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: "headphones",
-    title: "Pensé pour la data chère",
-    text: "Audio léger, environ 30 Mo par heure. Les vidéos ne démarrent jamais seules et s'écoutent en audio seul.",
-  },
-  {
-    icon: "download",
-    title: "Même sans connexion",
-    text: "Téléchargez les messages dans l'application et écoutez-les hors ligne, au bureau comme en voyage.",
-  },
-  {
-    icon: "church",
-    title: "Une église, toutes ses branches",
-    text: "Le siège et chaque branche publient sur une même page vérifiée, avec leurs pasteurs, séries et lives.",
-  },
-  {
-    icon: "globe",
-    title: "En français, pour l'Afrique",
-    text: "Connexion par numéro de téléphone, mobile money, et la diaspora reste reliée à son église d'origine.",
-  },
+const FOR_BELIEVERS: { icon: IconName; key: "listen" | "follow" | "testify" | "share" }[] = [
+  { icon: "play", key: "listen" },
+  { icon: "users", key: "follow" },
+  { icon: "handHeart", key: "testify" },
+  { icon: "whatsapp", key: "share" },
 ];
 
-const FOR_BELIEVERS: { icon: IconName; text: string }[] = [
-  { icon: "play", text: "Écoutez prédications, séries et lives, et reprenez là où vous vous étiez arrêté." },
-  { icon: "users", text: "Suivez vos pasteurs et vos églises pour ne manquer aucun message." },
-  { icon: "handHeart", text: "Témoignez de ce qu'un message a changé dans votre vie." },
-  { icon: "whatsapp", text: "Partagez un message en un geste sur WhatsApp." },
-];
-
-const FOR_CHURCHES: { icon: IconName; text: string }[] = [
-  { icon: "mic", text: "Publiez vos cultes en audio ou en vidéo : nous préparons des versions légères." },
-  { icon: "layers", text: "Organisez vos séries et diffusez vos lives." },
-  { icon: "church", text: "Gérez le siège, les branches et l'équipe depuis un seul espace." },
-  { icon: "trendUp", text: "Suivez votre audience et les témoignages de vos fidèles." },
+const FOR_CHURCHES: { icon: IconName; key: "publish" | "series" | "manage" | "audience" }[] = [
+  { icon: "mic", key: "publish" },
+  { icon: "layers", key: "series" },
+  { icon: "church", key: "manage" },
+  { icon: "trendUp", key: "audience" },
 ];
 
 function Checklist({ items }: { items: { icon: IconName; text: string }[] }) {
@@ -100,15 +65,22 @@ function Checklist({ items }: { items: { icon: IconName; text: string }[] }) {
   );
 }
 
-export default function Landing() {
+export default async function Landing() {
+  const locale = await getLocale();
+  const t = await getTranslations("Landing");
+  const tf = await getTranslations("Faq");
+  const tm = await getTranslations("Metadata");
+  const FAQ: FaqItem[] = FAQ_KEYS.map((k) => ({ q: tf(`${k}.q`), a: tf(`${k}.a`) }));
+  const believers = FOR_BELIEVERS.map((b) => ({ icon: b.icon, text: t(`how.believers.${b.key}`) }));
+  const churches = FOR_CHURCHES.map((c) => ({ icon: c.icon, text: t(`how.churches.${c.key}`) }));
   const jsonLd = [
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
       url: SITE_URL,
-      description: DESCRIPTION,
-      inLanguage: "fr",
+      description: t("metaDescription"),
+      inLanguage: locale,
       potentialAction: {
         "@type": "SearchAction",
         target: `${SITE_URL}/recherche?q={search_term_string}`,
@@ -128,44 +100,38 @@ export default function Landing() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <section className={styles.hero} aria-labelledby="hero-title">
-        <p className={styles.kicker}>Pour les églises d&apos;Afrique francophone</p>
+        <p className={styles.kicker}>{t("hero.kicker")}</p>
         <h1 id="hero-title" className={styles.heroTitle}>
-          {SITE_TAGLINE}
+          {tm("tagline")}
         </h1>
-        <p className={styles.heroLead}>
-          Eclesify réunit les prédications audio et vidéo, les séries et les lives de vos églises et de leurs branches.
-          Écoutez partout, même avec peu de data.
-        </p>
+        <p className={styles.heroLead}>{t("hero.lead")}</p>
         <div className={styles.heroCtas}>
           <Link href="/accueil" className="btn btn-primary btn-lg">
-            <Icon name="play" size={18} /> Écouter sur le web
+            <Icon name="play" size={18} /> {t("hero.listen")}
           </Link>
           <a href={PRO_URL} className="btn btn-soft btn-lg">
-            Inscrire mon église
+            {t("hero.register")}
           </a>
         </div>
-        <p className={styles.heroNote}>Gratuit · Sans compte pour écouter · Téléphone et ordinateur</p>
+        <p className={styles.heroNote}>{t("hero.note")}</p>
       </section>
 
       <section id="pourquoi" className={styles.block} aria-labelledby="pourquoi-title">
         <div className={styles.head}>
-          <p className={styles.kicker}>Pourquoi Eclesify</p>
+          <p className={styles.kicker}>{t("why.kicker")}</p>
           <h2 id="pourquoi-title" className={styles.h2}>
-            La Parole, accessible à tous
+            {t("why.title")}
           </h2>
-          <p className={styles.lead}>
-            Beaucoup de messages restent dans la salle du culte ou se perdent dans les groupes WhatsApp. Eclesify les
-            rassemble au même endroit, pensé pour les réalités de l&apos;Afrique francophone.
-          </p>
+          <p className={styles.lead}>{t("why.lead")}</p>
         </div>
         <ul className={styles.why}>
           {WHY.map((w) => (
-            <li key={w.title} className={styles.whyCard}>
+            <li key={w.key} className={styles.whyCard}>
               <span className={styles.whyIcon}>
                 <Icon name={w.icon} size={24} />
               </span>
-              <h3 className={styles.cardTitle}>{w.title}</h3>
-              <p className={styles.cardText}>{w.text}</p>
+              <h3 className={styles.cardTitle}>{t(`why.${w.key}.title`)}</h3>
+              <p className={styles.cardText}>{t(`why.${w.key}.text`)}</p>
             </li>
           ))}
         </ul>
@@ -173,24 +139,24 @@ export default function Landing() {
 
       <section id="comment-ca-marche" className={styles.block} aria-labelledby="ccm-title">
         <div className={styles.head}>
-          <p className={styles.kicker}>Comment ça marche</p>
+          <p className={styles.kicker}>{t("how.kicker")}</p>
           <h2 id="ccm-title" className={styles.h2}>
-            Une plateforme, deux usages
+            {t("how.title")}
           </h2>
         </div>
         <div className={styles.twoCols}>
           <div className={styles.panel}>
-            <h3 className={styles.panelTitle}>Pour les fidèles</h3>
-            <Checklist items={FOR_BELIEVERS} />
+            <h3 className={styles.panelTitle}>{t("how.believersTitle")}</h3>
+            <Checklist items={believers} />
             <Link href="/accueil" className="btn btn-primary">
-              Écouter sur le web
+              {t("hero.listen")}
             </Link>
           </div>
           <div id="eglises" className={styles.panel}>
-            <h3 className={styles.panelTitle}>Pour les églises</h3>
-            <Checklist items={FOR_CHURCHES} />
+            <h3 className={styles.panelTitle}>{t("how.churchesTitle")}</h3>
+            <Checklist items={churches} />
             <a href={PRO_URL} className="btn btn-soft">
-              Inscrire mon église
+              {t("hero.register")}
             </a>
           </div>
         </div>
@@ -202,12 +168,9 @@ export default function Landing() {
         <div className={styles.appBand}>
           <div>
             <h2 id="appli-title" className={styles.h2}>
-              Emportez vos prédications partout
+              {t("app.title")}
             </h2>
-            <p className={styles.lead}>
-              L&apos;application permet d&apos;écouter hors connexion, en téléchargeant en Wi-Fi uniquement si vous le
-              souhaitez.
-            </p>
+            <p className={styles.lead}>{t("app.lead")}</p>
           </div>
           <StoreButtons />
         </div>
@@ -216,7 +179,7 @@ export default function Landing() {
       <section id="faq" className={styles.block} aria-labelledby="faq-title">
         <div className={styles.head}>
           <h2 id="faq-title" className={styles.h2}>
-            Questions fréquentes
+            {t("faqTitle")}
           </h2>
         </div>
         <Faq items={FAQ} />

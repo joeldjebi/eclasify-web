@@ -1,42 +1,19 @@
 /**
  * Impact des enseignements (« Ce message m'a aidé ») : types du contrat de l'API, libellés,
- * validation du formulaire et petites fonctions pures (testées). Le but : mettre en avant ce
- * qu'un message a fait dans une vie plutôt que sa popularité.
+ * validation du formulaire. Les libellés viennent de l'espace de messages « Impact » : les
+ * fonctions reçoivent un traducteur `t` limité à cet espace (et la langue pour les nombres).
+ * Petites fonctions pures (testées). Le but : mettre en avant ce qu'un message a fait dans une
+ * vie plutôt que sa popularité.
  */
 import type { IconName } from "@/components/Icon";
+import type { Locale } from "@/i18n/config";
+import type { Translate } from "@/i18n/runtime";
 import { ApiError, messageOf } from "./errors";
 import { formatCount } from "./format";
 import type { Teaching } from "./types";
 
 export const IMPACT_REASONS = ["CONSOLED", "STRENGTHENED", "FREED", "MOVED_FORWARD", "ANSWERED"] as const;
 export type ImpactReason = (typeof IMPACT_REASONS)[number];
-
-/** Libellé des pastilles du formulaire. */
-export const REASON_LABELS: Record<ImpactReason, string> = {
-  CONSOLED: "M'a consolé",
-  STRENGTHENED: "M'a fortifié",
-  FREED: "M'a libéré",
-  MOVED_FORWARD: "M'a fait avancer",
-  ANSWERED: "A répondu à ma question",
-};
-
-/** Répartition sous la prédication : « 12 consolés · 8 fortifiés ». */
-const REASON_COUNTS: Record<ImpactReason, [string, string]> = {
-  CONSOLED: ["consolé", "consolés"],
-  STRENGTHENED: ["fortifié", "fortifiés"],
-  FREED: ["libéré", "libérés"],
-  MOVED_FORWARD: ["a avancé", "ont avancé"],
-  ANSWERED: ["réponse trouvée", "réponses trouvées"],
-};
-
-/** Raisons courtes d'une carte témoignage : « Consolé · Fortifié ». */
-const REASON_SHORT: Record<ImpactReason, string> = {
-  CONSOLED: "Consolé",
-  STRENGTHENED: "Fortifié",
-  FREED: "Libéré",
-  MOVED_FORWARD: "A avancé",
-  ANSWERED: "Réponse trouvée",
-};
 
 export const MIN_REASONS = 1;
 export const MAX_REASONS = 3;
@@ -123,12 +100,12 @@ export function impactPayload(d: ImpactDraft): { reasons: ImpactReason[]; testim
 }
 
 /** Message d'aide si le formulaire n'est pas encore prêt, sinon null. */
-export function draftProblem(d: ImpactDraft): string | null {
-  if (d.reasons.length < MIN_REASONS) return "Choisissez au moins une raison.";
-  if (d.reasons.length > MAX_REASONS) return `Choisissez ${MAX_REASONS} raisons au plus.`;
+export function draftProblem(d: ImpactDraft, t: Translate): string | null {
+  if (d.reasons.length < MIN_REASONS) return t("problemMinReasons");
+  if (d.reasons.length > MAX_REASONS) return t("problemMaxReasons", { max: MAX_REASONS });
   const n = d.testimony.trim().length;
-  if (n > 0 && n < TESTIMONY_MIN) return `Encore ${TESTIMONY_MIN - n} caractère${TESTIMONY_MIN - n > 1 ? "s" : ""} pour partager votre témoignage, ou laissez la zone vide.`;
-  if (n > TESTIMONY_MAX) return `${TESTIMONY_MAX} caractères au plus.`;
+  if (n > 0 && n < TESTIMONY_MIN) return t("problemTooShort", { count: TESTIMONY_MIN - n });
+  if (n > TESTIMONY_MAX) return t("problemTooLong", { max: TESTIMONY_MAX });
   return null;
 }
 
@@ -140,83 +117,70 @@ export function toggleReason(list: ImpactReason[], r: ImpactReason): ImpactReaso
 }
 
 /** Nom accessible du bouton : « Ce message m'a aidé, 14 personnes ». */
-export function helpedLabel(n: number | null | undefined): string {
+export function helpedLabel(n: number | null | undefined, t: Translate, locale: Locale = "fr"): string {
   const v = Math.max(0, Math.floor(n ?? 0));
-  return v > 0 ? `Ce message m'a aidé, ${formatCount(v)} personne${v > 1 ? "s" : ""}` : "Ce message m'a aidé";
+  return v > 0 ? t("helpedWithCount", { count: v, n: formatCount(v, locale) }) : t("helped");
 }
 
 /** Titre de la section : « Ce message a aidé 14 personnes ». */
-export function helpedTitle(n: number): string {
-  return `Ce message a aidé ${formatCount(n)} personne${n > 1 ? "s" : ""}`;
+export function helpedTitle(n: number, t: Translate, locale: Locale = "fr"): string {
+  return t("helpedTitle", { count: n, n: formatCount(n, locale) });
 }
 
 /** Pastilles de répartition, triées par nombre décroissant (raisons à 0 omises). */
-export function reasonBreakdown(reasons: Partial<Record<string, number>> | null | undefined): { reason: ImpactReason; count: number; text: string }[] {
+export function reasonBreakdown(
+  reasons: Partial<Record<string, number>> | null | undefined,
+  t: Translate,
+  locale: Locale = "fr",
+): { reason: ImpactReason; count: number; text: string }[] {
   return IMPACT_REASONS.map((reason) => ({ reason, count: Math.max(0, Math.floor(reasons?.[reason] ?? 0)) }))
     .filter((x) => x.count > 0)
     .sort((a, b) => b.count - a.count)
-    .map(({ reason, count }) => ({ reason, count, text: `${formatCount(count)} ${REASON_COUNTS[reason][count > 1 ? 1 : 0]}` }));
+    .map(({ reason, count }) => ({ reason, count, text: t(`reasonCounts.${reason}`, { count, n: formatCount(count, locale) }) }));
 }
 
 /** « Consolé · Fortifié » (raisons inconnues ignorées). */
-export function reasonsShort(reasons: readonly string[] | null | undefined): string {
+export function reasonsShort(reasons: readonly string[] | null | undefined, t: Translate): string {
   return (reasons ?? [])
     .filter((r): r is ImpactReason => (IMPACT_REASONS as readonly string[]).includes(r))
-    .map((r) => REASON_SHORT[r])
+    .map((r) => t(`reasonShort.${r}`))
     .join(" · ");
 }
 
 /** Prénom affiché, ou « Un fidèle » (témoignage anonyme). */
-export function authorName(t: Pick<TestimonyPublic, "author">): string {
-  const n = t.author?.displayName?.trim();
-  return n ? n : "Un fidèle";
+export function authorName(x: Pick<TestimonyPublic, "author">, t: Translate): string {
+  const n = x.author?.displayName?.trim();
+  return n ? n : t("anonymous");
 }
 
 /** Statut de mon témoignage, en mots doux. */
-export function statusText(t: Pick<MyTestimony, "status" | "rejectionReason" | "hidden">): { title: string; detail: string } {
-  if (t.status === "APPROVED" && t.hidden)
-    return { title: "Mis en retrait", detail: "Votre témoignage n'est plus affiché pour le moment. Vous pouvez le reformuler ou le retirer." };
-  if (t.status === "APPROVED") return { title: "Publié", detail: "Votre témoignage est visible sous ce message. Merci de l'avoir partagé." };
-  if (t.status === "REJECTED") {
-    const why = t.rejectionReason?.trim();
-    return {
-      title: "Non retenu",
-      detail: why ? `L'église ne l'a pas publié : ${why} Vous pouvez le reformuler.` : "L'église ne l'a pas publié cette fois. Vous pouvez le reformuler.",
-    };
+export function statusText(x: Pick<MyTestimony, "status" | "rejectionReason" | "hidden">, t: Translate): { title: string; detail: string } {
+  if (x.status === "APPROVED" && x.hidden) return { title: t("status.hiddenTitle"), detail: t("status.hiddenDetail") };
+  if (x.status === "APPROVED") return { title: t("status.approvedTitle"), detail: t("status.approvedDetail") };
+  if (x.status === "REJECTED") {
+    const why = x.rejectionReason?.trim();
+    return { title: t("status.rejectedTitle"), detail: why ? t("status.rejectedDetailWhy", { why }) : t("status.rejectedDetail") };
   }
-  return { title: "En relecture", detail: "L'église relit votre témoignage avant de le publier." };
+  return { title: t("status.pendingTitle"), detail: t("status.pendingDetail") };
 }
 
-/** Message de remerciement après l'envoi. */
-export function thanksMessage(r: Pick<ImpactResult, "testimony">): string {
-  return r.testimony ? "Merci ! Votre témoignage sera relu par l'église avant d'être publié." : "Merci ! Votre retour encourage l'église et ceux qui écouteront ce message.";
+/** Message de remerciement après l'envoi (sous le titre « Merci ! »). */
+export function thanksMessage(r: Pick<ImpactResult, "testimony">, t: Translate): string {
+  return r.testimony ? t("thanksWithTestimony") : t("thanksNoTestimony");
 }
-
-export const STAFF_MESSAGE =
-  "Vous faites partie de l'équipe de cette église : ce sont les fidèles qui disent ici ce que le message a fait pour eux. Merci pour votre service !";
-export const RATE_MESSAGE = "Vous avez déjà beaucoup partagé aujourd'hui, merci ! Réessayez un peu plus tard.";
-export const LOGIN_MESSAGE = "Connectez-vous pour dire ce que ce message a fait pour vous.";
 
 /** Erreurs de l'impact : 401, 403 (équipe de l'église), 429, sinon message rassurant habituel. */
-export function impactErrorMessage(err: unknown): string {
+export function impactErrorMessage(err: unknown, t: Translate): string {
   if (err instanceof ApiError) {
-    if (err.status === 401) return LOGIN_MESSAGE;
-    if (err.status === 403) return STAFF_MESSAGE;
-    if (err.status === 429) return RATE_MESSAGE;
+    if (err.status === 401) return t("login");
+    if (err.status === 403) return t("staff");
+    if (err.status === 429) return t("rate");
   }
   return messageOf(err);
 }
 
 /** Charte affichée si l'API ne répond pas. */
-export const CHARTER_FALLBACK = [
-  "Les témoignages sont là pour encourager. Avant de publier, gardez en tête ces quelques repères :",
-  "• Parlez de ce que le message a fait pour vous, avec vos mots, simplement.",
-  "• Respectez la vie privée : pas de nom, de numéro ni de détail qui permettrait de reconnaître quelqu'un.",
-  "• Pas de publicité, de lien, ni de propos blessants envers qui que ce soit.",
-  "• L'église relit chaque témoignage avant de le publier ; elle peut ne pas le retenir et vous en dira la raison.",
-  "• Vous pouvez publier anonymement : seul « Un fidèle » apparaîtra.",
-  "• Vous gardez la main : modifiez ou retirez votre témoignage à tout moment.",
-].join("\n");
+export const charterFallback = (t: Translate) => t("charter");
 
 /** Icônes des besoins (/catalog/needs) vers les icônes du site, repli générique. */
 const NEED_ICONS: Record<string, IconName> = {

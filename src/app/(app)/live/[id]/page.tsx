@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LiveView } from "@/components/live/LiveView";
 import { getLive } from "@/lib/api-server";
@@ -17,11 +18,16 @@ async function load(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const l = await load(id);
-  if (!l) return { title: "Live introuvable", robots: { index: false } };
-  const platform = platformLabel(l.platform);
+  const t = await getTranslations("Lives");
+  if (!l) return { title: t("metaNotFound"), robots: { index: false } };
+  const platform = platformLabel(l.platform, t("platformFallback"));
   const lead =
-    l.status === "LIVE" ? `${l.org.name} est en direct sur ${platform}` : l.status === "SCHEDULED" ? `Live de ${l.org.name} sur ${platform}` : `Live de ${l.org.name}`;
-  const description = truncate(l.description ? `${lead} : ${l.description}` : `${lead}. Suivez-le sur Eclesify.`, 180);
+    l.status === "LIVE"
+      ? t("metaLeadLive", { name: l.org.name, platform })
+      : l.status === "SCHEDULED"
+        ? t("metaLeadScheduled", { name: l.org.name, platform })
+        : t("metaLeadEnded", { name: l.org.name });
+  const description = truncate(l.description ? t("metaWithDescription", { lead, description: l.description }) : t("metaFollow", { lead }), 180);
   const title = `${l.title} · ${l.org.name}`;
   return {
     title,

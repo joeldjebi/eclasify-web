@@ -1,4 +1,5 @@
 "use client";
+import { useLocale } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatCount } from "@/lib/format";
 import {
@@ -7,7 +8,6 @@ import {
   helpedLabel,
   helpedTitle,
   impactErrorMessage,
-  LOGIN_MESSAGE,
   reasonBreakdown,
   statusText,
   type ImpactSummary,
@@ -20,6 +20,7 @@ import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
 import { ImpactSheet } from "./ImpactSheet";
 import { TestimonyCard } from "./Testimonies";
+import { useImpactT } from "./useImpactT";
 import styles from "./Impact.module.css";
 
 /**
@@ -36,6 +37,7 @@ export function ImpactProvider({
   children: React.ReactNode;
 }) {
   const s = useSession();
+  const t = useImpactT();
   const requireAuth = useRequireAuth();
   const [summary, setSummary] = useState<ImpactSummary>(initial);
   const [open, setOpen] = useState(false);
@@ -50,9 +52,9 @@ export function ImpactProvider({
   }, [s.status, teachingId]);
 
   const openSheet = useCallback(() => {
-    if (!requireAuth(LOGIN_MESSAGE)) return;
+    if (!requireAuth(t("login"))) return;
     setOpen(true);
-  }, [requireAuth]);
+  }, [requireAuth, t]);
 
   const store = useMemo<ImpactStore>(() => ({ teachingId, summary, setSummary, openSheet }), [teachingId, summary, openSheet]);
 
@@ -67,7 +69,7 @@ export function ImpactProvider({
           onSaved={(r, d) => setSummary((x) => applySaved(x, r, d))}
           onRemoved={(r) => {
             setSummary((x) => applyRemoved(x, r));
-            toast("C'est retiré. Vous pourrez toujours revenir le dire.");
+            toast(t("removed"));
           }}
         />
       ) : null}
@@ -78,6 +80,8 @@ export function ImpactProvider({
 /** Pastille « Ce message m'a aidé » (cœur-main + compteur), à côté de J'aime et Partager. */
 export function HelpedButton() {
   const store = useImpact();
+  const t = useImpactT();
+  const locale = useLocale();
   if (!store) return null;
   const { summary, openSheet } = store;
   const helped = !!summary.mine;
@@ -87,15 +91,15 @@ export function HelpedButton() {
       className={styles.helped}
       aria-pressed={helped}
       aria-haspopup="dialog"
-      aria-label={helpedLabel(summary.helpedCount)}
-      title={helped ? "Ce message vous a aidé : modifier" : "Ce message m'a aidé"}
+      aria-label={helpedLabel(summary.helpedCount, t, locale)}
+      title={helped ? t("helpedEdit") : t("helped")}
       onClick={openSheet}
     >
       <Icon name="handHeart" size={20} filled={false} />
       <span className={styles.helpedText} aria-hidden="true">
-        {helped ? "M'a aidé" : "Ce message m'a aidé"}
+        {helped ? t("helpedShort") : t("helped")}
       </span>
-      {summary.helpedCount > 0 ? <span aria-hidden="true">{formatCount(summary.helpedCount)}</span> : null}
+      {summary.helpedCount > 0 ? <span aria-hidden="true">{formatCount(summary.helpedCount, locale)}</span> : null}
     </button>
   );
 }
@@ -103,40 +107,41 @@ export function HelpedButton() {
 /** Mon « m'a aidé » et le statut de mon témoignage (en relecture, publié, non retenu). */
 function MineCard() {
   const store = useImpact();
+  const ti = useImpactT();
   const [busy, setBusy] = useState(false);
   if (!store?.summary.mine) return null;
   const { summary, setSummary, openSheet, teachingId } = store;
   const mine = summary.mine!;
   const t = mine.testimony;
-  const st = t ? statusText(t) : null;
+  const st = t ? statusText(t, ti) : null;
 
   const remove = async () => {
     setBusy(true);
     try {
       const r = await removeImpact(teachingId);
       setSummary((x) => applyRemoved(x, r));
-      toast("C'est retiré. Vous pourrez toujours revenir le dire.");
+      toast(ti("removed"));
     } catch (e) {
-      toast(impactErrorMessage(e));
+      toast(impactErrorMessage(e, ti));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className={styles.mine} aria-label="Votre retour">
+    <div className={styles.mine} aria-label={ti("yourFeedback")}>
       <p className={styles.mineHead}>
-        <Icon name="handHeart" size={18} /> {t ? "Votre témoignage" : "Ce message vous a aidé"}
+        <Icon name="handHeart" size={18} /> {t ? ti("yourTestimony") : ti("helpedYou")}
         {st ? <span className={`${styles.status} ${t?.status === "APPROVED" ? styles.statusAPPROVED : ""}`}>{st.title}</span> : null}
       </p>
       {t ? <p className={styles.mineText}>{t.text}</p> : null}
-      {st ? <p className={styles.mineDetail}>{st.detail}</p> : <p className={styles.mineDetail}>Merci de l&apos;avoir dit. Vous pouvez aussi raconter en quelques mots.</p>}
+      {st ? <p className={styles.mineDetail}>{st.detail}</p> : <p className={styles.mineDetail}>{ti("thanksForSaying")}</p>}
       <div className={styles.mineActions}>
         <button type="button" className="btn btn-soft btn-sm" onClick={openSheet}>
-          <Icon name="edit" size={16} /> {t ? "Modifier" : "Ajouter un témoignage"}
+          <Icon name="edit" size={16} /> {t ? ti("edit") : ti("addTestimony")}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => void remove()} disabled={busy}>
-          Retirer
+          {ti("remove")}
         </button>
       </div>
     </div>
@@ -149,12 +154,14 @@ function MineCard() {
  */
 export function ImpactSection({ initial, now }: { initial: TestimonyPage | null; now?: string }) {
   const store = useImpact();
+  const t = useImpactT();
+  const locale = useLocale();
   const [page, setPage] = useState<TestimonyPage>(initial ?? { items: [], nextCursor: null });
   const [loading, setLoading] = useState(false);
   const renderedAt = useMemo(() => (now ? new Date(now) : undefined), [now]);
   if (!store) return null;
   const { summary, teachingId, openSheet } = store;
-  const parts = reasonBreakdown(summary.reasons);
+  const parts = reasonBreakdown(summary.reasons, t, locale);
   if (summary.helpedCount <= 0 && page.items.length === 0 && !summary.mine) return null;
 
   const more = async () => {
@@ -167,7 +174,7 @@ export function ImpactSection({ initial, now }: { initial: TestimonyPage | null;
         return { items: [...p.items, ...r.items.filter((x) => !seen.has(x.id))], nextCursor: r.nextCursor };
       });
     } catch (e) {
-      toast(impactErrorMessage(e));
+      toast(impactErrorMessage(e, t));
     } finally {
       setLoading(false);
     }
@@ -180,11 +187,11 @@ export function ImpactSection({ initial, now }: { initial: TestimonyPage | null;
           <Icon name="handHeart" size={20} />
         </span>
         <h2 id="impact-titre" className="section-title">
-          {summary.helpedCount > 0 ? helpedTitle(summary.helpedCount) : "Témoignages"}
+          {summary.helpedCount > 0 ? helpedTitle(summary.helpedCount, t, locale) : t("testimonies")}
         </h2>
       </div>
       {parts.length > 0 ? (
-        <ul className={styles.breakdown} aria-label="Ce que ce message a fait">
+        <ul className={styles.breakdown} aria-label={t("breakdownLabel")}>
           {parts.map((p) => (
             <li key={p.reason}>{p.text}</li>
           ))}
@@ -195,15 +202,15 @@ export function ImpactSection({ initial, now }: { initial: TestimonyPage | null;
       ) : (
         <p>
           <button type="button" className="btn btn-soft btn-sm" onClick={openSheet}>
-            <Icon name="handHeart" size={16} /> Ce message vous a aidé ? Dites-le
+            <Icon name="handHeart" size={16} /> {t("sayIt")}
           </button>
         </p>
       )}
       {page.items.length > 0 ? (
         <ul className={styles.list}>
-          {page.items.map((t) => (
-            <li key={t.id}>
-              <TestimonyCard t={t} now={renderedAt} />
+          {page.items.map((x) => (
+            <li key={x.id}>
+              <TestimonyCard t={x} now={renderedAt} />
             </li>
           ))}
         </ul>
@@ -211,7 +218,7 @@ export function ImpactSection({ initial, now }: { initial: TestimonyPage | null;
       {page.nextCursor ? (
         <p>
           <button type="button" className="btn btn-soft btn-sm" onClick={() => void more()} disabled={loading}>
-            {loading ? "Chargement…" : "Voir plus"}
+            {loading ? t("loading") : t("seeMore")}
           </button>
         </p>
       ) : null}

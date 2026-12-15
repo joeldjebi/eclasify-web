@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { SeedFlow } from "@/components/SeedFlow";
 import { getCountries, getLive } from "@/lib/api-server";
 import { DEFAULT_COUNTRY } from "@/lib/config";
@@ -8,7 +9,10 @@ import { liveSeedTarget } from "@/lib/seed";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata: Metadata = { title: "Semer", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Seed");
+  return { title: t("metaTitle"), robots: { index: false } };
+}
 
 /** Semer pendant un live : même parcours que pour un message, au bénéfice de l'église du live. */
 export default async function SemerLivePage({ params }: Props) {

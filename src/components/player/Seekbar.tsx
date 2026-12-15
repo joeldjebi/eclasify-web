@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatClock } from "@/lib/format";
 import { seek } from "@/lib/client/player";
@@ -8,6 +9,7 @@ import styles from "./Player.module.css";
 /** Barre de progression accessible (curseur natif : clavier, lecteur d'écran). */
 export function Seekbar({ compact = false, dark = false }: { compact?: boolean; dark?: boolean }) {
   const t = usePlayerTime();
+  const tr = useTranslations("Player");
   const [drag, setDrag] = useState<number | null>(null);
   const dur = t.duration || 0;
   const pos = drag ?? t.position;
@@ -24,8 +26,8 @@ export function Seekbar({ compact = false, dark = false }: { compact?: boolean; 
           max={Math.max(1, Math.floor(dur))}
           step={1}
           value={Math.floor(pos)}
-          aria-label="Position de lecture"
-          aria-valuetext={`${formatClock(pos)} sur ${formatClock(dur)}`}
+          aria-label={tr("position")}
+          aria-valuetext={tr("positionValue", { position: formatClock(pos), duration: formatClock(dur) })}
           onChange={(e) => setDrag(Number(e.target.value))}
           onPointerUp={() => {
             if (drag !== null) seek(drag);

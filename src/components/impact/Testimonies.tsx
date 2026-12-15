@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { formatRelative } from "@/lib/format";
 import { authorName, impactErrorMessage, reasonsShort, type TestimonyPublic } from "@/lib/impact";
@@ -10,32 +11,34 @@ import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
 import { PlayButton } from "../PlayButton";
 import { Popover } from "../player/Menus";
+import { useImpactT } from "./useImpactT";
 import styles from "./Impact.module.css";
 
-/** Motifs de signalement : l'API attend un texte libre (≤ 500 caractères), transmis à l'église. */
-const REPORT_REASONS = [
-  { code: "Révèle la vie privée de quelqu'un", label: "Révèle la vie privée de quelqu'un" },
-  { code: "Propos blessants", label: "Propos blessants" },
-  { code: "Publicité ou indésirable", label: "Publicité ou indésirable" },
-  { code: "Autre raison", label: "Autre raison" },
-];
+/**
+ * Motifs de signalement : l'API attend un texte libre (≤ 500 caractères), transmis à l'église ;
+ * on envoie le libellé dans la langue du fidèle.
+ */
+const REPORT_REASONS = ["privacy", "hurtful", "spam", "other"] as const;
 
 /** Carte citation d'un témoignage publié (sous la prédication) : texte, raisons, prénom, date, « Signaler ». */
 export function TestimonyCard({ t, now }: { t: TestimonyPublic; now?: Date }) {
   const requireAuth = useRequireAuth();
+  const ti = useImpactT();
+  const tr = useTranslations("Testimonies");
+  const locale = useLocale();
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
-  const who = authorName(t);
-  const reasons = reasonsShort(t.reasons);
+  const who = authorName(t, ti);
+  const reasons = reasonsShort(t.reasons, ti);
 
   const report = async (reason: string) => {
     setReporting(false);
     try {
       await reportTestimony(t.id, reason);
       setReported(true);
-      toast("Merci, l'église va relire ce témoignage.");
+      toast(tr("reportThanks"));
     } catch (e) {
-      toast(impactErrorMessage(e));
+      toast(impactErrorMessage(e, ti));
     }
   };
 
@@ -49,12 +52,12 @@ export function TestimonyCard({ t, now }: { t: TestimonyPublic; now?: Date }) {
       <figcaption className={styles.quoteFoot}>
         <strong>{who}</strong>
         <span aria-hidden="true">·</span>
-        <time dateTime={t.createdAt}>{formatRelative(t.createdAt, now)}</time>
+        <time dateTime={t.createdAt}>{formatRelative(t.createdAt, now, locale)}</time>
         <span className={styles.quoteMenu}>
           {reported ? (
-            <span className="faint">Signalé</span>
+            <span className="faint">{tr("reported")}</span>
           ) : (
-            <Popover label={`Plus d'actions pour le témoignage de ${who}`} up={false} button={<Icon name="more" size={18} strokeWidth={3} />}>
+            <Popover label={tr("moreActions", { who })} up={false} button={<Icon name="more" size={18} strokeWidth={3} />}>
               {(close) => (
                 <button
                   type="button"
@@ -62,10 +65,10 @@ export function TestimonyCard({ t, now }: { t: TestimonyPublic; now?: Date }) {
                   role="menuitem"
                   onClick={() => {
                     close();
-                    if (requireAuth("Connectez-vous pour signaler ce témoignage.")) setReporting(true);
+                    if (requireAuth(tr("reportLogin"))) setReporting(true);
                   }}
                 >
-                  <Icon name="flag" size={16} /> Signaler
+                  <Icon name="flag" size={16} /> {tr("report")}
                 </button>
               )}
             </Popover>
@@ -73,15 +76,15 @@ export function TestimonyCard({ t, now }: { t: TestimonyPublic; now?: Date }) {
         </span>
       </figcaption>
       {reporting ? (
-        <div className={styles.reportBox} role="group" aria-label="Motif du signalement">
-          <p className={styles.reportTitle}>Pourquoi signaler ce témoignage ?</p>
+        <div className={styles.reportBox} role="group" aria-label={tr("reportGroup")}>
+          <p className={styles.reportTitle}>{tr("reportTitle")}</p>
           {REPORT_REASONS.map((r) => (
-            <button key={r.code} type="button" className="chip" onClick={() => void report(r.code)}>
-              {r.label}
+            <button key={r} type="button" className="chip" onClick={() => void report(tr(`reportReasons.${r}`))}>
+              {tr(`reportReasons.${r}`)}
             </button>
           ))}
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setReporting(false)}>
-            Annuler
+            {tr("cancel")}
           </button>
         </div>
       ) : null}
@@ -96,8 +99,10 @@ export function TestimonyCard({ t, now }: { t: TestimonyPublic; now?: Date }) {
 export function FeaturedTestimonyCard({ t }: { t: TestimonyPublic }) {
   const m = t.teaching;
   const org = m.branch?.organization;
-  const who = authorName(t);
-  const reasons = reasonsShort(t.reasons);
+  const ti = useImpactT();
+  const tr = useTranslations("Testimonies");
+  const who = authorName(t, ti);
+  const reasons = reasonsShort(t.reasons, ti);
   return (
     <article className={styles.feature}>
       <div className={styles.featureBody}>
@@ -105,7 +110,7 @@ export function FeaturedTestimonyCard({ t }: { t: TestimonyPublic }) {
           “
         </span>
         <p className={styles.featureText}>
-          <Link href={`/t/${m.id}`} className={styles.featureLink} prefetch={false} aria-label={`Témoignage de ${who} : « ${t.text} ». Ouvrir le message ${m.title}`}>
+          <Link href={`/t/${m.id}`} className={styles.featureLink} prefetch={false} aria-label={tr("featuredLabel", { who, text: t.text, title: m.title })}>
             {t.text}
           </Link>
         </p>

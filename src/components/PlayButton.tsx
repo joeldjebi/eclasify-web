@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { play, toggle } from "@/lib/client/player";
 import { usePlayer } from "@/lib/client/hooks";
 import type { Teaching } from "@/lib/types";
@@ -18,6 +19,7 @@ export function PlayButton({
   label?: string;
   size?: number;
 }) {
+  const t = useTranslations("PlayButton");
   const p = usePlayer();
   const isCurrent = p.current?.id === teaching.id;
   const playing = isCurrent && p.playing;
@@ -27,16 +29,16 @@ export function PlayButton({
     if (isCurrent) toggle();
     else void play(teaching, { queue });
   };
-  const text = playing ? "Pause" : isCurrent ? "Reprendre" : teaching.mediaKind === "VIDEO" ? "Regarder" : "Écouter";
+  const text = playing ? t("pause") : isCurrent ? t("resume") : teaching.mediaKind === "VIDEO" ? t("watch") : t("listen");
   return (
     <button
       type="button"
       className={className}
       onClick={onClick}
-      aria-label={label ? undefined : `${text} : ${teaching.title}`}
+      aria-label={label ? undefined : t("aria", { action: text, title: teaching.title })}
     >
       <Icon name={playing ? "pause" : "play"} size={size} />
-      {label ? <span>{playing ? "Pause" : isCurrent ? "Reprendre" : label}</span> : null}
+      {label ? <span>{playing ? t("pause") : isCurrent ? t("resume") : label}</span> : null}
     </button>
   );
 }

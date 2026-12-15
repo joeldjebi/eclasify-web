@@ -4,7 +4,10 @@ import { SITE_URL } from "@/lib/config";
 
 export const revalidate = 3600;
 
-/** Plan du site : pages publiques + enseignements, pasteurs et églises (catalogue public). */
+/**
+ * Plan du site : pages publiques + enseignements, pasteurs et églises (catalogue public).
+ * Langue forcée (`lang`) : le plan reste statique, sans lire le cookie de la requête.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const fixed: MetadataRoute.Sitemap = [
@@ -18,9 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/confidentialite`, changeFrequency: "yearly", priority: 0.1 },
   ];
   const [teachings, preachers, orgs] = await Promise.all([
-    getTeachings({ limit: 100 }),
-    getPreachers({ limit: 100 }),
-    getOrganizations({ limit: 100 }),
+    getTeachings({ limit: 100, lang: "fr" }),
+    getPreachers({ limit: 100, lang: "fr" }),
+    getOrganizations({ limit: 100, lang: "fr" }),
   ]);
   return [
     ...fixed,

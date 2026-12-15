@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionLabel, formatAmount, formatClock, formatCount, formatDuration, formatRelative, greeting, initials, truncate } from "../format";
+import { actionLabel, formatAmount, formatClock, formatCount, formatDate, formatDuration, formatRelative, greeting, initials, truncate } from "../format";
 
 describe("formatClock", () => {
   it("affiche minutes:secondes et heures", () => {
@@ -71,8 +71,9 @@ describe("formatAmount", () => {
 describe("formatRelative", () => {
   const now = new Date("2026-12-13T12:00:00Z");
   it("formule des dates relatives", () => {
-    expect(formatRelative("2026-12-13T11:59:30Z", now)).toBe("à l'instant");
-    expect(formatRelative("2026-12-13T11:30:00Z", now)).toBe("il y a 30 min");
+    expect(formatRelative("2026-12-13T11:59:30Z", now)).toBe("maintenant");
+    // Intl sépare le nombre et l'unité par une espace insécable
+    expect(formatRelative("2026-12-13T11:30:00Z", now).replace(/\s/g, " ")).toBe("il y a 30 min");
     expect(formatRelative("2026-12-12T11:00:00Z", now)).toBe("hier");
     expect(formatRelative("2026-12-03T10:00:00Z", now)).toBe("3 déc.");
     expect(formatRelative("bad", now)).toBe("");
@@ -83,8 +84,32 @@ describe("divers", () => {
   it("initiales, salutation et troncature", () => {
     expect(initials("Grâce Bamba")).toBe("GB");
     expect(initials("")).toBe("E");
-    expect(greeting(new Date(2026, 0, 1, 9))).toBe("Bonjour");
-    expect(greeting(new Date(2026, 0, 1, 19))).toBe("Bonsoir");
+    expect(greeting(new Date(2026, 0, 1, 9))).toBe("morning");
+    expect(greeting(new Date(2026, 0, 1, 14))).toBe("afternoon");
+    expect(greeting(new Date(2026, 0, 1, 19))).toBe("evening");
     expect(truncate("un deux trois quatre", 12)).toBe("un deux…");
+  });
+});
+
+describe("formats en anglais (Intl)", () => {
+  const now = new Date("2026-12-13T12:00:00Z");
+  it("dates relatives et dates", () => {
+    expect(formatRelative("2026-12-13T11:59:30Z", now, "en")).toBe("now");
+    expect(formatRelative("2026-12-13T11:30:00Z", now, "en")).toBe("30 minutes ago");
+    expect(formatRelative("2026-12-12T11:00:00Z", now, "en")).toBe("yesterday");
+    expect(formatRelative("2026-12-10T11:00:00Z", now, "en")).toBe("3 days ago");
+    expect(formatRelative("2026-12-03T10:00:00Z", now, "en")).toBe("Dec 3");
+    expect(formatRelative("2025-12-03T10:00:00Z", now, "en")).toBe("Dec 3, 2025");
+    expect(formatDate("2026-12-03T10:00:00Z", "en")).toBe("December 3, 2026");
+    expect(formatDate("2026-12-03T10:00:00Z", "fr")).toBe("3 décembre 2026");
+  });
+  it("nombres, montants, durées", () => {
+    expect(formatCount(1250, "en")).toBe("1.3K");
+    expect(formatCount(2_500_000, "en")).toBe("2.5M");
+    expect(formatAmount(2000, "FCFA", "en")).toBe("2,000\u00a0FCFA");
+    expect(formatDuration(3900, "en")).toBe("1 hr 5 min");
+    expect(formatDuration(40, "en")).toBe("40 sec");
+    expect(actionLabel("Share", 1, "share", "shares", "en")).toBe("Share, 1 share");
+    expect(actionLabel("Share", 12, "share", "shares", "en")).toBe("Share, 12 shares");
   });
 });

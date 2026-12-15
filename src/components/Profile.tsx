@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { fullName } from "@/lib/format";
@@ -12,33 +13,36 @@ import type { Me } from "@/lib/types";
 import { Avatar } from "./Cover";
 import { EmptyState } from "./EmptyState";
 import { Icon } from "./Icon";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { applyTheme } from "./ThemeToggle";
 import styles from "./Profile.module.css";
 
-const REASONS: [string, string][] = [
-  ["", "Je préfère ne pas le dire"],
-  ["NOT_USEFUL", "L'application ne m'est pas utile"],
-  ["PRIVACY", "Je m'inquiète pour mes données"],
-  ["TOO_MANY_NOTIFICATIONS", "Trop de notifications"],
-  ["OTHER_ACCOUNT", "J'ai un autre compte"],
-  ["TECHNICAL_ISSUES", "Des soucis techniques"],
-  ["OTHER", "Autre raison"],
-];
+/** Raisons de départ (valeur envoyée à l'API → clé de `Profile.reasons`). */
+const REASONS = [
+  ["", "none"],
+  ["NOT_USEFUL", "notUseful"],
+  ["PRIVACY", "privacy"],
+  ["TOO_MANY_NOTIFICATIONS", "notifications"],
+  ["OTHER_ACCOUNT", "otherAccount"],
+  ["TECHNICAL_ISSUES", "technical"],
+  ["OTHER", "other"],
+] as const;
 
 function Appearance() {
+  const t = useTranslations("Profile");
   const mounted = useMounted();
   const [pref, setPref] = useState<ThemePref>(() => (typeof window === "undefined" ? "system" : getThemePref()));
   const opts: [ThemePref, string][] = [
-    ["system", "Automatique"],
-    ["light", "Clair"],
-    ["dark", "Sombre"],
+    ["system", t("themeSystem")],
+    ["light", t("themeLight")],
+    ["dark", t("themeDark")],
   ];
   return (
     <section className={styles.card} aria-labelledby="apparence">
       <h2 id="apparence" className={styles.cardTitle}>
-        Apparence
+        {t("appearance")}
       </h2>
-      <div className={`segmented ${styles.segment}`} role="radiogroup" aria-label="Apparence">
+      <div className={`segmented ${styles.segment}`} role="radiogroup" aria-label={t("appearance")}>
         {opts.map(([v, l]) => (
           <button
             key={v}
@@ -56,18 +60,25 @@ function Appearance() {
         ))}
       </div>
       <p className="faint" style={{ fontSize: 13 }}>
-        « Automatique » suit le réglage de votre appareil.
+        {t("themeHint")}
       </p>
+      <div className={styles.langRow}>
+        <span id="profil-langue" className={styles.label}>
+          {t("language")}
+        </span>
+        <LanguageSwitcher />
+      </div>
     </section>
   );
 }
 
 function Identity({ me }: { me: Me }) {
+  const t = useTranslations("Profile");
   const [first, setFirst] = useState(me.firstName ?? "");
   const [last, setLast] = useState(me.lastName ?? "");
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const name = fullName(me) ?? "Fidèle";
+  const name = fullName(me) ?? t("member");
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +89,7 @@ function Identity({ me }: { me: Me }) {
       if (last.trim()) body.lastName = last.trim();
       const upd = await api<Me>("auth/me", { method: "PATCH", body, auth: true });
       setMe(upd);
-      toast("Profil enregistré");
+      toast(t("saved"));
     } catch (err) {
       toast(messageOf(err));
     } finally {
@@ -86,15 +97,15 @@ function Identity({ me }: { me: Me }) {
     }
   };
   const upload = async (file: File) => {
-    if (file.size > 5 * 1024 * 1024) return toast("Choisissez une photo de moins de 5 Mo.");
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast("Choisissez une photo JPEG, PNG ou WebP.");
+    if (file.size > 5 * 1024 * 1024) return toast(t("photoTooBig"));
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return toast(t("photoType"));
     const fd = new FormData();
     fd.append("file", file);
     setBusy(true);
     try {
       const upd = await api<Me>("auth/me/avatar", { method: "POST", body: fd, auth: true });
       setMe(upd);
-      toast("Photo mise à jour");
+      toast(t("photoUpdated"));
     } catch (err) {
       toast(messageOf(err));
     } finally {
@@ -106,7 +117,7 @@ function Identity({ me }: { me: Me }) {
     try {
       const upd = await api<Me>("auth/me/avatar", { method: "DELETE", auth: true });
       setMe(upd);
-      toast("Photo retirée");
+      toast(t("photoRemoved"));
     } catch (err) {
       toast(messageOf(err));
     } finally {
@@ -125,11 +136,11 @@ function Identity({ me }: { me: Me }) {
           <p className="muted">{me.phone ?? me.email}</p>
           <div className={styles.row}>
             <button type="button" className="btn btn-soft btn-sm" onClick={() => fileRef.current?.click()} disabled={busy}>
-              <Icon name="camera" size={16} /> {me.avatarUrl ? "Changer la photo" : "Ajouter une photo"}
+              <Icon name="camera" size={16} /> {me.avatarUrl ? t("changePhoto") : t("addPhoto")}
             </button>
             {me.avatarUrl ? (
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => void removePhoto()} disabled={busy}>
-                Retirer
+                {t("removePhoto")}
               </button>
             ) : null}
             <input
@@ -148,15 +159,15 @@ function Identity({ me }: { me: Me }) {
       </div>
       <form className={styles.form} onSubmit={save}>
         <label>
-          <span className={styles.label}>Prénom</span>
+          <span className={styles.label}>{t("firstName")}</span>
           <input className="input" value={first} onChange={(e) => setFirst(e.target.value)} maxLength={80} autoComplete="given-name" />
         </label>
         <label>
-          <span className={styles.label}>Nom</span>
+          <span className={styles.label}>{t("lastName")}</span>
           <input className="input" value={last} onChange={(e) => setLast(e.target.value)} maxLength={80} autoComplete="family-name" />
         </label>
         <button type="submit" className="btn btn-primary" disabled={busy}>
-          Enregistrer
+          {t("save")}
         </button>
       </form>
     </section>
@@ -164,6 +175,7 @@ function Identity({ me }: { me: Me }) {
 }
 
 function DeleteAccount() {
+  const t = useTranslations("Profile");
   const router = useRouter();
   const [step, setStep] = useState<"idle" | "confirm" | "code">("idle");
   const [method, setMethod] = useState<"code" | "password">("code");
@@ -183,7 +195,7 @@ function DeleteAccount() {
       setStep("code");
     } catch (err) {
       if (err instanceof ApiError && err.code === "SOLE_ORG_ADMIN") {
-        setNote("Vous êtes le seul administrateur d'une église : nommez d'abord un autre administrateur depuis l'espace Pro.");
+        setNote(t("soleAdmin"));
       } else setNote(messageOf(err));
     } finally {
       setBusy(false);
@@ -200,10 +212,10 @@ function DeleteAccount() {
         auth: true,
       });
       await logout();
-      toast("Votre compte sera supprimé. Reconnectez-vous d'ici là pour annuler.");
+      toast(t("deletionScheduled"));
       router.replace("/accueil");
     } catch (err) {
-      setNote(err instanceof ApiError && (err.status === 401 || err.status === 400) ? "Ce code ne correspond pas ou a expiré. Vérifiez-le et réessayez." : messageOf(err));
+      setNote(err instanceof ApiError && (err.status === 401 || err.status === 400) ? t("wrongCode") : messageOf(err));
     } finally {
       setBusy(false);
     }
@@ -212,40 +224,40 @@ function DeleteAccount() {
   return (
     <section className={styles.card} aria-labelledby="suppression">
       <h2 id="suppression" className={styles.cardTitle}>
-        Supprimer mon compte
+        {t("deleteTitle")}
       </h2>
       {step === "idle" ? (
         <>
-          <p className="muted">Vos favoris, abonnements et historique seront effacés. Vous pourrez changer d&apos;avis pendant 30 jours en vous reconnectant.</p>
+          <p className="muted">{t("deleteIntro")}</p>
           <button type="button" className="btn btn-soft btn-sm" onClick={() => setStep("confirm")}>
-            Continuer
+            {t("continue")}
           </button>
         </>
       ) : step === "confirm" ? (
         <>
           <label>
-            <span className={styles.label}>Pourquoi partez-vous ? (facultatif)</span>
+            <span className={styles.label}>{t("reasonLabel")}</span>
             <select className="input" value={reason} onChange={(e) => setReason(e.target.value)}>
-              {REASONS.map(([v, l]) => (
+              {REASONS.map(([v, k]) => (
                 <option key={v} value={v}>
-                  {l}
+                  {t(`reasons.${k}`)}
                 </option>
               ))}
             </select>
           </label>
           <div className={styles.row}>
             <button type="button" className="btn btn-soft btn-sm" onClick={() => void start()} disabled={busy}>
-              Recevoir un code de confirmation
+              {t("getCode")}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep("idle")}>
-              Annuler
+              {t("cancel")}
             </button>
           </div>
         </>
       ) : (
         <form className={styles.form} onSubmit={confirm}>
           <label>
-            <span className={styles.label}>{method === "code" ? "Code reçu par SMS" : "Votre mot de passe"}</span>
+            <span className={styles.label}>{method === "code" ? t("smsCode") : t("password")}</span>
             <input
               className="input"
               type={method === "code" ? "text" : "password"}
@@ -256,14 +268,14 @@ function DeleteAccount() {
             />
           </label>
           <p className="faint" style={{ fontSize: 13 }}>
-            La suppression aura lieu dans {graceDays ?? 30} jours ; vous serez déconnecté de tous vos appareils.
+            {t("deleteWhen", { days: graceDays ?? 30 })}
           </p>
           <div className={styles.row}>
             <button type="submit" className="btn btn-soft btn-sm" disabled={busy || secret.length < 4}>
-              Confirmer la suppression
+              {t("confirmDelete")}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStep("idle")}>
-              Annuler
+              {t("cancel")}
             </button>
           </div>
         </form>
@@ -274,16 +286,17 @@ function DeleteAccount() {
 }
 
 export function Profile() {
+  const t = useTranslations("Profile");
   const s = useSession();
   const router = useRouter();
   if (s.status === "unknown") return <div className="page" aria-busy="true" />;
   if (s.status === "guest" || !s.me) {
     return (
       <div className="page">
-        <EmptyState icon="user" title="Votre profil">
-          <p>Connectez-vous pour personnaliser votre profil et retrouver vos favoris partout.</p>
+        <EmptyState icon="user" title={t("guestTitle")}>
+          <p>{t("guestText")}</p>
           <Link href="/connexion?next=/profil" className="btn btn-primary">
-            Se connecter
+            {t("signIn")}
           </Link>
         </EmptyState>
         <div className={styles.wrap}>
@@ -299,18 +312,18 @@ export function Profile() {
         <Appearance />
         <section className={styles.card}>
           <Link href="/bibliotheque?onglet=semences" className={styles.linkRow}>
-            <Icon name="seed" /> Mes semences <Icon name="chevronRight" size={18} />
+            <Icon name="seed" /> {t("mySeeds")} <Icon name="chevronRight" size={18} />
           </Link>
           <button
             type="button"
             className={styles.linkRow}
             onClick={async () => {
               await logout();
-              toast("Vous êtes déconnecté. À bientôt !");
+              toast(t("signedOut"));
               router.replace("/accueil");
             }}
           >
-            <Icon name="logout" /> Se déconnecter <Icon name="chevronRight" size={18} />
+            <Icon name="logout" /> {t("signOut")} <Icon name="chevronRight" size={18} />
           </button>
         </section>
         <DeleteAccount />
