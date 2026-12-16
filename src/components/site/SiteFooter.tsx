@@ -30,6 +30,7 @@ export function SiteFooter() {
           <p className={styles.footerTitle}>{t("info")}</p>
           <Link href="/cgu">{t("terms")}</Link>
           <Link href="/confidentialite">{t("privacy")}</Link>
+          <Link href="/suppression-compte">{t("deletion")}</Link>
         </nav>
       </div>
       <p className={styles.copy}>{t("copy", { year: new Date().getFullYear() })}</p>

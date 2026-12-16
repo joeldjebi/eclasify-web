@@ -114,3 +114,32 @@
     grid-template-columns: 1fr;
   }
 }
+
+.legalSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin-top: 80px;
+}
+.legalSection ul,
+.legalSection ol {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+.legalSteps {
+  border: 1px solid var(--separator, rgba(128, 128, 128, 0.3));
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.legalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.legalLinks a {
+  text-decoration: underline;
+}

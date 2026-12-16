@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/pasteurs`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/cgu`, changeFrequency: "yearly", priority: 0.1 },
     { url: `${SITE_URL}/confidentialite`, changeFrequency: "yearly", priority: 0.1 },
+    { url: `${SITE_URL}/suppression-compte`, changeFrequency: "yearly", priority: 0.1 },
   ];
   const [teachings, preachers, orgs] = await Promise.all([
     getTeachings({ limit: 100, lang: "fr" }),

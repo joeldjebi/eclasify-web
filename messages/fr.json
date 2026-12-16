@@ -201,7 +201,8 @@
     "terms": "Conditions d'utilisation",
     "privacy": "Confidentialité",
     "language": "Langue",
-    "copy": "© {year} Eclesify · Fait avec soin en Côte d'Ivoire"
+    "copy": "© {year} Eclesify · Fait avec soin en Côte d'Ivoire",
+    "deletion": "Suppression de compte"
   },
   "StoreButtons": {
     "appStoreSmall": "Télécharger sur",
@@ -212,34 +213,288 @@
     "soonLabel": "{store} : bientôt disponible"
   },
   "Legal": {
-    "draft": "Cette page est en cours de rédaction. La version définitive sera publiée avant le lancement officiel.",
-    "terms": {
-      "metaTitle": "Conditions d'utilisation",
-      "title": "Conditions générales d'utilisation",
-      "purposeTitle": "Objet",
-      "purpose": "Eclesify permet aux fidèles d'écouter et de regarder les prédications publiées par des églises vérifiées, et de les soutenir par des semences.",
-      "accountTitle": "Compte",
-      "account": "La connexion se fait avec votre numéro de téléphone et un code reçu par SMS. Vous pouvez supprimer votre compte à tout moment depuis votre profil.",
-      "contentTitle": "Contenus",
-      "content": "Les messages restent la propriété des églises qui les publient. Les commentaires doivent rester respectueux ; ils peuvent être signalés et modérés.",
-      "seedsTitle": "Semences",
-      "seeds": "Les paiements sont traités par notre partenaire FineoPay. Les semences sont versées à l'église bénéficiaire."
-    },
+    "updatedLabel": "Dernière mise à jour",
+    "updated": "16 décembre 2026",
+    "toPrivacy": "Politique de confidentialité",
+    "toTerms": "Conditions générales d'utilisation",
+    "toDeletion": "Suppression de compte",
     "privacy": {
-      "metaTitle": "Confidentialité",
+      "metaTitle": "Politique de confidentialité",
+      "metaDescription": "Comment Eclesify, édité par BWAN TECHNOLOGIES SARL, collecte, utilise et protège vos données personnelles.",
       "title": "Politique de confidentialité",
-      "dataTitle": "Données collectées",
-      "data": "Votre numéro de téléphone (connexion), votre nom et votre photo si vous les ajoutez, vos J'aime, abonnements et positions de lecture (reprise sur vos appareils).",
-      "audienceTitle": "Mesure d'audience",
-      "audience": "Pour compter les écoutes sans les gonfler, nous utilisons un identifiant d'appareil anonyme. Les adresses IP et identifiants ne sont conservés que sous forme d'empreinte chiffrée.",
-      "cookiesTitle": "Cookies",
-      "cookies": "Un cookie technique, protégé, garde votre session ouverte ; un autre retient la langue que vous avez choisie. Aucun cookie publicitaire.",
-      "rightsTitle": "Vos droits",
-      "rights": "Vous pouvez modifier ou supprimer vos informations et supprimer votre compte depuis votre profil.",
-      "prayerTitle": "Demandes de prière",
-      "prayer": "Votre texte de prière est chiffré avant d’être enregistré. Seuls le pasteur et les administrateurs de l’église que vous avez choisie (et l’équipe de prière si vous l’autorisez) peuvent le lire, et chaque lecture est consignée. Eclesify ne lit jamais le contenu de vos demandes : nous ne voyons que des statistiques globales. Les demandes terminées (priées, exaucées ou closes) sont supprimées automatiquement 6 mois après leur dernière activité, et vous pouvez supprimer une demande à tout moment. Votre numéro n’est transmis à l’église que si vous demandez à être recontacté(e).",
-      "wallTitle": "Mur de prière",
-      "wall": "Rien n’est publié sans votre accord : seule la version publique que vous écrivez est affichée, sous votre prénom ou « Anonyme », après validation par votre église. Elle reste sous votre contrôle : vous pouvez la retirer à tout moment."
+      "intro": "Cette politique explique quelles données personnelles l'application et le site Eclesify (eclesify.com) collectent, pourquoi, combien de temps elles sont conservées et comment exercer vos droits. Elle s'applique à l'application mobile (iOS et Android) et au site web.",
+      "deletionLead": "Vous pouvez supprimer votre compte ou une partie de vos données à tout moment :",
+      "deletionLink": "voir comment supprimer votre compte et vos données",
+      "sections": [
+        {
+          "title": "1. Responsable du traitement",
+          "paragraphs": [
+            "Le responsable du traitement est BWAN TECHNOLOGIES SARL, société de droit ivoirien, éditrice de l'application et du site Eclesify.",
+            "Siège social : Abidjan, Côte d'Ivoire.",
+            "Contact pour toute question relative à vos données : jo.djebi@gmail.com, ou la rubrique « Aide et contact » de l'application (Profil > Aide et contact)."
+          ]
+        },
+        {
+          "title": "2. Données que nous collectons et pourquoi",
+          "paragraphs": [
+            "Nous ne collectons que les données nécessaires au fonctionnement du service."
+          ],
+          "items": [
+            "Identité et compte : nom, prénom, numéro de téléphone (connexion par code reçu par SMS, sans mot de passe), photo de profil (facultative), adresse e-mail (facultative, pour vos reçus). Finalité : créer et sécuriser votre compte.",
+            "Églises et pasteurs suivis : ces informations peuvent révéler une appartenance ou une conviction religieuse, donnée sensible. Elles sont utilisées uniquement pour faire fonctionner l'application et personnaliser votre fil, jamais pour de la publicité ni cédées à des tiers.",
+            "Usage : historique d'écoute et reprises de lecture, J'aime. Finalité : reprendre là où vous vous êtes arrêté(e) sur vos appareils et personnaliser les recommandations.",
+            "Contenus que vous publiez : demandes de prière, témoignages écrits, vocaux ou vidéo, commentaires. Finalité : les transmettre à l'église choisie ou les afficher selon votre choix.",
+            "Semences (dons) : montant, église bénéficiaire, date et reçu. Le paiement est effectué chez notre prestataire FineoPay (mobile money) : Eclesify ne reçoit ni ne conserve aucun numéro de carte ou de compte de paiement.",
+            "Notifications : jeton de notification push (Google Firebase Cloud Messaging), pour vous envoyer les alertes que vous avez acceptées.",
+            "Mesure d'audience et sécurité : identifiant d'appareil anonyme pour compter les écoutes sans les gonfler, et adresse IP conservée uniquement sous forme d'empreinte (non lisible) pour limiter les abus.",
+            "Cookies (site web) : un cookie technique protégé maintient votre session, un autre mémorise votre langue. Aucun cookie publicitaire."
+          ]
+        },
+        {
+          "title": "3. Aucune publicité, aucune revente",
+          "paragraphs": [
+            "Eclesify ne contient aucune publicité et aucun traceur publicitaire. Nous ne vendons ni ne louons vos données personnelles."
+          ]
+        },
+        {
+          "title": "4. Demandes de prière et mur de prière",
+          "paragraphs": [
+            "Votre texte de prière est chiffré avant d'être enregistré. Seuls le pasteur et les administrateurs de l'église que vous avez choisie (et l'équipe de prière si vous l'autorisez) peuvent le lire, et chaque lecture est consignée. Eclesify ne lit pas le contenu de vos demandes : nous ne voyons que des statistiques globales. Votre numéro n'est transmis à l'église que si vous demandez à être recontacté(e).",
+            "Les demandes terminées (priées, exaucées ou closes) sont supprimées automatiquement 6 mois après leur dernière activité ; vous pouvez aussi supprimer une demande à tout moment.",
+            "Rien n'est publié sur le mur de prière sans votre accord : seule la version publique que vous écrivez est affichée, sous votre prénom ou « Anonyme », après validation par votre église. Vous pouvez la retirer à tout moment."
+          ]
+        },
+        {
+          "title": "5. Bases légales",
+          "paragraphs": [
+            "Nous traitons vos données : pour exécuter le service que vous demandez (compte, lecture, dons, prières) ; sur la base de votre consentement lorsque la loi l'exige (notifications push, données sensibles, contenus que vous choisissez de publier), que vous pouvez retirer à tout moment ; pour nos intérêts légitimes (sécurité, prévention des abus, mesure d'audience anonyme) ; et pour respecter nos obligations légales (comptabilité des dons)."
+          ]
+        },
+        {
+          "title": "6. Destinataires et sous-traitants",
+          "paragraphs": [
+            "Vos données sont accessibles à notre équipe habilitée, aux églises concernées pour les contenus qui leur sont destinés, et aux sous-traitants suivants, qui n'agissent que sur nos instructions :"
+          ],
+          "items": [
+            "Hébergement des serveurs : prestataire de serveur privé virtuel (VPS).",
+            "Stockage des médias (audio, vidéo, images) : Wasabi.",
+            "Envoi des e-mails : Amen.",
+            "Envoi des SMS de connexion : MTarget.",
+            "Notifications push : Google Firebase.",
+            "Paiement des semences : FineoPay."
+          ]
+        },
+        {
+          "title": "7. Transferts hors de Côte d'Ivoire",
+          "paragraphs": [
+            "Certains sous-traitants (stockage, notifications, e-mails, SMS) peuvent traiter des données hors de Côte d'Ivoire, y compris hors d'Afrique. Nous ne recourons qu'à des prestataires présentant des garanties appropriées, conformément à la loi ivoirienne n° 2013-450 et, pour les utilisateurs européens, au RGPD."
+          ]
+        },
+        {
+          "title": "8. Durée de conservation",
+          "paragraphs": [],
+          "items": [
+            "Compte et profil : tant que le compte est actif ; effacés à la suppression du compte.",
+            "Historique d'écoute, J'aime, abonnements : tant que le compte est actif.",
+            "Demandes de prière terminées : 6 mois après la dernière activité.",
+            "Codes de connexion SMS : quelques minutes.",
+            "Reçus de semences et registre des paiements : conservés sans nom ni numéro pour la comptabilité des églises et nos obligations légales.",
+            "Après suppression du compte, les commentaires restent affichés sous la forme « Commentaire supprimé », sans auteur."
+          ]
+        },
+        {
+          "title": "9. Sécurité",
+          "paragraphs": [
+            "Connexions chiffrées (HTTPS), demandes de prière chiffrées au repos, adresses IP conservées sous forme d'empreinte, accès restreints et consignés. Aucun système n'étant infaillible, nous vous invitons à protéger votre téléphone. En cas de violation de données, nous informerons l'autorité compétente et les personnes concernées conformément à la loi."
+          ]
+        },
+        {
+          "title": "10. Vos droits",
+          "paragraphs": [
+            "Vous disposez d'un droit d'accès, de rectification, de suppression, d'opposition et de limitation du traitement de vos données, ainsi que du droit de retirer votre consentement. Vous pouvez modifier votre nom et votre photo depuis votre profil et supprimer votre compte depuis l'application ou le site. Pour toute autre demande, utilisez « Aide et contact » dans l'application ; nous répondons dans un délai raisonnable (au plus 30 jours).",
+            "Vous pouvez aussi introduire une réclamation auprès de l'ARTCI (Autorité de Régulation des Télécommunications/TIC de Côte d'Ivoire), autorité de protection des données personnelles, ou, si vous résidez dans l'Union européenne, auprès de l'autorité de contrôle de votre pays."
+          ]
+        },
+        {
+          "title": "11. Mineurs",
+          "paragraphs": [
+            "Eclesify est réservée aux personnes de 18 ans et plus. Nous ne collectons pas sciemment de données de personnes de moins de 18 ans ; si nous apprenons qu'un compte appartient à un mineur, nous le supprimons."
+          ]
+        },
+        {
+          "title": "12. Notifications push",
+          "paragraphs": [
+            "Les notifications ne sont envoyées qu'avec votre autorisation. Vous pouvez les désactiver à tout moment dans les réglages de notifications de votre téléphone (Réglages > Notifications > Eclesify) ; le jeton n'est alors plus utilisé."
+          ]
+        },
+        {
+          "title": "13. Modifications",
+          "paragraphs": [
+            "Nous pouvons mettre à jour cette politique ; la date de dernière mise à jour figure en haut de la page. En cas de changement important, nous vous en informerons dans l'application."
+          ]
+        },
+        {
+          "title": "14. Contact",
+          "paragraphs": [
+            "Pour toute question : jo.djebi@gmail.com, ou la rubrique « Aide et contact » de l'application (Profil > Aide et contact). Éditeur : BWAN TECHNOLOGIES SARL, Côte d'Ivoire."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "metaTitle": "Conditions générales d'utilisation",
+      "metaDescription": "Conditions d'utilisation de l'application et du site Eclesify, édités par BWAN TECHNOLOGIES SARL.",
+      "title": "Conditions générales d'utilisation",
+      "intro": "Les présentes conditions encadrent l'utilisation de l'application et du site Eclesify, édités par BWAN TECHNOLOGIES SARL. En utilisant le service, vous les acceptez.",
+      "sections": [
+        {
+          "title": "1. Objet",
+          "paragraphs": [
+            "Eclesify permet d'écouter et de regarder les prédications publiées par des églises vérifiées, de soumettre des demandes de prière, de partager des témoignages et de soutenir les églises par des semences (dons volontaires)."
+          ]
+        },
+        {
+          "title": "2. Éditeur",
+          "paragraphs": [
+            "BWAN TECHNOLOGIES SARL, société de droit ivoirien. Siège social : Abidjan, Côte d'Ivoire. Contact : jo.djebi@gmail.com, ou la rubrique « Aide et contact » de l'application."
+          ]
+        },
+        {
+          "title": "3. Accès et âge minimum",
+          "paragraphs": [
+            "Le service est réservé aux personnes de 18 ans et plus. Une grande partie des contenus peut être écoutée sans compte. Vous êtes responsable de votre matériel et de votre connexion internet."
+          ]
+        },
+        {
+          "title": "4. Compte et connexion par SMS",
+          "paragraphs": [
+            "La connexion se fait avec votre numéro de téléphone et un code reçu par SMS, sans mot de passe. Vous garantissez que le numéro est le vôtre et que les informations fournies sont exactes. Ne communiquez jamais votre code. Vous êtes responsable de l'activité réalisée depuis votre compte. Les frais de SMS ou de data de votre opérateur restent à votre charge."
+          ]
+        },
+        {
+          "title": "5. Contenus des églises et des utilisateurs",
+          "paragraphs": [
+            "Les messages, enseignements et médias restent la propriété des églises et des prédicateurs qui les publient ; Eclesify en assure seulement la diffusion.",
+            "Vous restez responsable de ce que vous publiez (commentaires, témoignages, demandes de prière) et nous accordez le droit de l'héberger et de l'afficher dans le cadre du service. Vous vous engagez à rester respectueux et à ne publier aucun contenu illégal, haineux, diffamatoire, violent, à caractère sexuel ou portant atteinte aux droits d'autrui.",
+            "Modération et signalement : les contenus peuvent être signalés depuis l'application ; ils peuvent être examinés, masqués ou supprimés, et les comptes fautifs suspendus."
+          ]
+        },
+        {
+          "title": "6. Semences (dons)",
+          "paragraphs": [
+            "Les semences sont des dons volontaires, versés à l'église bénéficiaire que vous choisissez. Le paiement est traité par notre prestataire FineoPay (mobile money) ; Eclesify ne conserve aucun numéro de compte de paiement. Un reçu est disponible. Sauf erreur technique avérée, un don effectué n'est pas remboursable. Les églises sont seules responsables de l'usage des sommes reçues."
+          ]
+        },
+        {
+          "title": "7. Propriété intellectuelle",
+          "paragraphs": [
+            "La marque Eclesify, le logo, l'application, le site et leur code sont la propriété de BWAN TECHNOLOGIES SARL ou de ses concédants. Toute reproduction ou extraction non autorisée est interdite. L'usage du service vous donne uniquement un droit personnel, non exclusif et non transférable."
+          ]
+        },
+        {
+          "title": "8. Responsabilité",
+          "paragraphs": [
+            "Le service est fourni « en l'état », sans garantie de disponibilité continue. Eclesify n'est pas responsable du contenu publié par les églises ou les utilisateurs, ni des interruptions dues à des causes extérieures (réseau, opérateurs, prestataires). Notre responsabilité ne peut être engagée que dans la limite permise par la loi."
+          ]
+        },
+        {
+          "title": "9. Suspension et suppression du compte",
+          "paragraphs": [
+            "Vous pouvez supprimer votre compte à tout moment, depuis l'application ou le site (voir la page « Suppression de compte »). Nous pouvons suspendre ou supprimer un compte en cas de violation des présentes conditions."
+          ]
+        },
+        {
+          "title": "10. Données personnelles",
+          "paragraphs": [
+            "Le traitement de vos données est décrit dans notre politique de confidentialité."
+          ]
+        },
+        {
+          "title": "11. Modification des conditions",
+          "paragraphs": [
+            "Nous pouvons modifier ces conditions ; la date de mise à jour figure en haut de la page. L'usage du service après modification vaut acceptation."
+          ]
+        },
+        {
+          "title": "12. Droit applicable et litiges",
+          "paragraphs": [
+            "Les présentes conditions sont soumises au droit ivoirien. En cas de litige, une solution amiable est recherchée en priorité ; à défaut, les tribunaux compétents d'Abidjan (Côte d'Ivoire) sont seuls compétents, sous réserve des droits impératifs des consommateurs."
+          ]
+        },
+        {
+          "title": "13. Contact",
+          "paragraphs": [
+            "Par e-mail à jo.djebi@gmail.com, ou via la rubrique « Aide et contact » de l'application (Profil > Aide et contact)."
+          ]
+        }
+      ]
+    },
+    "deletion": {
+      "metaTitle": "Suppression de compte et de données",
+      "metaDescription": "Comment supprimer votre compte Eclesify ou une partie de vos données : dans l'application, sur le site ou via l'aide. Délais et données conservées.",
+      "title": "Supprimer mon compte Eclesify",
+      "intro": "Cette page explique comment demander la suppression de votre compte Eclesify (application et site, édités par BWAN TECHNOLOGIES SARL) et de vos données personnelles, ou supprimer seulement une partie de vos données. Elle est accessible sans connexion.",
+      "stepsTitle": "Comment demander la suppression du compte",
+      "steps": [
+        {
+          "title": "Dans l'application Eclesify (iOS et Android)",
+          "items": [
+            "Connectez-vous, puis ouvrez l'onglet Profil.",
+            "Touchez « Supprimer mon compte ».",
+            "Confirmez avec le code reçu par SMS sur votre numéro.",
+            "Choisissez « Supprimer dans 30 jours » (annulable) ou « Supprimer immédiatement »."
+          ]
+        },
+        {
+          "title": "Sur le site eclesify.com",
+          "items": [
+            "Connectez-vous, puis ouvrez Mon profil (eclesify.com/profil).",
+            "Descendez jusqu'à « Supprimer mon compte ».",
+            "Indiquez si vous le souhaitez la raison de votre départ, recevez le code par SMS puis confirmez."
+          ]
+        },
+        {
+          "title": "Vous ne pouvez plus accéder à votre compte ?",
+          "items": [
+            "Écrivez-nous à jo.djebi@gmail.com (ou via la rubrique « Aide et contact » de l'application) en indiquant le numéro de téléphone du compte. Nous vérifierons votre identité avant de procéder."
+          ]
+        }
+      ],
+      "delaysTitle": "Délais",
+      "delays": [
+        "Par défaut, la suppression est programmée dans 30 jours. Vous êtes déconnecté(e) de tous vos appareils.",
+        "Pour annuler, reconnectez-vous simplement avec votre numéro avant la date indiquée : la demande est annulée.",
+        "Avec « Supprimer immédiatement », votre compte est effacé tout de suite, sans retour possible."
+      ],
+      "deletedTitle": "Données supprimées avec le compte",
+      "deleted": [
+        "Votre profil : nom, prénom, numéro de téléphone, e-mail, photo et biographie.",
+        "Vos sessions et appareils connectés.",
+        "Vos églises et pasteurs suivis, vos J'aime et reprises de lecture.",
+        "Votre historique d'écoute.",
+        "Vos signalements, codes de connexion et rôles d'équipe, ainsi que vos fichiers personnels."
+      ],
+      "keptTitle": "Données conservées (anonymisées)",
+      "kept": [
+        "Les reçus de semences et le registre des paiements, sans votre nom, numéro ni message, pour la comptabilité des églises et nos obligations légales.",
+        "Vos commentaires restent affichés sous la forme « Commentaire supprimé », sans aucun auteur visible."
+      ],
+      "limitTitle": "Cas particulier",
+      "limit": "Si vous êtes le seul administrateur d'une église, nommez d'abord un autre administrateur depuis l'espace Pro avant de supprimer votre compte.",
+      "dataTitle": "Supprimer seulement une partie de vos données",
+      "dataIntro": "Vous pouvez effacer certaines données sans supprimer votre compte. Connectez-vous à l'application ou au site, puis :",
+      "dataItems": [
+        "Photo de profil : Profil > Modifier le profil > Supprimer la photo (application) ; Mon profil > Retirer (site).",
+        "Adresse e-mail : modifiable depuis Profil > Modifier le profil (application). Pour qu'elle soit simplement effacée, écrivez-nous via « Aide et contact » ; elle disparaît aussi à la suppression du compte.",
+        "Demandes de prière : ouvrez la demande dans Prière, puis « Supprimer » : elle est effacée définitivement. Une publication sur le mur de prière peut être retirée à tout moment.",
+        "Témoignages : ouvrez l'enseignement concerné et retirez votre réaction (« Retirer mon « m'a aidé » ») : votre témoignage et votre réaction sont supprimés.",
+        "Commentaires : depuis le commentaire, « Supprimer ce commentaire » ; il devient « Commentaire supprimé ».",
+        "J'aime et abonnements : retirez le J'aime d'un enseignement, ou arrêtez de suivre une église ou un pasteur, depuis sa page.",
+        "Historique d'écoute et reprises de lecture : Bibliothèque > Historique, supprimez un élément, ou « Effacer » pour tout supprimer (application).",
+        "Notifications : désactivez-les dans les réglages de votre téléphone."
+      ],
+      "dataKept": "Ces suppressions partielles ne touchent pas aux reçus de semences ni au registre des paiements, conservés sans nom ni numéro pour la comptabilité des églises. Pour toute donnée non listée, utilisez « Aide et contact ».",
+      "moreTitle": "En savoir plus"
     }
   },
   "NotFound": {
@@ -864,7 +1119,8 @@
     "legal": "Informations",
     "about": "À propos",
     "terms": "Conditions",
-    "privacy": "Confidentialité"
+    "privacy": "Confidentialité",
+    "deletion": "Suppression de compte"
   },
   "TopBar": {
     "closeMenu": "Fermer le menu",

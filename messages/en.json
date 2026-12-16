@@ -201,7 +201,8 @@
     "terms": "Terms of use",
     "privacy": "Privacy",
     "language": "Language",
-    "copy": "© {year} Eclesify · Made with care in Côte d'Ivoire"
+    "copy": "© {year} Eclesify · Made with care in Côte d'Ivoire",
+    "deletion": "Account deletion"
   },
   "StoreButtons": {
     "appStoreSmall": "Download on the",
@@ -212,34 +213,288 @@
     "soonLabel": "{store}: coming soon"
   },
   "Legal": {
-    "draft": "This page is still being written. The final version will be published before the official launch.",
+    "updatedLabel": "Last updated",
+    "updated": "December 16, 2026",
+    "toPrivacy": "Privacy policy",
+    "toTerms": "Terms of use",
+    "toDeletion": "Account deletion",
+    "privacy": {
+      "metaTitle": "Privacy policy",
+      "metaDescription": "How Eclesify, published by BWAN TECHNOLOGIES SARL, collects, uses and protects your personal data.",
+      "title": "Privacy policy",
+      "intro": "This policy explains which personal data the Eclesify app and website (eclesify.com) collect, why, how long they are kept and how to exercise your rights. It applies to the mobile app (iOS and Android) and to the website.",
+      "deletionLead": "You can delete your account or part of your data at any time:",
+      "deletionLink": "see how to delete your account and data",
+      "sections": [
+        {
+          "title": "1. Data controller",
+          "paragraphs": [
+            "The data controller is BWAN TECHNOLOGIES SARL, a company incorporated under Ivorian law, publisher of the Eclesify app and website.",
+            "Registered office: Abidjan, Côte d'Ivoire.",
+            "Contact for any question about your data: jo.djebi@gmail.com, or the \"Help and contact\" section of the app (Profile > Help and contact)."
+          ]
+        },
+        {
+          "title": "2. Data we collect and why",
+          "paragraphs": [
+            "We only collect the data needed to run the service."
+          ],
+          "items": [
+            "Identity and account: first and last name, phone number (sign-in with an SMS code, no password), profile photo (optional), email address (optional, for receipts). Purpose: create and secure your account.",
+            "Churches and pastors you follow: this may reveal a religious affiliation or belief, which is sensitive data. It is used only to run the app and personalize your feed, never for advertising and never shared with third parties.",
+            "Usage: listening history and resume positions, likes. Purpose: let you pick up where you left off across devices and personalize recommendations.",
+            "Content you publish: prayer requests, written, voice or video testimonies, comments. Purpose: deliver them to the church you choose or display them as you decide.",
+            "Seeds (donations): amount, recipient church, date and receipt. Payment is made with our provider FineoPay (mobile money): Eclesify neither receives nor stores any card or payment account number.",
+            "Notifications: push notification token (Google Firebase Cloud Messaging), to send the alerts you have accepted.",
+            "Audience measurement and security: an anonymous device identifier to count listens without inflating them, and IP address kept only as a non-readable fingerprint to limit abuse.",
+            "Cookies (website): a protected technical cookie keeps your session open, another remembers your language. No advertising cookies."
+          ]
+        },
+        {
+          "title": "3. No advertising, no resale",
+          "paragraphs": [
+            "Eclesify contains no advertising and no advertising trackers. We do not sell or rent your personal data."
+          ]
+        },
+        {
+          "title": "4. Prayer requests and prayer wall",
+          "paragraphs": [
+            "Your prayer text is encrypted before being stored. Only the pastor and administrators of the church you chose (and the prayer team if you allow it) can read it, and every reading is logged. Eclesify does not read the content of your requests: we only see overall statistics. Your phone number is shared with the church only if you ask to be contacted.",
+            "Completed requests (prayed for, answered or closed) are automatically deleted 6 months after their last activity; you can also delete a request at any time.",
+            "Nothing is published on the prayer wall without your consent: only the public version you write is shown, under your first name or \"Anonymous\", after your church approves it. You can withdraw it at any time."
+          ]
+        },
+        {
+          "title": "5. Legal bases",
+          "paragraphs": [
+            "We process your data to perform the service you request (account, playback, donations, prayers); on the basis of your consent where the law requires it (push notifications, sensitive data, content you choose to publish), which you can withdraw at any time; for our legitimate interests (security, abuse prevention, anonymous audience measurement); and to meet our legal obligations (donation accounting)."
+          ]
+        },
+        {
+          "title": "6. Recipients and processors",
+          "paragraphs": [
+            "Your data is accessible to our authorized team, to the churches concerned for content addressed to them, and to the following processors, who act only on our instructions:"
+          ],
+          "items": [
+            "Server hosting: virtual private server (VPS) provider.",
+            "Media storage (audio, video, images): Wasabi.",
+            "Email delivery: Amen.",
+            "Sign-in SMS delivery: MTarget.",
+            "Push notifications: Google Firebase.",
+            "Seed payments: FineoPay."
+          ]
+        },
+        {
+          "title": "7. Transfers outside Côte d'Ivoire",
+          "paragraphs": [
+            "Some processors (storage, notifications, email, SMS) may process data outside Côte d'Ivoire, including outside Africa. We only use providers offering appropriate safeguards, in line with Ivorian law no. 2013-450 and, for European users, the GDPR."
+          ]
+        },
+        {
+          "title": "8. Retention",
+          "paragraphs": [],
+          "items": [
+            "Account and profile: as long as the account is active; erased when the account is deleted.",
+            "Listening history, likes, follows: as long as the account is active.",
+            "Completed prayer requests: 6 months after the last activity.",
+            "SMS sign-in codes: a few minutes.",
+            "Seed receipts and payment ledger: kept without name or number for church accounting and our legal obligations.",
+            "After account deletion, comments remain displayed as \"Deleted comment\", with no author."
+          ]
+        },
+        {
+          "title": "9. Security",
+          "paragraphs": [
+            "Encrypted connections (HTTPS), prayer requests encrypted at rest, IP addresses kept as fingerprints, restricted and logged access. As no system is infallible, please protect your phone. In case of a data breach, we will inform the competent authority and affected people as required by law."
+          ]
+        },
+        {
+          "title": "10. Your rights",
+          "paragraphs": [
+            "You have the right to access, rectify, delete, object to and restrict the processing of your data, and to withdraw your consent. You can edit your name and photo from your profile and delete your account from the app or the website. For any other request, use \"Help and contact\" in the app; we reply within a reasonable time (30 days at most).",
+            "You may also lodge a complaint with the ARTCI (Ivorian telecommunications/ICT regulatory authority), the data protection authority, or, if you live in the European Union, with the supervisory authority of your country."
+          ]
+        },
+        {
+          "title": "11. Minors",
+          "paragraphs": [
+            "Eclesify is intended for people aged 18 and over. We do not knowingly collect data from anyone under 18; if we learn that an account belongs to a minor, we delete it."
+          ]
+        },
+        {
+          "title": "12. Push notifications",
+          "paragraphs": [
+            "Notifications are sent only with your permission. You can turn them off at any time in your phone's notification settings (Settings > Notifications > Eclesify); the token is then no longer used."
+          ]
+        },
+        {
+          "title": "13. Changes",
+          "paragraphs": [
+            "We may update this policy; the date of the last update appears at the top of the page. In case of a significant change, we will notify you in the app."
+          ]
+        },
+        {
+          "title": "14. Contact",
+          "paragraphs": [
+            "For any question: jo.djebi@gmail.com, or the \"Help and contact\" section of the app (Profile > Help and contact). Publisher: BWAN TECHNOLOGIES SARL, Côte d'Ivoire."
+          ]
+        }
+      ]
+    },
     "terms": {
       "metaTitle": "Terms of use",
+      "metaDescription": "Terms of use of the Eclesify app and website, published by BWAN TECHNOLOGIES SARL.",
       "title": "Terms of use",
-      "purposeTitle": "Purpose",
-      "purpose": "Eclesify lets listeners hear and watch sermons published by verified churches, and support those churches by sowing seeds.",
-      "accountTitle": "Account",
-      "account": "You sign in with your phone number and a code sent by text message. You can delete your account at any time from your profile.",
-      "contentTitle": "Content",
-      "content": "Messages remain the property of the churches that publish them. Comments must stay respectful; they can be reported and moderated.",
-      "seedsTitle": "Seeds",
-      "seeds": "Payments are processed by our partner FineoPay. Seeds are paid to the receiving church."
+      "intro": "These terms govern the use of the Eclesify app and website, published by BWAN TECHNOLOGIES SARL. By using the service, you accept them.",
+      "sections": [
+        {
+          "title": "1. Purpose",
+          "paragraphs": [
+            "Eclesify lets you listen to and watch sermons published by verified churches, submit prayer requests, share testimonies and support churches through seeds (voluntary donations)."
+          ]
+        },
+        {
+          "title": "2. Publisher",
+          "paragraphs": [
+            "BWAN TECHNOLOGIES SARL, a company incorporated under Ivorian law. Registered office: Abidjan, Côte d'Ivoire. Contact: jo.djebi@gmail.com, or the \"Help and contact\" section of the app."
+          ]
+        },
+        {
+          "title": "3. Access and minimum age",
+          "paragraphs": [
+            "The service is intended for people aged 18 and over. Much of the content can be listened to without an account. You are responsible for your equipment and internet connection."
+          ]
+        },
+        {
+          "title": "4. Account and SMS sign-in",
+          "paragraphs": [
+            "You sign in with your phone number and a code received by SMS, with no password. You warrant that the number is yours and that the information you provide is accurate. Never share your code. You are responsible for activity carried out from your account. SMS or data charges from your carrier remain yours."
+          ]
+        },
+        {
+          "title": "5. Church and user content",
+          "paragraphs": [
+            "Messages, teachings and media remain the property of the churches and preachers who publish them; Eclesify only distributes them.",
+            "You remain responsible for what you publish (comments, testimonies, prayer requests) and grant us the right to host and display it as part of the service. You agree to stay respectful and not to publish any content that is illegal, hateful, defamatory, violent, sexual or that infringes the rights of others.",
+            "Moderation and reporting: content can be reported from the app; it may be reviewed, hidden or removed, and offending accounts suspended."
+          ]
+        },
+        {
+          "title": "6. Seeds (donations)",
+          "paragraphs": [
+            "Seeds are voluntary donations paid to the recipient church you choose. Payment is processed by our provider FineoPay (mobile money); Eclesify stores no payment account number. A receipt is available. Except in the case of a proven technical error, a donation made is not refundable. Churches are solely responsible for how they use the funds received."
+          ]
+        },
+        {
+          "title": "7. Intellectual property",
+          "paragraphs": [
+            "The Eclesify brand, logo, app, website and their code belong to BWAN TECHNOLOGIES SARL or its licensors. Any unauthorized reproduction or extraction is prohibited. Use of the service gives you only a personal, non-exclusive, non-transferable right."
+          ]
+        },
+        {
+          "title": "8. Liability",
+          "paragraphs": [
+            "The service is provided \"as is\", with no guarantee of continuous availability. Eclesify is not responsible for content published by churches or users, nor for interruptions caused by external factors (network, carriers, providers). Our liability is limited to the extent permitted by law."
+          ]
+        },
+        {
+          "title": "9. Suspension and account deletion",
+          "paragraphs": [
+            "You can delete your account at any time from the app or the website (see the \"Account deletion\" page). We may suspend or delete an account that breaches these terms."
+          ]
+        },
+        {
+          "title": "10. Personal data",
+          "paragraphs": [
+            "The processing of your data is described in our privacy policy."
+          ]
+        },
+        {
+          "title": "11. Changes to the terms",
+          "paragraphs": [
+            "We may change these terms; the date of the update appears at the top of the page. Continued use of the service after a change means acceptance."
+          ]
+        },
+        {
+          "title": "12. Governing law and disputes",
+          "paragraphs": [
+            "These terms are governed by Ivorian law. In case of dispute, an amicable solution is sought first; failing that, the competent courts of Abidjan (Côte d'Ivoire) have sole jurisdiction, subject to mandatory consumer rights."
+          ]
+        },
+        {
+          "title": "13. Contact",
+          "paragraphs": [
+            "By email to jo.djebi@gmail.com, or through the \"Help and contact\" section of the app (Profile > Help and contact)."
+          ]
+        }
+      ]
     },
-    "privacy": {
-      "metaTitle": "Privacy",
-      "title": "Privacy policy",
-      "dataTitle": "Data we collect",
-      "data": "Your phone number (to sign in), your name and photo if you add them, your likes, follows and listening progress (so you can resume on any device).",
-      "audienceTitle": "Audience measurement",
-      "audience": "To count listens fairly, we use an anonymous device identifier. IP addresses and identifiers are only kept as an encrypted fingerprint.",
-      "cookiesTitle": "Cookies",
-      "cookies": "One protected technical cookie keeps you signed in; another remembers the language you chose. No advertising cookies.",
-      "rightsTitle": "Your rights",
-      "rights": "You can edit or delete your information and delete your account from your profile.",
-      "prayerTitle": "Prayer requests",
-      "prayer": "Your prayer text is encrypted before it is saved. Only the pastor and administrators of the church you chose (and the prayer team if you allow it) can read it, and every read is logged. Eclesify never reads the content of your requests: we only see overall statistics. Completed requests (prayed for, answered or closed) are automatically deleted 6 months after their last activity, and you can delete a request at any time. Your number is shared with the church only if you ask to be contacted.",
-      "wallTitle": "Prayer wall",
-      "wall": "Nothing is published without your consent: only the public version you write is shown, under your first name or “Anonymous”, after your church approves it. It stays under your control: you can remove it at any time."
+    "deletion": {
+      "metaTitle": "Account and data deletion",
+      "metaDescription": "How to delete your Eclesify account or part of your data: in the app, on the website or through help. Timelines and retained data.",
+      "title": "Delete my Eclesify account",
+      "intro": "This page explains how to request deletion of your Eclesify account (app and website, published by BWAN TECHNOLOGIES SARL) and of your personal data, or to delete only part of your data. It is accessible without signing in.",
+      "stepsTitle": "How to request account deletion",
+      "steps": [
+        {
+          "title": "In the Eclesify app (iOS and Android)",
+          "items": [
+            "Sign in, then open the Profile tab.",
+            "Tap \"Delete my account\".",
+            "Confirm with the code sent by SMS to your number.",
+            "Choose \"Delete in 30 days\" (can be cancelled) or \"Delete immediately\"."
+          ]
+        },
+        {
+          "title": "On eclesify.com",
+          "items": [
+            "Sign in, then open My profile (eclesify.com/profil).",
+            "Scroll to \"Delete my account\".",
+            "Optionally tell us why you are leaving, receive the SMS code and confirm."
+          ]
+        },
+        {
+          "title": "Can't access your account anymore?",
+          "items": [
+            "Write to us at jo.djebi@gmail.com (or through the \"Help and contact\" section of the app), stating the account's phone number. We will verify your identity before proceeding."
+          ]
+        }
+      ],
+      "delaysTitle": "Timelines",
+      "delays": [
+        "By default, deletion is scheduled in 30 days. You are signed out of all your devices.",
+        "To cancel, simply sign in again with your number before the stated date: the request is cancelled.",
+        "With \"Delete immediately\", your account is erased right away, with no way back."
+      ],
+      "deletedTitle": "Data deleted with the account",
+      "deleted": [
+        "Your profile: first and last name, phone number, email, photo and bio.",
+        "Your sessions and signed-in devices.",
+        "The churches and pastors you follow, your likes and resume positions.",
+        "Your listening history.",
+        "Your reports, sign-in codes and team roles, and your personal files."
+      ],
+      "keptTitle": "Data kept (anonymized)",
+      "kept": [
+        "Seed receipts and the payment ledger, without your name, number or message, for church accounting and our legal obligations.",
+        "Your comments remain displayed as \"Deleted comment\", with no visible author."
+      ],
+      "limitTitle": "Special case",
+      "limit": "If you are the only administrator of a church, first appoint another administrator from the Pro space before deleting your account.",
+      "dataTitle": "Delete only some of your data",
+      "dataIntro": "You can erase some data without deleting your account. Sign in to the app or website, then:",
+      "dataItems": [
+        "Profile photo: Profile > Edit profile > Delete photo (app); My profile > Remove (website).",
+        "Email address: can be changed from Profile > Edit profile (app). To have it simply erased, write to us through \"Help and contact\"; it is also removed when the account is deleted.",
+        "Prayer requests: open the request under Prayer, then \"Delete\": it is erased permanently. A prayer wall post can be withdrawn at any time.",
+        "Testimonies: open the teaching concerned and remove your reaction (\"Remove my \\\"it helped me\\\"\"): your testimony and reaction are deleted.",
+        "Comments: from the comment, \"Delete this comment\"; it becomes \"Deleted comment\".",
+        "Likes and follows: remove the like from a teaching, or unfollow a church or pastor, from its page.",
+        "Listening history and resume positions: Library > History, delete one item, or \"Clear\" to erase everything (app).",
+        "Notifications: turn them off in your phone settings."
+      ],
+      "dataKept": "These partial deletions do not affect seed receipts or the payment ledger, kept without name or number for church accounting. For any data not listed, use \"Help and contact\".",
+      "moreTitle": "Learn more"
     }
   },
   "NotFound": {
@@ -864,7 +1119,8 @@
     "legal": "Information",
     "about": "About",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "deletion": "Account deletion"
   },
   "TopBar": {
     "closeMenu": "Close menu",

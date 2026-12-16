@@ -203,6 +203,7 @@ export function Sidebar() {
           <Link href="/">{t("about")}</Link>
           <Link href="/cgu">{t("terms")}</Link>
           <Link href="/confidentialite">{t("privacy")}</Link>
+          <Link href="/suppression-compte">{t("deletion")}</Link>
           <span>© {new Date().getFullYear()} Eclesify</span>
         </nav>
       </div>
