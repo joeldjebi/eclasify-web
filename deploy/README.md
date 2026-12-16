@@ -1,4 +1,4 @@
-# Déploiement du site public Eclesify (front.3virgules.online)
+# Déploiement du site public Eclesify (eclesify.com)
 
 Même serveur cPanel/WHM et même compte `eclesify` que l'API (voir `eclasify-back/deploy/README.md`).
 Toutes les commandes se lancent **en root**, dans l'ordre. Aucun secret : le `.env` du site ne contient
@@ -9,7 +9,7 @@ que des adresses publiques.
 | Code | `/home/eclesify/app/web` (clone de `https://github.com/joeldjebi/eclasify-web.git`, branche `main`) |
 | Versions compilées | `/home/eclesify/app/web-releases/<date>` ; la version en service est le lien `/home/eclesify/app/web-current` |
 | Service | systemd `eclesify-web`, Node 22 local, écoute **uniquement** `127.0.0.1:3601` |
-| Relais | « include » Apache cPanel sur `front.3virgules.online` (std + ssl), `/.well-known` laissé à Apache (AutoSSL) |
+| Relais | « include » Apache cPanel sur `eclesify.com` (std + ssl), `/.well-known` laissé à Apache (AutoSSL) |
 | Configuration | `/home/eclesify/app/web/.env` (modèle : `deploy/env/web.env.production.example`) |
 
 ## Prérequis côté API (une fois)
@@ -18,7 +18,8 @@ Dans `/home/eclesify/app/api/.env` :
 
 ```bash
 # Le site appelle l'API surtout depuis son serveur (BFF) ; ces origines servent aux appels directs éventuels
-CORS_ORIGINS=https://pro.3virgules.online,https://sa.3virgules.online,https://front.3virgules.online
+# (anciennes origines 3virgules.online à garder pendant la transition : voir MIGRATION-ECLESIFY-COM.md de l'API)
+CORS_ORIGINS=https://eclesify.com,https://pro.eclesify.com,https://sa.eclesify.com,https://front.3virgules.online,https://pro.3virgules.online,https://sa.3virgules.online
 TRUST_PROXY=1
 ```
 
@@ -64,13 +65,13 @@ curl -I http://127.0.0.1:3601/
 
 ```bash
 for v in std ssl; do
-  mkdir -p /etc/apache2/conf.d/userdata/$v/2_4/eclesify/front.3virgules.online
+  mkdir -p /etc/apache2/conf.d/userdata/$v/2_4/eclesify/eclesify.com
   cp /home/eclesify/app/web/deploy/apache/web-proxy.conf \
-     /etc/apache2/conf.d/userdata/$v/2_4/eclesify/front.3virgules.online/eclesify-web-proxy.conf
+     /etc/apache2/conf.d/userdata/$v/2_4/eclesify/eclesify.com/eclesify-web-proxy.conf
 done
 /scripts/rebuildhttpdconf
 apachectl -t && /scripts/restartsrv_httpd
-curl -I https://front.3virgules.online/
+curl -I https://eclesify.com/
 ```
 
 `mod_proxy` et `mod_headers` sont déjà utilisés par le relais de l'API. Le fichier
@@ -104,4 +105,4 @@ systemctl restart eclesify-web
 | Journaux | `journalctl -u eclesify-web -f` |
 | Redémarrer | `systemctl restart eclesify-web` |
 | Vider le cache des pages (ISR) | `rm -rf /home/eclesify/app/web-current/.next/cache && systemctl restart eclesify-web` |
-| Vérifier le relais | `curl -sI https://front.3virgules.online/ | head -5` |
+| Vérifier le relais | `curl -sI https://eclesify.com/ | head -5` |

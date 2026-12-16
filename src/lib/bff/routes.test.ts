@@ -5,12 +5,12 @@ import { POST as verify } from "@/app/api/auth/otp/verify/route";
 import { POST as refresh } from "@/app/api/auth/refresh/route";
 import { resetRotationCache } from "./core";
 
-const SITE = "https://front.3virgules.online";
+const SITE = "https://eclesify.com";
 
 function req(path: string, init: { body?: unknown; cookie?: string; origin?: string | null } = {}) {
   const headers: Record<string, string> = {
     "content-type": "application/json",
-    host: "front.3virgules.online",
+    host: "eclesify.com",
     "x-forwarded-proto": "https",
     "x-forwarded-for": "41.202.1.1",
   };

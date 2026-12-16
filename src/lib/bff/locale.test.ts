@@ -4,10 +4,10 @@ import { GET as proxyGet } from "@/app/api/proxy/[...path]/route";
 import { POST as verify } from "@/app/api/auth/otp/verify/route";
 import { forwardHeaders, requestLocaleOf } from "./core";
 
-const SITE = "https://front.3virgules.online";
+const SITE = "https://eclesify.com";
 
 function req(path: string, init: { method?: string; cookie?: string; lang?: string; body?: unknown } = {}) {
-  const headers: Record<string, string> = { host: "front.3virgules.online", "x-forwarded-proto": "https", origin: SITE, "content-type": "application/json" };
+  const headers: Record<string, string> = { host: "eclesify.com", "x-forwarded-proto": "https", origin: SITE, "content-type": "application/json" };
   if (init.cookie) headers.cookie = init.cookie;
   if (init.lang) headers["accept-language"] = init.lang;
   return new NextRequest(`${SITE}${path}`, { method: init.method ?? "GET", headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });

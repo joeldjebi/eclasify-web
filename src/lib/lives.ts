@@ -230,7 +230,7 @@ export function toggleId(list: string[], id: string, on: boolean): string[] {
   return on ? [...rest, id] : rest;
 }
 
-/** Origine (schéma + hôte) de l'API, pour Socket.IO : « https://api.3virgules.online/api/v1 » → « https://api.3virgules.online ». */
+/** Origine (schéma + hôte) de l'API, pour Socket.IO : « https://api.eclesify.com/api/v1 » → « https://api.eclesify.com ». */
 export function realtimeOrigin(apiUrl: string): string | null {
   try {
     return new URL(apiUrl).origin;

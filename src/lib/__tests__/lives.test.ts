@@ -126,7 +126,7 @@ describe("messages Socket.IO", () => {
   });
 
   it("déduit l'origine du temps réel de l'adresse de l'API", () => {
-    expect(realtimeOrigin("https://api.3virgules.online/api/v1")).toBe("https://api.3virgules.online");
+    expect(realtimeOrigin("https://api.eclesify.com/api/v1")).toBe("https://api.eclesify.com");
     expect(realtimeOrigin("http://localhost:3000/api/v1")).toBe("http://localhost:3000");
     expect(realtimeOrigin("pas une adresse")).toBeNull();
   });

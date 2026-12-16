@@ -19,18 +19,18 @@ describe("CSRF : vérification de l'origine", () => {
     expect(isAllowedOrigin("GET", h({}))).toBe(true);
   });
   it("accepte la même origine (derrière Apache)", () => {
-    expect(isAllowedOrigin("POST", h({ origin: "https://front.3virgules.online", "x-forwarded-host": "front.3virgules.online", host: "127.0.0.1:3601" }))).toBe(true);
+    expect(isAllowedOrigin("POST", h({ origin: "https://eclesify.com", "x-forwarded-host": "eclesify.com", host: "127.0.0.1:3601" }))).toBe(true);
     expect(isAllowedOrigin("POST", h({ origin: "http://localhost:3002", host: "localhost:3002" }))).toBe(true);
   });
   it("refuse une autre origine, l'origine null et l'absence d'indice", () => {
-    expect(isAllowedOrigin("POST", h({ origin: "https://evil.example", host: "front.3virgules.online" }))).toBe(false);
-    expect(isAllowedOrigin("DELETE", h({ origin: "null", host: "front.3virgules.online" }))).toBe(false);
-    expect(isAllowedOrigin("POST", h({ host: "front.3virgules.online" }))).toBe(false);
-    expect(isAllowedOrigin("POST", h({ host: "front.3virgules.online", "sec-fetch-site": "cross-site" }))).toBe(false);
+    expect(isAllowedOrigin("POST", h({ origin: "https://evil.example", host: "eclesify.com" }))).toBe(false);
+    expect(isAllowedOrigin("DELETE", h({ origin: "null", host: "eclesify.com" }))).toBe(false);
+    expect(isAllowedOrigin("POST", h({ host: "eclesify.com" }))).toBe(false);
+    expect(isAllowedOrigin("POST", h({ host: "eclesify.com", "sec-fetch-site": "cross-site" }))).toBe(false);
   });
   it("accepte Sec-Fetch-Site same-origin sans Origin, et les origines déclarées", () => {
     expect(isAllowedOrigin("POST", h({ host: "x", "sec-fetch-site": "same-origin" }))).toBe(true);
-    expect(isAllowedOrigin("POST", h({ origin: "https://front.3virgules.online", host: "127.0.0.1:3601" }), ["https://front.3virgules.online"])).toBe(true);
+    expect(isAllowedOrigin("POST", h({ origin: "https://eclesify.com", host: "127.0.0.1:3601" }), ["https://eclesify.com"])).toBe(true);
   });
 });
 

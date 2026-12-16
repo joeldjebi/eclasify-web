@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mise à jour du site public Eclesify (front.3virgules.online).
+# Mise à jour du site public Eclesify (eclesify.com).
 # À lancer en root :  bash /home/eclesify/app/web/deploy/scripts/deploy.sh
 # La compilation tourne avec l'utilisateur « eclesify » dans un nouveau dossier de version ;
 # le lien /home/eclesify/app/web-current est basculé puis le service redémarré (coupure de ~1 s).
