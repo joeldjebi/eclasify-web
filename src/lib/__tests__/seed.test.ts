@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { translatorFor } from "@/i18n/runtime";
 import { MESSAGES } from "@/test/intl";
 import { safeNext } from "../safe-next";
-import { amountProblem, seedOutcome, teachingSeedTarget } from "../seed";
+import { amountProblem, currentMonthRange, seedOutcome, seedsOfMonth, seedsTotal, teachingSeedTarget } from "../seed";
 import type { Teaching } from "../types";
 
 const t = translatorFor(MESSAGES.fr, "fr", "Seed");
@@ -48,5 +48,24 @@ describe("safeNext (pas de redirection ouverte)", () => {
     expect(safeNext("/\\evil.com")).toBe("/accueil");
     expect(safeNext("/connexion?next=/x")).toBe("/accueil");
     expect(safeNext(null)).toBe("/accueil");
+  });
+});
+
+describe("Mes semences : mois en cours", () => {
+  const now = new Date(2026, 11, 16, 10, 0); // 16 décembre 2026 (heure locale)
+  it("borne le mois à l'heure de l'appareil", () => {
+    const r = currentMonthRange(now);
+    expect(new Date(r.from).getTime()).toBe(new Date(2026, 11, 1).getTime());
+    expect(new Date(r.to).getTime()).toBe(new Date(2027, 0, 1).getTime());
+  });
+  it("ne garde que le mois en cours, et totalise les réussies", () => {
+    const items = [
+      { id: "a", status: "SUCCEEDED" as const, amount: 1000, createdAt: new Date(2026, 11, 2).toISOString(), paidAt: new Date(2026, 11, 2).toISOString() },
+      { id: "b", status: "FAILED" as const, amount: 500, createdAt: new Date(2026, 11, 5).toISOString(), paidAt: null },
+      { id: "c", status: "SUCCEEDED" as const, amount: 2000, createdAt: new Date(2026, 10, 30).toISOString(), paidAt: new Date(2026, 10, 30).toISOString() },
+    ];
+    const month = seedsOfMonth(items, now);
+    expect(month.map((x) => x.id)).toEqual(["a", "b"]);
+    expect(seedsTotal(month)).toBe(1000);
   });
 });

@@ -94,3 +94,27 @@ export function seedOutcome(status: SeedView["status"]): SeedOutcome {
 /** Délai entre deux interrogations du statut, puis arrêt après ~3 minutes d'attente. */
 export const SEED_POLL_MS = 3000;
 export const SEED_POLL_MAX = 60;
+
+/** Mois en cours (fuseau de l'appareil) : début inclus et début du mois suivant, en ISO 8601 (UTC). */
+export function currentMonthRange(now: Date = new Date()): { from: string; to: string } {
+  return {
+    from: new Date(now.getFullYear(), now.getMonth(), 1).toISOString(),
+    to: new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString(),
+  };
+}
+
+/** Semences réussies du mois en cours seulement (le serveur filtre déjà ; garde-fou côté appareil). */
+export function seedsOfMonth<T extends Pick<SeedView, "createdAt" | "paidAt">>(items: T[], now: Date = new Date()): T[] {
+  const { from, to } = currentMonthRange(now);
+  const lo = Date.parse(from);
+  const hi = Date.parse(to);
+  return items.filter((x) => {
+    const at = Date.parse(x.paidAt ?? x.createdAt);
+    return at >= lo && at < hi;
+  });
+}
+
+/** Solde du mois : somme des semences réussies (une seule devise suffit : le FCFA). */
+export function seedsTotal(items: Pick<SeedView, "status" | "amount">[]): number {
+  return items.filter((x) => x.status === "SUCCEEDED").reduce((sum, x) => sum + x.amount, 0);
+}

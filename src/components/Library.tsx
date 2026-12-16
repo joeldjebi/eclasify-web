@@ -9,7 +9,7 @@ import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress, removeLocalProgress } from "@/lib/client/storage";
 import { toast } from "@/lib/client/toast";
-import { seedOutcome, type SeedView } from "@/lib/seed";
+import { currentMonthRange, seedOutcome, seedsOfMonth, seedsTotal, type SeedView } from "@/lib/seed";
 import type { Follows, HistoryItem, Page, Teaching } from "@/lib/types";
 import { ChurchTile, PreacherTile, TeachingRow } from "./Cards";
 import { Cover } from "./Cover";
@@ -205,11 +205,16 @@ function Semences() {
   const t = useTranslations("Library");
   const locale = useLocale();
   const s = useSession();
-  const { data, loading, error } = useApi<{ items: SeedView[] }>(s.status === "authenticated" ? "me/seeds" : null);
+  // Seulement le mois en cours (fuseau de l'appareil) : solde et liste
+  const range = useMemo(() => currentMonthRange(), []);
+  const { data, loading, error } = useApi<{ items: SeedView[] }>(
+    s.status === "authenticated" ? `me/seeds?limit=50&from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}` : null,
+  );
   if (s.status === "guest") return <LoginPrompt text={t("seedsSignIn")} />;
   if (loading) return <p className="muted">{t("loading")}</p>;
   if (error) return <p className="notice">{t("seedsLoadError")}</p>;
-  const seeds = data?.items ?? [];
+  const seeds = seedsOfMonth(data?.items ?? []);
+  const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date());
   if (seeds.length === 0)
     return (
       <EmptyState icon="seed" title={t("seedsEmptyTitle")}>
@@ -218,6 +223,9 @@ function Semences() {
     );
   return (
     <div className={styles.list}>
+      <p className="muted" style={{ margin: "0 8px 8px" }}>
+        {t("seedsTotalMonth", { month })} <strong>{formatAmount(seedsTotal(seeds), seeds[0]?.currencySymbol, locale)}</strong>
+      </p>
       {seeds.map((x) => {
         const outcome = seedOutcome(x.status);
         return (
