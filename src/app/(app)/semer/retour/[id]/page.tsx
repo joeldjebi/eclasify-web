@@ -11,6 +11,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false } };
 }
 
+/**
+ * « ?from=app » : FineoPay ajoute ses paramètres (`reference`, `syncRef`, `status`) à l'adresse de
+ * retour ; s'il les colle avec un second « ? », `from` vaut « app?reference=… ».
+ */
+function isFromApp(from: string | undefined): boolean {
+  return from?.split("?")[0] === "app";
+}
+
 /** Retour de la page de paiement FineoPay : interroge le statut de la semence (site) ou renvoie vers l'app. */
 export default async function SeedReturnPage({ params, searchParams }: Props) {
   const { id } = await params;
@@ -18,7 +26,7 @@ export default async function SeedReturnPage({ params, searchParams }: Props) {
   if (!isUuid(id)) notFound();
   return (
     <div className="page">
-      <SeedResult id={id} fromApp={from === "app"} />
+      <SeedResult id={id} fromApp={isFromApp(from)} />
     </div>
   );
 }
