@@ -7,8 +7,9 @@ import { formatAmount, formatClock, formatRelative } from "@/lib/format";
 import { messageOf } from "@/lib/errors";
 import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
-import { getAllProgress, getDemoSeeds, removeLocalProgress } from "@/lib/client/storage";
+import { getAllProgress, removeLocalProgress } from "@/lib/client/storage";
 import { toast } from "@/lib/client/toast";
+import { seedOutcome, type SeedView } from "@/lib/seed";
 import type { Follows, HistoryItem, Page, Teaching } from "@/lib/types";
 import { ChurchTile, PreacherTile, TeachingRow } from "./Cards";
 import { Cover } from "./Cover";
@@ -203,8 +204,12 @@ function Abonnements() {
 function Semences() {
   const t = useTranslations("Library");
   const locale = useLocale();
-  const mounted = useMounted();
-  const seeds = mounted ? getDemoSeeds() : [];
+  const s = useSession();
+  const { data, loading, error } = useApi<{ items: SeedView[] }>(s.status === "authenticated" ? "me/seeds" : null);
+  if (s.status === "guest") return <LoginPrompt text={t("seedsSignIn")} />;
+  if (loading) return <p className="muted">{t("loading")}</p>;
+  if (error) return <p className="notice">{t("seedsLoadError")}</p>;
+  const seeds = data?.items ?? [];
   if (seeds.length === 0)
     return (
       <EmptyState icon="seed" title={t("seedsEmptyTitle")}>
@@ -213,21 +218,22 @@ function Semences() {
     );
   return (
     <div className={styles.list}>
-      <p className="notice" style={{ marginBottom: 12 }}>
-        {t("seedsDemo")}
-      </p>
-      {seeds.map((s) => (
-        <div key={s.reference} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 8px", borderBottom: "1px solid var(--sep)" }}>
-          <span style={{ minWidth: 0 }}>
-            <strong>{s.orgName}</strong>
-            <br />
-            <span className="muted" style={{ fontSize: 13 }}>
-              {s.title} · {s.method} · {formatRelative(s.at, undefined, locale)} · {s.reference}
+      {seeds.map((x) => {
+        const outcome = seedOutcome(x.status);
+        return (
+          <div key={x.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 8px", borderBottom: "1px solid var(--sep)" }}>
+            <span style={{ minWidth: 0 }}>
+              <strong>{x.organization.name}</strong>
+              <br />
+              <span className="muted" style={{ fontSize: 13 }}>
+                {x.target.title} · {formatRelative(x.paidAt ?? x.createdAt, undefined, locale)} ·{" "}
+                {outcome === "success" ? `${t("seedReceipt")} ${x.receipt?.number ?? x.reference}` : outcome === "pending" ? t("seedPending") : t("seedFailed")}
+              </span>
             </span>
-          </span>
-          <strong style={{ whiteSpace: "nowrap" }}>{formatAmount(s.amount, s.symbol, locale)}</strong>
-        </div>
-      ))}
+            <strong style={{ whiteSpace: "nowrap", opacity: outcome === "success" ? 1 : 0.55 }}>{formatAmount(x.amount, x.currencySymbol, locale)}</strong>
+          </div>
+        );
+      })}
     </div>
   );
 }

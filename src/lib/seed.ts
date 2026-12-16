@@ -6,15 +6,7 @@ import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/runtime";
 import { formatAmount } from "./format";
 import type { LivePublic } from "./lives";
-import type { Country, PaymentMethod, Teaching } from "./types";
-
-const ORDER = ["ORANGE_MONEY", "MTN_MOMO", "MOOV_MONEY", "WAVE"];
-
-/** Mobile money d'abord (ordre de l'app), carte bancaire en dernier. */
-export function sortMethods(methods: PaymentMethod[]): PaymentMethod[] {
-  const rank = (m: PaymentMethod) => (m.type === "CARD" ? 100 : ORDER.indexOf(m.code) + 1 || 50);
-  return [...methods].sort((a, b) => rank(a) - rank(b));
-}
+import type { Country, Teaching } from "./types";
 
 export function amountBounds(c: Pick<Country, "minAmount" | "maxAmount"> | null | undefined) {
   return { min: Number(c?.minAmount ?? 100) || 100, max: Number(c?.maxAmount ?? 1_000_000) || 1_000_000 };
@@ -36,22 +28,10 @@ export function amountProblem(
   return null;
 }
 
-/** Référence de démonstration lisible : ECL-XXXX-XXXX (sans caractères ambigus). */
-export function demoReference(rand: () => number = Math.random): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const part = () => Array.from({ length: 4 }, () => chars[Math.floor(rand() * chars.length)]).join("");
-  return `ECL-${part()}-${part()}`;
-}
-
-export const METHOD_COLORS: Record<string, string> = {
-  ORANGE_MONEY: "#FF7900",
-  MTN_MOMO: "#FFCC00",
-  MOOV_MONEY: "#0066B3",
-  WAVE: "#1DC8F2",
-};
-
 /** Ce pour quoi le fidèle sème : un message ou un live (même parcours, même église bénéficiaire). */
 export interface SeedTarget {
+  /** Cible envoyée à l'API : un message ou un live (l'église bénéficiaire est déduite côté serveur) */
+  payload: { teachingId: string } | { liveId: string };
   title: string;
   orgName: string;
   coverUrl: string | null;
@@ -64,6 +44,7 @@ export interface SeedTarget {
 
 export function teachingSeedTarget(t: Teaching): SeedTarget {
   return {
+    payload: { teachingId: t.id },
     title: t.title,
     orgName: t.branch.organization.name,
     coverUrl: t.coverUrl ?? null,
@@ -75,6 +56,7 @@ export function teachingSeedTarget(t: Teaching): SeedTarget {
 
 export function liveSeedTarget(l: LivePublic): SeedTarget {
   return {
+    payload: { liveId: l.id },
     title: l.title,
     orgName: l.org.name,
     coverUrl: l.org.logoUrl,
@@ -83,3 +65,32 @@ export function liveSeedTarget(l: LivePublic): SeedTarget {
     backLabel: l.status === "LIVE" ? "backLiveNow" : "backLive",
   };
 }
+
+/** Semence telle que l'API la renvoie (POST /seeds, GET /seeds/:id, GET /me/seeds). */
+export interface SeedView {
+  id: string;
+  reference: string;
+  status: "INITIATED" | "PENDING" | "SUCCEEDED" | "FAILED" | "EXPIRED" | "REFUNDED";
+  amount: number;
+  currencySymbol: string;
+  message: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  paymentUrl: string | null;
+  target: { type: "TEACHING" | "LIVE" | "ORGANIZATION"; id: string; title: string };
+  organization: { id: string; name: string };
+  receipt: { number: string; issuedAt: string; amount: number; currencySymbol: string; organization: string; target: string } | null;
+}
+
+export type SeedOutcome = "pending" | "success" | "failed";
+
+/** Ce que le fidèle voit : en attente, réussi, ou échoué (échec, annulation, expiration). */
+export function seedOutcome(status: SeedView["status"]): SeedOutcome {
+  if (status === "SUCCEEDED") return "success";
+  if (status === "PENDING" || status === "INITIATED") return "pending";
+  return "failed";
+}
+
+/** Délai entre deux interrogations du statut, puis arrêt après ~3 minutes d'attente. */
+export const SEED_POLL_MS = 3000;
+export const SEED_POLL_MAX = 60;

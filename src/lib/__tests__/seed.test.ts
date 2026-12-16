@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { translatorFor } from "@/i18n/runtime";
 import { MESSAGES } from "@/test/intl";
 import { safeNext } from "../safe-next";
-import { amountProblem, demoReference, sortMethods, teachingSeedTarget } from "../seed";
+import { amountProblem, seedOutcome, teachingSeedTarget } from "../seed";
 import type { Teaching } from "../types";
 
 const t = translatorFor(MESSAGES.fr, "fr", "Seed");
@@ -27,17 +27,16 @@ describe("semence", () => {
     expect(t(target.kicker)).toBe("Semer pour ce message");
     expect(en(target.kicker)).toBe("Sow a seed for this message");
   });
-  it("place le mobile money avant la carte", () => {
-    const sorted = sortMethods([
-      { code: "CARD", name: "Carte", type: "CARD" },
-      { code: "WAVE", name: "Wave", type: "MOBILE_MONEY" },
-      { code: "ORANGE_MONEY", name: "Orange Money", type: "MOBILE_MONEY" },
-    ]);
-    expect(sorted.map((m) => m.code)).toEqual(["ORANGE_MONEY", "WAVE", "CARD"]);
+  it("cible : l'API reçoit le message ou le live, jamais l'église", () => {
+    const target = teachingSeedTarget({ id: "m1", title: "Grâce", coverUrl: null, branch: { organization: { name: "Église" } } } as unknown as Teaching);
+    expect(target.payload).toEqual({ teachingId: "m1" });
   });
-  it("génère une référence lisible", () => {
-    expect(demoReference(() => 0)).toBe("ECL-AAAA-AAAA");
-    expect(demoReference()).toMatch(/^ECL-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  it("résume le statut pour le fidèle", () => {
+    expect(seedOutcome("SUCCEEDED")).toBe("success");
+    expect(seedOutcome("PENDING")).toBe("pending");
+    expect(seedOutcome("INITIATED")).toBe("pending");
+    expect(seedOutcome("FAILED")).toBe("failed");
+    expect(seedOutcome("EXPIRED")).toBe("failed");
   });
 });
 

@@ -11,7 +11,6 @@ const K = {
   progress: "ecl.progress",
   recent: "ecl.recentSearches",
   theme: "ecl.theme",
-  seeds: "ecl.demoSeeds",
   likes: "ecl.guestLikes",
   liveAlerts: "ecl.liveAlerts",
   dataMode: "ecl.dataMode",
@@ -116,22 +115,6 @@ export function getThemePref(): ThemePref {
 }
 export function setThemePref(v: ThemePref) {
   write(K.theme, v);
-}
-
-export interface DemoSeed {
-  reference: string;
-  title: string;
-  orgName: string;
-  amount: number;
-  symbol: string;
-  method: string;
-  at: string;
-}
-export function getDemoSeeds(): DemoSeed[] {
-  return read<DemoSeed[]>(K.seeds, []);
-}
-export function addDemoSeed(s: DemoSeed) {
-  write(K.seeds, [s, ...getDemoSeeds()].slice(0, 100));
 }
 
 // ── « Me prévenir » : églises dont le fidèle veut être averti quand un live commence ──

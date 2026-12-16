@@ -163,6 +163,10 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^prayer-wall(\/mine)?$/, methods: ["GET"] },
   { re: /^prayer-wall\/[\w-]+$/, methods: ["DELETE"] },
   { re: /^prayer-wall\/[\w-]+\/(pray|report)$/, methods: ["POST"] },
+  // Semences : création du paiement FineoPay, statut après le retour, « Mes semences » (le callback n'est jamais joignable d'ici)
+  { re: /^seeds$/, methods: ["POST"] },
+  { re: /^seeds\/[\w-]+$/, methods: ["GET"] },
+  { re: /^me\/seeds$/, methods: ["GET"] },
   { re: /^auth\/me$/, methods: ["GET", "PATCH", "DELETE"] },
   { re: /^auth\/me\/avatar$/, methods: ["POST", "DELETE"] },
   { re: /^auth\/me\/deletion\/(request|cancel)$/, methods: ["POST"] },

@@ -1,136 +1,66 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import { formatAmount } from "@/lib/format";
-import { addDemoSeed } from "@/lib/client/storage";
+import { messageOf } from "@/lib/errors";
+import { useSession } from "@/lib/client/hooks";
+import { createSeed } from "@/lib/client/seeds";
 import type { Translate } from "@/i18n/runtime";
-import { amountProblem, demoReference, METHOD_COLORS, sortMethods, type SeedTarget } from "@/lib/seed";
+import { amountProblem, type SeedTarget } from "@/lib/seed";
 import type { Country } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Icon } from "./Icon";
 import styles from "./SeedFlow.module.css";
 
-/*
- * TODO(FineoPay) : le paiement réel n'est pas encore branché. L'API n'expose aucune route de
- * paiement (module « paiements » en attente de FineoPay). Quand elle existera :
- *   1. créer l'intention de paiement côté API (montant, moyen, enseignement → église bénéficiaire) ;
- *   2. rediriger vers la page web FineoPay (ou attendre la validation USSD / push mobile money) ;
- *   3. interroger l'état du paiement côté API puis afficher le reçu réel.
- * D'ici là, ce parcours est une démonstration (même comportement que l'app mobile) :
- * aucun appel de paiement, aucune donnée bancaire saisie.
+/**
+ * Semer : le fidèle choisit le montant, « Semer » crée le paiement côté API puis l'envoie sur la page
+ * sécurisée de FineoPay (mobile money ou carte, choisis là-bas). Aucune donnée de paiement ne passe
+ * par ce site. Le retour se fait sur /semer/retour/[id], qui interroge le statut.
  */
-
-type Step = "form" | "pending" | "done";
-
 export function SeedFlow({ target, country }: { target: SeedTarget; country: Country | null }) {
   const tr = useTranslations("SeedFlow");
   const ts = useTranslations("Seed");
   const locale = useLocale();
-  const money = (n: number) => formatAmount(n, symbol, locale);
+  const session = useSession();
+  const router = useRouter();
+  const pathname = usePathname();
   const symbol = country?.currencySymbol ?? "FCFA";
+  const money = (n: number) => formatAmount(n, symbol, locale);
   const suggested = (country?.suggestedAmounts ?? ["500", "1000", "2000", "5000"]).map(Number).filter((n) => n > 0);
-  const methods = sortMethods(country?.paymentMethods ?? []);
   const [amount, setAmount] = useState<number>(suggested[1] ?? suggested[0] ?? 1000);
   const [custom, setCustom] = useState("");
-  const [method, setMethod] = useState<string>(methods[0]?.code ?? "");
   const [message, setMessage] = useState("");
-  const [step, setStep] = useState<Step>("form");
-  const [left, setLeft] = useState(120);
-  const [reference, setReference] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const total = custom ? Number(custom) : amount;
   const problem = amountProblem(total, country, ts as unknown as Translate, symbol, locale);
-  const methodName = methods.find((m) => m.code === method)?.name ?? tr("mobileMoney");
-  const org = { name: target.orgName };
 
-  useEffect(() => {
-    if (step !== "pending" || left <= 0) return;
-    const t = setTimeout(() => setLeft((l) => l - 1), 1000);
-    return () => clearTimeout(t);
-  }, [step, left]);
-
-  const confirmDemo = () => {
-    const ref = demoReference();
-    setReference(ref);
-    addDemoSeed({ reference: ref, title: target.title, orgName: org.name, amount: total, symbol, method: methodName, at: new Date().toISOString() });
-    setStep("done");
+  const submit = async () => {
+    if (problem || busy) return;
+    if (session.status !== "authenticated") {
+      router.push(`/connexion?next=${encodeURIComponent(pathname)}`);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const seed = await createSeed(target, total, message);
+      if (!seed.paymentUrl) throw new Error("no payment url");
+      window.location.assign(seed.paymentUrl);
+    } catch (e) {
+      setError(e instanceof Error && e.message === "no payment url" ? tr("paymentUnavailable") : messageOf(e));
+      setBusy(false);
+    }
   };
-
-  if (step === "done") {
-    return (
-      <div className={styles.card}>
-        <span className={styles.okIcon}>
-          <Icon name="check" size={34} />
-        </span>
-        <h1 className={styles.title}>{tr("doneTitle")}</h1>
-        <p className="muted">{tr("blessing")}</p>
-        <dl className={styles.receipt}>
-          <dt>{tr("amount")}</dt>
-          <dd>{money(total)}</dd>
-          <dt>{tr("beneficiary")}</dt>
-          <dd>{org.name}</dd>
-          <dt>{tr("for")}</dt>
-          <dd>{target.title}</dd>
-          <dt>{tr("method")}</dt>
-          <dd>{methodName}</dd>
-          <dt>{tr("reference")}</dt>
-          <dd>{reference}</dd>
-        </dl>
-        <p className={styles.demo}>{tr("demoDone")}</p>
-        <Link href={target.backHref} className="btn btn-primary btn-lg">
-          {ts(target.backLabel)}
-        </Link>
-      </div>
-    );
-  }
-
-  if (step === "pending") {
-    const mm = String(Math.floor(left / 60));
-    const ss = String(left % 60).padStart(2, "0");
-    return (
-      <div className={styles.card}>
-        <p className={styles.kicker}>{tr("stepKicker")}</p>
-        <h1 className={styles.title}>{tr("validateTitle")}</h1>
-        <p className="muted">
-          {tr("summary", { amount: money(total), org: org.name, method: methodName })}
-        </p>
-        <ol className={styles.steps}>
-          <li data-state="done">
-            <Icon name="check" size={16} /> {tr("requestSent", { method: methodName })}
-          </li>
-          <li data-state="current">
-            <Icon name="phone" size={16} /> {tr("confirmCode")}
-          </li>
-          <li data-state="todo">
-            <Icon name="comment" size={16} /> {tr("smsReceipt")}
-          </li>
-        </ol>
-        <p className={styles.timer} aria-live="polite">
-          {left > 0 ? tr("waiting", { time: `${mm}:${ss}` }) : tr("expired")}
-        </p>
-        <button type="button" className="btn btn-primary btn-lg" onClick={confirmDemo}>
-          {tr("simulate")}
-        </button>
-        <button type="button" className="btn btn-soft" onClick={() => setLeft(120)}>
-          {tr("resend")}
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => setStep("form")}>
-          {tr("cancel")}
-        </button>
-        <p className={styles.demo}>{tr("demoPending")}</p>
-      </div>
-    );
-  }
 
   return (
     <form
       className={styles.card}
       onSubmit={(e) => {
         e.preventDefault();
-        if (problem || !method) return;
-        setLeft(120);
-        setStep("pending");
+        void submit();
       }}
     >
       <div className={styles.head}>
@@ -141,7 +71,7 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
           <p className={styles.kicker}>{ts(target.kicker)}</p>
           <h1 className={styles.titleSm}>{target.title}</h1>
           <p className="muted" style={{ fontSize: 14 }}>
-            {tr("beneficiaryOf", { org: org.name })}
+            {tr("beneficiaryOf", { org: target.orgName })}
           </p>
         </div>
       </div>
@@ -177,24 +107,9 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
         </label>
       </fieldset>
 
-      <fieldset className={styles.fieldset}>
-        <legend className={styles.legend}>{tr("paymentMethod")}</legend>
-        {methods.length === 0 ? (
-          <p className="muted">{tr("methodsSoon")}</p>
-        ) : (
-          <div className={styles.methods} role="radiogroup" aria-label={tr("paymentMethod")}>
-            {methods.map((m) => (
-              <button key={m.code} type="button" role="radio" aria-checked={method === m.code} className={styles.method} onClick={() => setMethod(m.code)}>
-                <span className={styles.dot} style={{ background: METHOD_COLORS[m.code] ?? "var(--label3)" }} aria-hidden="true">
-                  {m.type === "CARD" ? <Icon name="lock" size={14} /> : null}
-                </span>
-                {m.name}
-                {method === m.code ? <Icon name="check" size={18} className="accent-text" /> : null}
-              </button>
-            ))}
-          </div>
-        )}
-      </fieldset>
+      <p className="muted" style={{ fontSize: 14 }}>
+        {tr("methodsAtFineopay")}
+      </p>
 
       <label>
         <span className={styles.legend}>{tr("wordForPreacher")}</span>
@@ -202,8 +117,15 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
       </label>
 
       {problem && (custom || total) ? <p className="notice">{problem}</p> : null}
-      <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || !method}>
-        <Icon name="seed" size={18} /> {Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(total) }) : tr("sow")}
+      {error ? (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {session.status === "guest" ? <p className="muted" style={{ fontSize: 14 }}>{tr("signInFirst")}</p> : null}
+      <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || busy}>
+        <Icon name="seed" size={18} />{" "}
+        {busy ? tr("redirecting") : Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(total) }) : tr("sow")}
       </button>
       <p className={styles.secure}>
         <Icon name="lock" size={14} /> {tr("secure")}
