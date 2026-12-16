@@ -7,7 +7,7 @@ import { messageOf } from "@/lib/errors";
 import { useSession } from "@/lib/client/hooks";
 import { createSeed } from "@/lib/client/seeds";
 import type { Translate } from "@/i18n/runtime";
-import { amountProblem, type SeedTarget } from "@/lib/seed";
+import { amountBounds, amountProblem, type SeedTarget } from "@/lib/seed";
 import type { Country } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Icon } from "./Icon";
@@ -27,7 +27,12 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
   const pathname = usePathname();
   const symbol = country?.currencySymbol ?? "FCFA";
   const money = (n: number) => formatAmount(n, symbol, locale);
-  const suggested = (country?.suggestedAmounts ?? ["500", "1000", "2000", "5000"]).map(Number).filter((n) => n > 0);
+  // Seuls les montants compris dans les limites du pays (fixées par le Super Admin) sont proposés
+  const bounds = amountBounds(country);
+  const inRange = (country?.suggestedAmounts ?? ["500", "1000", "2000", "5000"])
+    .map(Number)
+    .filter((n) => n > 0 && n >= bounds.min && n <= bounds.max);
+  const suggested = inRange.length ? inRange : [bounds.min];
   const [amount, setAmount] = useState<number>(suggested[1] ?? suggested[0] ?? 1000);
   const [custom, setCustom] = useState("");
   const [message, setMessage] = useState("");
