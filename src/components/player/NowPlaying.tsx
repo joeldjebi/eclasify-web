@@ -6,8 +6,9 @@ import { useEffect, useRef } from "react";
 import { setAudioOnly, setVolume, skip, toggle, toggleMute } from "@/lib/client/player";
 import { usePlayer } from "@/lib/client/hooks";
 import { Cover, coverGradient } from "../Cover";
+import { TestimonyButton, TestimonyPromptCard, useTestimonyLauncher } from "../impact/TestimonyPrompt";
 import { Icon } from "../Icon";
-import { SleepMenu, SpeedMenu } from "./Menus";
+import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { Seekbar } from "./Seekbar";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
@@ -61,6 +62,7 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
     };
   }, []);
 
+  const launcher = useTestimonyLauncher(t?.id ?? "");
   if (!t) return null;
   const art = t.coverUrl ?? t.coverWideUrl;
   const video = p.mode === "video";
@@ -101,6 +103,9 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
             </p>
           </div>
 
+          <TestimonyPromptCard teachingId={t.id} onChoose={launcher.open} dark />
+          {launcher.sheet}
+
           <Seekbar dark />
 
           <div className={styles.fullControls}>
@@ -133,8 +138,10 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
           </div>
 
           <div className={styles.fullTools}>
+            <TestimonyButton teachingId={t.id} dark />
             <SpeedMenu />
             <SleepMenu />
+            <DataSaverMenu />
             {t.mediaKind === "VIDEO" ? (
               <button
                 type="button"

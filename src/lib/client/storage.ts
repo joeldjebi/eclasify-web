@@ -2,6 +2,7 @@
  * Données locales non sensibles : identifiant anonyme d'appareil, reprise de lecture des
  * visiteurs, recherches récentes, préférences. Jamais de jeton ici.
  */
+import { isDataMode, type DataMode } from "./hls-rules";
 import { newestProgress } from "../playback-rules";
 import { newVisitSeed, seedFromCookieString } from "../visit-seed";
 
@@ -13,6 +14,9 @@ const K = {
   seeds: "ecl.demoSeeds",
   likes: "ecl.guestLikes",
   liveAlerts: "ecl.liveAlerts",
+  dataMode: "ecl.dataMode",
+  heard: "ecl.heard",
+  prompted: "ecl.testimonyPrompted",
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -175,4 +179,41 @@ let fallbackSeed: string | null = null;
 export function getVisitSeed(): string {
   const fromCookie = typeof document !== "undefined" ? seedFromCookieString(document.cookie) : null;
   return fromCookie ?? (fallbackSeed ??= newVisitSeed());
+}
+
+/** Réglage « Économie de data » du lecteur (Auto par défaut). */
+export function getDataMode(): DataMode {
+  const v = read<unknown>(K.dataMode, "auto");
+  return isDataMode(v) ? v : "auto";
+}
+export function saveDataMode(mode: DataMode) {
+  write(K.dataMode, mode);
+}
+
+// ── Temps réellement écouté par message (secondes de média) ──
+const MAX_HEARD = 100;
+
+export function getHeardSec(teachingId: string): number {
+  return Math.max(0, Math.floor(read<Record<string, number>>(K.heard, {})[teachingId] ?? 0));
+}
+
+export function saveHeardSec(teachingId: string, sec: number) {
+  const all = read<Record<string, number>>(K.heard, {});
+  delete all[teachingId]; // le plus récent à la fin
+  all[teachingId] = Math.floor(sec);
+  const keys = Object.keys(all);
+  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_HEARD))) delete all[k];
+  write(K.heard, all);
+}
+
+// ── Relance « Ce message vous a parlé ? » : une seule par message et par fidèle ──
+export function wasTestimonyPrompted(key: string): boolean {
+  return Boolean(read<Record<string, number>>(K.prompted, {})[key]);
+}
+
+export function markTestimonyPrompted(key: string) {
+  const all = read<Record<string, number>>(K.prompted, {});
+  all[key] = Date.now();
+  const entries = Object.entries(all).sort((a, b) => a[1] - b[1]);
+  write(K.prompted, Object.fromEntries(entries.slice(-500)));
 }

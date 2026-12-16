@@ -1,8 +1,9 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { setRate, setSleep } from "@/lib/client/player";
+import { setDataMode, setRate, setSleep } from "@/lib/client/player";
 import { usePlayer } from "@/lib/client/hooks";
+import { DATA_MODES, type DataMode } from "@/lib/client/hls-rules";
 import { SPEEDS } from "@/lib/playback-rules";
 import { Icon } from "../Icon";
 import styles from "./Player.module.css";
@@ -122,6 +123,49 @@ export function SleepMenu({ up = true }: { up?: boolean }) {
               {current === o.value ? <Icon name="check" size={16} /> : null}
             </button>
           ))}
+        </>
+      )}
+    </Popover>
+  );
+}
+
+/** Auto / Économie / Qualité max : réglage mémorisé, appliqué tout de suite à la lecture. */
+export function DataSaverMenu({ up = true, align = "right" }: { up?: boolean; align?: "left" | "right" }) {
+  const t = useTranslations("Player");
+  const p = usePlayer();
+  const saver = p.dataMode === "saver";
+  const now = p.level ? (p.level.height ? t("levelVideo", { height: p.level.height }) : t("levelAudio", { kbps: Math.round(p.level.bitrate / 1000) })) : null;
+  return (
+    <Popover
+      label={t("dataSaver")}
+      title={t("dataSaver")}
+      button={<Icon name="gauge" size={20} className={saver ? styles.activeIcon : undefined} />}
+      up={up}
+      align={align}
+    >
+      {(close) => (
+        <>
+          <p className={styles.popTitle}>{t("dataSaver")}</p>
+          {DATA_MODES.map((m: DataMode) => (
+            <button
+              key={m}
+              type="button"
+              role="menuitemradio"
+              aria-checked={p.dataMode === m}
+              className={styles.popItem}
+              onClick={() => {
+                setDataMode(m);
+                close();
+              }}
+            >
+              <span className={styles.popItemText}>
+                {t(`dataMode_${m}`)}
+                <span className={styles.popItemHint}>{t(`dataModeHint_${m}`)}</span>
+              </span>
+              {p.dataMode === m ? <Icon name="check" size={16} /> : null}
+            </button>
+          ))}
+          {now ? <p className={styles.popNote}>{t("levelNow", { level: now })}</p> : null}
         </>
       )}
     </Popover>

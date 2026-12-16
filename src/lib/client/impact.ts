@@ -6,6 +6,7 @@
 import { createContext, useContext } from "react";
 import type { ImpactDraft, ImpactRemoved, ImpactResult, ImpactSummary, TestimonyPage } from "../impact";
 import { impactPayload } from "../impact";
+import type { TestimonyFormat } from "../testimony";
 import { api } from "./session";
 
 export const fetchImpact = (teachingId: string, signal?: AbortSignal) => api<ImpactSummary>(`teachings/${teachingId}/impact`, { signal });
@@ -28,8 +29,8 @@ export interface ImpactStore {
   teachingId: string;
   summary: ImpactSummary;
   setSummary: (next: ImpactSummary | ((s: ImpactSummary) => ImpactSummary)) => void;
-  /** Ouvre la feuille « Qu'est-ce que ce message a fait pour vous ? » */
-  openSheet: () => void;
+  /** Ouvre la feuille « Qu'est-ce que ce message a fait pour vous ? » (format du témoignage au choix) */
+  openSheet: (format?: TestimonyFormat) => void;
 }
 
 export const ImpactContext = createContext<ImpactStore | null>(null);

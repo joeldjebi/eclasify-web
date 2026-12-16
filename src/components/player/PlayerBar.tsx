@@ -7,8 +7,9 @@ import { close, play, setVolume, skip, toggle, toggleMute } from "@/lib/client/p
 import { usePlayer } from "@/lib/client/hooks";
 import { toast } from "@/lib/client/toast";
 import { Cover } from "../Cover";
+import { TestimonyPromptCard, TestimonyPromptWatcher, useTestimonyLauncher } from "../impact/TestimonyPrompt";
 import { Icon } from "../Icon";
-import { SleepMenu, SpeedMenu } from "./Menus";
+import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { NowPlaying } from "./NowPlaying";
 import { ProgressLine, Seekbar } from "./Seekbar";
 import { VideoHost } from "./VideoHost";
@@ -25,6 +26,7 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
   const pathname = usePathname();
   const [full, setFull] = useState(false);
   const t = p.current;
+  const launcher = useTestimonyLauncher(t?.id ?? "");
   if (!t) return null;
   const onPage = pathname === `/t/${t.id}`;
   const showMiniVideo = p.mode === "video" && !onPage && !full;
@@ -38,6 +40,13 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
 
   return (
     <>
+      <TestimonyPromptWatcher />
+      {!full && !onPage ? (
+        <div className={`${styles.promptFloat} ${withTabBar ? styles.promptFloatTabs : ""}`}>
+          <TestimonyPromptCard teachingId={t.id} title={t.title} onChoose={launcher.open} />
+        </div>
+      ) : null}
+      {launcher.sheet}
       <div className={`${styles.bar} ${withTabBar ? styles.barAboveTabs : ""}`} role="region" aria-label={tr("player")}>
         <div className={styles.mobileLine}>
           <ProgressLine />
@@ -87,6 +96,9 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
           </span>
           <span className={styles.hideMd}>
             <SleepMenu />
+          </span>
+          <span className={styles.hideMd}>
+            <DataSaverMenu />
           </span>
           <span className={`${styles.volume} ${styles.hideMd}`}>
             <button type="button" className={styles.ctl} onClick={toggleMute} aria-label={p.muted ? tr("unmute") : tr("mute")}>

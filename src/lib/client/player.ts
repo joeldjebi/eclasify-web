@@ -6,6 +6,9 @@
  *   PUT /me/progress au plus toutes les 15 s, et immédiatement à la pause, au saut et à la fin.
  * - Visiteurs : écoute qualifiée via POST /catalog/teachings/:id/listens/qualify (deviceId).
  * - Media Session API (écran verrouillé, touches multimédia), minuteur de sommeil.
+ * - HLS adaptatif : natif sur Safari, sinon hls.js chargé à la demande ; sans `hlsUrl` ou si le HLS
+ *   échoue au démarrage, repli silencieux sur les fichiers m4a / mp4 d'avant (même position).
+ *   Réglage « Économie de data » (Auto / Économie / Qualité max), mémorisé.
  */
 import { rt } from "@/i18n/runtime";
 import { formatClock } from "../format";
@@ -19,8 +22,21 @@ import {
   SKIP_SEC,
 } from "../playback-rules";
 import type { Teaching } from "../types";
+import type Hls from "hls.js";
+import { loadHls } from "./hls-loader";
+import {
+  chooseEngine,
+  directUrlFor,
+  effectiveMode,
+  hlsUrlFor,
+  isSafariBrowser,
+  levelPolicy,
+  readNetworkHints,
+  type DataMode,
+  type Engine,
+} from "./hls-rules";
 import { api, getSession } from "./session";
-import { getDeviceId, getLocalProgress, saveLocalProgress } from "./storage";
+import { getDataMode, getDeviceId, getHeardSec, getLocalProgress, saveDataMode, saveHeardSec, saveLocalProgress } from "./storage";
 
 export type SleepTimer = { kind: "minutes"; endsAt: number; minutes: number } | { kind: "episode" } | null;
 
@@ -37,8 +53,13 @@ export interface PlayerState {
   sleep: SleepTimer;
   /** Message doux à afficher (ex. « Reprise à 12:34 ») */
   notice: string | null;
-  /** Le fidèle a ouvert le lecteur vidéo en grand (mini → page) */
   error: string | null;
+  /** Réglage « Économie de data » (mémorisé) */
+  dataMode: DataMode;
+  /** Moteur de lecture de la source en cours */
+  engine: Engine | null;
+  /** Variante HLS en cours de lecture (hls.js seulement) : hauteur 0 = audio */
+  level: { height: number; bitrate: number } | null;
 }
 
 export interface TimeState {
@@ -61,6 +82,9 @@ let state: PlayerState = {
   sleep: null,
   notice: null,
   error: null,
+  dataMode: "auto",
+  engine: null,
+  level: null,
 };
 let time: TimeState = { position: 0, duration: 0, buffered: 0 };
 
@@ -113,6 +137,10 @@ function ensureElements() {
   document.body.appendChild(parking);
   parking.appendChild(videoEl);
   for (const el of [audioEl, videoEl]) wire(el);
+  state = { ...state, dataMode: getDataMode() };
+  // Le navigateur signale un changement de réseau (ou d'économiseur de données) : en Auto, on s'adapte
+  const conn = (navigator as Navigator & { connection?: EventTarget }).connection;
+  conn?.addEventListener?.("change", () => applyPolicyToAll());
   window.addEventListener("pagehide", () => flush(true));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush(true);
@@ -167,6 +195,46 @@ let moveResumeUntil = 0;
 
 // ── Suivi d'écoute ─────────────────────────────────────────
 
+/**
+ * Temps réellement écouté du message en cours (secondes de média, donc ×2 à la vitesse 2) :
+ * somme des avancées régulières de la position ; un saut (curseur déplacé), une pause ou un
+ * retour en arrière ne comptent pas. Cumulé d'une visite à l'autre (stockage local) et recalé
+ * sur le cumul du serveur (réponse de PUT /me/progress). Envoyé comme `listenedSec`.
+ */
+const heard = { id: "", base: 0, session: 0, lastPos: -1 };
+
+function heardFor(id: string) {
+  if (heard.id !== id) {
+    heard.id = id;
+    heard.base = getHeardSec(id);
+    heard.session = 0;
+    heard.lastPos = -1;
+  }
+}
+
+/** Secondes de média réellement écoutées pour ce message (0 s'il n'est pas en cours). */
+export function getHeardSecFor(id: string): number {
+  if (heard.id !== id) return getHeardSec(id);
+  return Math.floor(heard.base + heard.session);
+}
+
+function trackHeard(el: HTMLMediaElement) {
+  const t = state.current;
+  if (!t) return;
+  heardFor(t.id);
+  if (el.paused || el.seeking) {
+    heard.lastPos = -1;
+    return;
+  }
+  const pos = el.currentTime;
+  if (heard.lastPos >= 0) {
+    const d = pos - heard.lastPos;
+    // Une avancée normale entre deux événements dépasse rarement 1 s de média par seconde de vitesse
+    if (d > 0 && d <= 1.5 + el.playbackRate) heard.session += d;
+  }
+  heard.lastPos = pos;
+}
+
 let lastLocalSave = 0;
 let lastServerSync = 0;
 let listenedSec = 0;
@@ -187,6 +255,7 @@ function wire(el: HTMLMediaElement) {
     const now = Date.now();
     if (!el.paused && lastTick) listenedSec += Math.min(2, (now - lastTick) / 1000);
     lastTick = el.paused ? 0 : now;
+    trackHeard(el);
     setTime({ position: el.currentTime, duration: finiteOr(el.duration, state.current?.durationSec ?? 0) });
     if (now - lastLocalSave >= LOCAL_SAVE_INTERVAL_MS) saveLocal();
     syncServer(false);
@@ -214,8 +283,12 @@ function wire(el: HTMLMediaElement) {
   });
   el.addEventListener("playing", () => el === media() && set({ loading: false }));
   el.addEventListener("waiting", () => el === media() && set({ loading: true }));
+  el.addEventListener("seeking", () => {
+    if (el === media()) heard.lastPos = -1;
+  });
   el.addEventListener("pause", () => {
     if (el !== media()) return;
+    heard.lastPos = -1;
     if (el === videoEl && Date.now() < moveResumeUntil && !el.ended) {
       void el.play().catch(() => set({ playing: false }));
       return;
@@ -238,8 +311,19 @@ function wire(el: HTMLMediaElement) {
     }
     void next();
   });
+  el.addEventListener("loadeddata", () => {
+    const r = runtimes.get(el);
+    if (r) r.started = true;
+  });
   el.addEventListener("error", () => {
     if (el !== media() || !state.current) return;
+    const r = runtimes.get(el);
+    // hls.js gère ses propres erreurs (événement ERROR) ; le natif qui échoue au départ se replie
+    if (r?.engine === "hlsjs") return;
+    if (r?.engine === "native" && !r.started) {
+      fallbackDirect(el);
+      return;
+    }
     void recoverFromError();
   });
 }
@@ -261,8 +345,8 @@ async function recoverFromError() {
     set({ current: { ...state.current, ...fresh } });
     const el = media();
     if (!el) return;
-    el.src = sourceFor(fresh, state.mode) ?? "";
-    el.currentTime = pos;
+    await attachSource(el, { ...state.current, ...fresh }, state.mode, pos);
+    if (state.current?.id !== id) return;
     await el.play();
   } catch {
     set({ playing: false, loading: false, error: rt("Player.interrupted") });
@@ -276,6 +360,8 @@ function saveLocal(force = false) {
   const el = media();
   if (!t || !el) return;
   lastLocalSave = Date.now();
+  heardFor(t.id);
+  if (heard.session > 0) saveHeardSec(t.id, heard.base + heard.session);
   const positionSec = Math.floor(el.currentTime || 0);
   if (!force && positionSec < 1) return;
   const durationSec = Math.floor(finiteOr(el.duration, t.durationSec ?? 0)) || null;
@@ -291,7 +377,7 @@ function saveLocal(force = false) {
   });
 }
 
-function syncServer(force: boolean, completed = false) {
+function syncServer(force: boolean, completed = false): Promise<void> | undefined {
   const t = state.current;
   const el = media();
   if (!t || !el) return;
@@ -302,11 +388,19 @@ function syncServer(force: boolean, completed = false) {
   if (positionSec < 1 && !completed) return;
   lastServerSync = now;
   const durationSec = Math.floor(finiteOr(el.duration, t.durationSec ?? 0)) || undefined;
-  void api(`me/progress/${t.id}`, {
+  heardFor(t.id);
+  const sent = Math.floor(heard.base + heard.session);
+  return api<{ listenedSec?: number }>(`me/progress/${t.id}`, {
     method: "PUT",
-    body: { positionSec, durationSec, ...(completed ? { completed: true } : {}), updatedAt: new Date().toISOString() },
+    body: { positionSec, durationSec, listenedSec: sent, ...(completed ? { completed: true } : {}), updatedAt: new Date().toISOString() },
     auth: true,
-  }).catch(() => undefined);
+  })
+    .then((res) => {
+      // Le serveur connaît peut-être plus (autre appareil, visite précédente) : on se recale dessus
+      const known = res?.listenedSec ?? 0;
+      if (heard.id === t.id && known > sent) heard.base += known - sent;
+    })
+    .catch(() => undefined);
 }
 
 function maybeQualify() {
@@ -340,6 +434,11 @@ function sendListen() {
   }).catch(() => undefined);
 }
 
+/** Envoie tout de suite la position et le temps écoulé (avant de vérifier le droit de témoigner). */
+export async function flushProgressNow(): Promise<void> {
+  await syncServer(true);
+}
+
 function flush(force: boolean) {
   saveLocal();
   syncServer(force);
@@ -349,13 +448,197 @@ function flush(force: boolean) {
 export function __resetPlayerForTests() {
   qualifiedSent = new Set();
   listenedSec = 0;
+  heard.id = "";
+  heard.base = 0;
+  heard.session = 0;
+  heard.lastPos = -1;
   lastServerSync = 0;
 }
 
 // ── Commandes ─────────────────────────────────────────────
 
-function sourceFor(t: Teaching, mode: "audio" | "video"): string | undefined {
-  return mode === "video" ? t.videoUrl ?? t.streamUrl : t.streamUrl ?? t.videoUrl;
+/** Le fidèle veut-il que ça joue ? (le chargement de hls.js ou un changement de source met l'élément en pause) */
+let wantPlay = false;
+
+// ── Sources : HLS (natif ou hls.js) avec repli ─────────────
+
+interface Runtime {
+  hls: Hls | null;
+  engine: Engine;
+  /** Numéro de la source : une réponse tardive d'un ancien chargement est ignorée */
+  gen: number;
+  /** Premières données reçues : après cela, une erreur n'est plus un « échec au démarrage » */
+  started: boolean;
+  mediaRetries: number;
+  netRetries: number;
+  timer: ReturnType<typeof setTimeout> | null;
+  teaching: Teaching | null;
+  mode: "audio" | "video";
+}
+const runtimes = new Map<HTMLMediaElement, Runtime>();
+/** Délai au-delà duquel un HLS qui n'a rien reçu est abandonné au profit du fichier direct. */
+export const HLS_START_TIMEOUT_MS = 15_000;
+
+function runtimeOf(el: HTMLMediaElement): Runtime {
+  let r = runtimes.get(el);
+  if (!r) {
+    r = { hls: null, engine: "direct", gen: 0, started: false, mediaRetries: 0, netRetries: 0, timer: null, teaching: null, mode: "audio" };
+    runtimes.set(el, r);
+  }
+  return r;
+}
+
+function teardown(el: HTMLMediaElement) {
+  const r = runtimeOf(el);
+  if (r.timer) clearTimeout(r.timer);
+  r.timer = null;
+  if (r.hls) {
+    r.hls.destroy();
+    r.hls = null;
+  }
+}
+
+/** Libère un élément (plus de téléchargement) : par exemple l'image quand on passe en audio seul. */
+function release(el: HTMLMediaElement) {
+  const r = runtimeOf(el);
+  r.gen++;
+  teardown(el);
+  el.removeAttribute("src");
+  el.load();
+}
+
+function applyPolicy(hls: Hls, live = false) {
+  const mode = effectiveMode(state.dataMode, readNetworkHints());
+  const { cap, start } = levelPolicy(
+    mode,
+    hls.levels.map((l) => ({ height: l.height, width: l.width, bitrate: l.bitrate })),
+  );
+  hls.autoLevelCapping = cap;
+  hls.startLevel = start;
+  // Plafond abaissé en cours de lecture : on descend tout de suite (transition sans coupure)
+  if (cap >= 0 && hls.currentLevel > cap) hls.nextLevel = cap;
+  // Qualité max choisie en cours de lecture : on monte tout de suite, sans attendre l'adaptation
+  if (live && mode === "max") hls.nextLevel = hls.levels.length - 1;
+}
+
+function applyPolicyToAll() {
+  for (const r of runtimes.values()) if (r.hls && r.hls.levels.length) applyPolicy(r.hls, true);
+}
+
+/** Abandonne le HLS et lit le fichier historique, à la même position, sans message d'erreur. */
+function fallbackDirect(el: HTMLMediaElement) {
+  const r = runtimeOf(el);
+  const t = r.teaching;
+  if (!t) return;
+  const pos = el.currentTime || (el === media() ? time.position : 0);
+  r.gen++;
+  teardown(el);
+  r.engine = "direct";
+  if (el === media()) set({ engine: "direct", level: null });
+  const url = directUrlFor(t, r.mode);
+  if (!url) return;
+  el.src = url;
+  if (pos > 0) el.currentTime = pos;
+  if (wantPlay || !el.paused) void el.play().catch(() => undefined);
+}
+
+/**
+ * Branche la source de `t` sur `el`, à `startAt` secondes. Renvoie false s'il n'y a aucune source.
+ * Natif (Safari) : `el.src = master.m3u8`. Sinon hls.js (chargé ici, à la demande). Sans HLS ou si
+ * hls.js n'est pas disponible : fichier historique.
+ */
+export async function attachSource(el: HTMLMediaElement, t: Teaching, mode: "audio" | "video", startAt: number): Promise<boolean> {
+  const r = runtimeOf(el);
+  r.gen++;
+  const gen = r.gen;
+  teardown(el);
+  r.started = false;
+  r.mediaRetries = 0;
+  r.netRetries = 0;
+  r.teaching = t;
+  r.mode = mode;
+  const hlsUrl = hlsUrlFor(t, mode);
+  const direct = directUrlFor(t, mode);
+  let engine: Engine = "direct";
+  let HlsCtor: typeof Hls | null = null;
+  if (hlsUrl) {
+    const nativeHls = !!el.canPlayType("application/vnd.apple.mpegurl");
+    const safari = isSafariBrowser(navigator.userAgent);
+    if (!(nativeHls && safari)) {
+      HlsCtor = await loadHls();
+      if (gen !== r.gen) return true;
+    }
+    engine = chooseEngine({ hlsUrl, nativeHls, safari, hlsJsSupported: !!HlsCtor?.isSupported() });
+  }
+  if (engine === "direct" && !direct) {
+    if (el === media()) set({ engine: null, level: null });
+    return false;
+  }
+  r.engine = engine;
+  if (el === media()) set({ engine, level: null });
+
+  if (engine === "hlsjs" && HlsCtor && hlsUrl) {
+    startHlsJs(el, HlsCtor, hlsUrl, startAt, gen);
+    return true;
+  }
+  const url = engine === "native" ? hlsUrl : direct;
+  if (!url) return false;
+  el.src = url;
+  if (startAt > 0) el.currentTime = startAt;
+  if (engine === "native") armStartTimeout(el, gen);
+  return true;
+}
+
+function armStartTimeout(el: HTMLMediaElement, gen: number) {
+  const r = runtimeOf(el);
+  if (r.timer) clearTimeout(r.timer);
+  r.timer = setTimeout(() => {
+    if (r.gen === gen && !r.started) fallbackDirect(el);
+  }, HLS_START_TIMEOUT_MS);
+}
+
+function startHlsJs(el: HTMLMediaElement, HlsCtor: typeof Hls, url: string, startAt: number, gen: number) {
+  const r = runtimeOf(el);
+  const saver = effectiveMode(state.dataMode, readNetworkHints()) === "saver";
+  const hls = new HlsCtor({
+    startPosition: startAt > 0 ? startAt : -1,
+    // Économie : on ne précharge pas loin devant (moins de données perdues si le fidèle s'arrête)
+    maxBufferLength: saver ? 15 : 30,
+    capLevelToPlayerSize: false,
+  });
+  r.hls = hls;
+  const markStarted = () => {
+    r.started = true;
+    if (r.timer) clearTimeout(r.timer);
+    r.timer = null;
+  };
+  hls.on(HlsCtor.Events.MANIFEST_PARSED, () => applyPolicy(hls));
+  hls.on(HlsCtor.Events.LEVEL_SWITCHED, (_e, d) => {
+    const l = hls.levels[d.level];
+    if (l && el === media()) set({ level: { height: l.height || 0, bitrate: l.bitrate } });
+  });
+  hls.on(HlsCtor.Events.FRAG_BUFFERED, markStarted);
+  hls.on(HlsCtor.Events.ERROR, (_e, data) => {
+    if (r.gen !== gen || !data.fatal) return;
+    if (!r.started) {
+      fallbackDirect(el);
+      return;
+    }
+    if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR && r.mediaRetries++ < 2) {
+      hls.recoverMediaError();
+      return;
+    }
+    const code = data.response?.code;
+    if (data.type === HlsCtor.ErrorTypes.NETWORK_ERROR && code !== 403 && code !== 404 && code !== 410 && r.netRetries++ < 3) {
+      hls.startLoad();
+      return;
+    }
+    // Jeton ou lien expiré, ou erreur persistante : on relit la fiche pour de nouveaux liens
+    void recoverFromError();
+  });
+  armStartTimeout(el, gen);
+  hls.attachMedia(el);
+  hls.loadSource(url);
 }
 
 export interface PlayOptions {
@@ -393,7 +676,7 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
     error: null,
   });
   setTime({ position: 0, duration: teaching.durationSec ?? 0, buffered: 0 });
-  if (!teaching.streamUrl && !teaching.videoUrl) {
+  if (!teaching.streamUrl && !teaching.videoUrl && !teaching.hlsUrl) {
     try {
       full = await api<Teaching>(`catalog/teachings/${teaching.id}`);
     } catch {
@@ -402,9 +685,8 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
     }
     if (state.current?.id !== teaching.id) return;
   }
-  const mode: "audio" | "video" = full.mediaKind === "VIDEO" && full.videoUrl && !opts.audioOnly ? "video" : "audio";
-  const src = sourceFor(full, mode);
-  if (!src) {
+  const mode: "audio" | "video" = full.mediaKind === "VIDEO" && (full.videoUrl || full.hlsUrl) && !opts.audioOnly ? "video" : "audio";
+  if (!hlsUrlFor(full, mode) && !directUrlFor(full, mode)) {
     set({ current: full, loading: false, error: rt("Player.noFile") });
     return;
   }
@@ -413,27 +695,32 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
   el.playbackRate = state.rate;
   el.muted = state.muted;
   el.volume = state.volume;
-  el.src = src;
 
   const local = getLocalProgress(full.id);
   const best = newestProgress(local, opts.serverProgress ?? null);
   const start = opts.startAt ?? resumePosition(best?.positionSec, best?.durationSec ?? full.durationSec);
-  if (start > 0) {
-    el.currentTime = start;
-    showNotice(rt("Player.resumeAt", { time: formatClock(start) }));
-  }
+  if (start > 0) showNotice(rt("Player.resumeAt", { time: formatClock(start) }));
   setTime({ position: start });
   lastServerSync = 0;
   listenedSec = 0;
+  wantPlay = opts.autoplay !== false;
   updateMediaSession(full);
   placeVideo();
+  const ok = await attachSource(el, full, mode, start);
+  if (state.current?.id !== full.id) return;
+  if (!ok) {
+    set({ loading: false, error: rt("Player.noFile") });
+    return;
+  }
   if (opts.autoplay === false) {
     set({ loading: false });
     return;
   }
   try {
     await el.play();
-  } catch {
+  } catch (e) {
+    // Source remplacée pendant le démarrage (repli HLS → fichier) : la nouvelle source relance la lecture
+    if ((e as Error)?.name === "AbortError") return;
     // Lecture automatique refusée par le navigateur : le fidèle touchera Lecture
     set({ playing: false, loading: false });
   }
@@ -442,11 +729,13 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
 export function resume() {
   const el = media();
   if (!el || !state.current) return;
-  void el.play().catch(() => set({ playing: false }));
+  wantPlay = true;
+  void el.play().catch((e) => (e as Error)?.name !== "AbortError" && set({ playing: false }));
 }
 
 export function pause() {
   moveResumeUntil = 0;
+  wantPlay = false;
   media()?.pause();
 }
 
@@ -506,16 +795,19 @@ export async function setAudioOnly(audioOnly: boolean) {
   if (nextMode === state.mode) return;
   const from = media();
   const pos = from?.currentTime ?? 0;
-  const wasPlaying = from ? !from.paused : false;
+  const wasPlaying = from ? !from.paused || wantPlay : false;
   from?.pause();
-  set({ mode: nextMode });
+  set({ mode: nextMode, level: null });
   const to = media();
-  const src = sourceFor(t, nextMode);
-  if (!to || !src) return;
-  if (to.src !== src) to.src = src;
+  if (!to || (!hlsUrlFor(t, nextMode) && !directUrlFor(t, nextMode))) return;
+  // L'autre élément est libéré : plus aucune donnée n'est téléchargée pour l'image
+  if (from && from !== to) release(from);
   to.playbackRate = state.rate;
-  to.currentTime = pos;
   placeVideo();
+  const ok = await attachSource(to, t, nextMode, pos);
+  if (!ok || media() !== to) return;
+  setTime({ position: pos });
+  wantPlay = wasPlaying;
   if (wasPlaying) await to.play().catch(() => undefined);
 }
 
@@ -535,15 +827,15 @@ export function enqueue(items: Teaching[]) {
 export function close() {
   flush(true);
   sendListen();
+  wantPlay = false;
   for (const el of [audioEl, videoEl]) {
     if (el) {
       el.pause();
-      el.removeAttribute("src");
-      el.load();
+      release(el);
     }
   }
   clearSleep();
-  set({ current: null, playing: false, loading: false, queue: [], error: null });
+  set({ current: null, playing: false, loading: false, queue: [], error: null, engine: null, level: null });
   setTime({ position: 0, duration: 0, buffered: 0 });
   if (typeof navigator !== "undefined" && "mediaSession" in navigator) navigator.mediaSession.metadata = null;
 }
@@ -551,6 +843,16 @@ export function close() {
 /** Mettre à jour J'aime dans le lecteur sans recharger. */
 export function patchCurrent(patch: Partial<Teaching>) {
   if (state.current) set({ current: { ...state.current, ...patch } });
+}
+
+// ── Économie de data ──────────────────────────────────────
+
+/** Auto / Économie / Qualité max : mémorisé, appliqué tout de suite à la lecture en cours. */
+export function setDataMode(mode: DataMode) {
+  ensureElements();
+  saveDataMode(mode);
+  set({ dataMode: mode });
+  applyPolicyToAll();
 }
 
 // ── Minuteur de sommeil ───────────────────────────────────

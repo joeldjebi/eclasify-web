@@ -12,6 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "hls.js": "^1.7.5",
     "next": "16.5.1",
     "next-intl": "^4.17.3",
     "react": "19.3.1",

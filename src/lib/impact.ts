@@ -10,6 +10,7 @@ import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/runtime";
 import { ApiError, messageOf } from "./errors";
 import { formatCount } from "./format";
+import type { MediaFormat, TestimonyFormat, TestimonyMedia } from "./testimony";
 import type { Teaching } from "./types";
 
 export const IMPACT_REASONS = ["CONSOLED", "STRENGTHENED", "FREED", "MOVED_FORWARD", "ANSWERED"] as const;
@@ -41,6 +42,9 @@ export interface MyTestimony {
   rejectionReason?: string | null;
   /** Publié puis retiré de l'affichage (signalements ou modération) — champ de l'API réelle */
   hidden?: boolean;
+  /** TEXT (écrit), VOICE ou VIDEO (absent : API plus ancienne, donc écrit) */
+  format?: TestimonyFormat;
+  media?: TestimonyMedia | null;
 }
 
 export interface ImpactSummary {
@@ -56,6 +60,12 @@ export interface TestimonyPublic {
   author: { displayName: string | null } | null;
   createdAt: string;
   teaching: Teaching;
+  /** Absent : API plus ancienne, donc témoignage écrit */
+  format?: TestimonyFormat;
+  /** Note vocale ou vidéo (lien temporaire) ; null pour un témoignage écrit */
+  media?: TestimonyMedia | null;
+  /** Série ou podcast auquel le témoignage est rattaché (teaching = l'épisode) */
+  series?: { id: string; title: string } | null;
 }
 
 export interface TestimonyPage {
@@ -88,15 +98,42 @@ export interface ImpactDraft {
   reasons: ImpactReason[];
   testimony: string;
   anonymous: boolean;
+  /** Format du témoignage (écrit par défaut) */
+  format?: TestimonyFormat;
+  /** Voix ou vidéo : fichier déjà envoyé (POST /testimonies/media) */
+  mediaId?: string | null;
+  /** Voix ou vidéo : case « Ma voix / mon visage pourra être vu(e)… » cochée */
+  consent?: boolean;
+  /** « J'étais présent au culte » : débloque sans les 80 % */
+  attended?: boolean;
+  /** Voix ou vidéo déjà envoyée et inchangée : on ne renvoie pas le témoignage */
+  keepMedia?: boolean;
+}
+
+export interface ImpactBody {
+  reasons: ImpactReason[];
+  testimony?: string | null;
+  anonymous?: boolean;
+  format?: TestimonyFormat;
+  mediaId?: string;
+  consentMedia?: boolean;
+  attendedService?: boolean;
 }
 
 /**
- * Corps de POST /teachings/:id/impact. Témoignage vide : `null`, car l'API réelle
- * (eclasify-back) retire alors un témoignage existant ; absent, elle le conserverait.
+ * Corps de POST /teachings/:id/impact. Témoignage écrit vide : `null`, car l'API réelle
+ * (eclasify-back) retire alors un témoignage existant ; absent, elle le conserverait. Voix et
+ * vidéo : `format`, `mediaId` et `consentMedia`, jamais `anonymous` (l'API le refuse).
  */
-export function impactPayload(d: ImpactDraft): { reasons: ImpactReason[]; testimony: string | null; anonymous?: boolean } {
+export function impactPayload(d: ImpactDraft): ImpactBody {
+  const attended = d.attended ? { attendedService: true } : {};
+  if (d.keepMedia) return { reasons: d.reasons };
+  if (d.format && d.format !== "TEXT" && d.mediaId) {
+    const caption = d.testimony.trim();
+    return { reasons: d.reasons, format: d.format, mediaId: d.mediaId, consentMedia: d.consent === true, ...(caption ? { testimony: caption } : {}), ...attended };
+  }
   const text = d.testimony.trim();
-  return text ? { reasons: d.reasons, testimony: text, anonymous: d.anonymous } : { reasons: d.reasons, testimony: null };
+  return text ? { reasons: d.reasons, testimony: text, anonymous: d.anonymous, ...attended } : { reasons: d.reasons, testimony: null };
 }
 
 /** Message d'aide si le formulaire n'est pas encore prêt, sinon null. */
@@ -259,12 +296,27 @@ function shiftReasons(reasons: ImpactSummary["reasons"], remove: readonly Impact
 /** Résumé mis à jour après l'envoi (compteur de l'API, répartition et témoignage personnels). */
 export function applySaved(s: ImpactSummary, r: ImpactResult, d: ImpactDraft): ImpactSummary {
   const p = impactPayload(d);
+  const isMedia = !!p.mediaId;
+  // Voix ou vidéo inchangée : le témoignage existant reste tel quel
+  const kept = d.keepMedia ? (s.mine?.testimony ?? null) : null;
   return {
     helpedCount: r.helpedCount,
     reasons: shiftReasons(s.reasons, s.mine?.reasons ?? [], d.reasons),
     mine: {
       reasons: d.reasons,
-      testimony: r.testimony && p.testimony ? { id: r.testimony.id, status: r.testimony.status, text: p.testimony, anonymous: !!p.anonymous, rejectionReason: null } : null,
+      testimony:
+        kept ??
+        (r.testimony && (p.testimony || isMedia)
+          ? {
+              id: r.testimony.id,
+              status: r.testimony.status,
+              text: p.testimony ?? "",
+              anonymous: isMedia ? false : !!p.anonymous,
+              rejectionReason: null,
+              format: isMedia ? p.format : "TEXT",
+              media: isMedia ? { id: p.mediaId!, format: p.format as MediaFormat, status: "PROCESSING", durationSec: null, url: null } : null,
+            }
+          : null),
     },
   };
 }

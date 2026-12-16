@@ -15,7 +15,8 @@ import { Avatar, Cover, coverGradient } from "./Cover";
 import { CountText, FollowButton, LikeButton, ShareButton } from "./Engagement";
 import { Icon } from "./Icon";
 import { HelpedButton } from "./impact/Impact";
-import { SleepMenu, SpeedMenu } from "./player/Menus";
+import { TestimonyButton, TestimonyPromptCard, useTestimonyLauncher } from "./impact/TestimonyPrompt";
+import { DataSaverMenu, SleepMenu, SpeedMenu } from "./player/Menus";
 import { Seekbar } from "./player/Seekbar";
 import { VideoHost } from "./player/VideoHost";
 import styles from "./TeachingView.module.css";
@@ -65,6 +66,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
 
   const org = t.branch.organization;
   const hasMedia = !!t.mediaKind;
+  const launcher = useTestimonyLauncher(t.id);
 
   return (
     <div className={styles.layout}>
@@ -105,6 +107,8 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                     <div className={styles.deckSide}>
                       <SpeedMenu up={false} />
                       <SleepMenu up={false} />
+                      {/* Vers le haut : le cadre du lecteur (overflow caché) couperait un menu qui descend */}
+                      <DataSaverMenu align="left" />
                     </div>
                     <div className={styles.deckMain}>
                       <button type="button" className={styles.round} onClick={() => skip(-15)} aria-label={tr("back15")}>
@@ -165,6 +169,8 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
 
         <div className={styles.info}>
           <h1 className={styles.title}>{t.title}</h1>
+          <TestimonyPromptCard teachingId={t.id} onChoose={launcher.open} />
+          {launcher.sheet}
 
           <div className={styles.ownerRow}>
             <div className={styles.owner}>
@@ -189,6 +195,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
               </Link>
             </div>
             <div className={styles.actions}>
+              <TestimonyButton teachingId={t.id} />
               <HelpedButton />
               <LikeButton teachingId={t.id} liked={t.likedByMe} count={t.likeCount} onChange={(liked, likeCount) => setT((o) => ({ ...o, likedByMe: liked, likeCount }))} />
               <ShareButton

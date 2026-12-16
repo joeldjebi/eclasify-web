@@ -18,6 +18,16 @@
   border: 1px solid var(--chrome-border);
   box-shadow: var(--shadow);
 }
+/* Relance « Ce message vous a parlé ? » au-dessus du mini-lecteur */
+.promptFloat {
+  position: fixed;
+  left: calc(var(--side-current, 0px) + 16px);
+  right: 16px;
+  bottom: calc(14px + var(--player-h) + 10px);
+  z-index: 59;
+  max-width: 520px;
+  margin-inline: auto;
+}
 .mobileLine {
   display: none;
 }
@@ -359,6 +369,23 @@ button.thumb:hover {
   font-size: 15px;
   text-align: left;
 }
+.popItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.popItemHint {
+  font-size: 12px;
+  color: var(--label2);
+  max-width: 220px;
+}
+.popNote {
+  font-size: 12px;
+  color: var(--label2);
+  padding: 6px 10px 8px;
+  border-top: 1px solid var(--chrome-border);
+  margin-top: 4px;
+}
 .popItem:hover,
 .popItem:focus-visible {
   background: var(--fill2);
@@ -388,6 +415,14 @@ button.thumb:hover {
   }
   .barAboveTabs {
     bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom));
+  }
+  .promptFloat {
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + 60px + 8px);
+  }
+  .promptFloatTabs {
+    bottom: calc(var(--tabbar-h) + 8px + 60px + 8px + env(safe-area-inset-bottom));
   }
   .mobileLine {
     display: block;

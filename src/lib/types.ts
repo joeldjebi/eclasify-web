@@ -87,6 +87,24 @@ export interface Teaching {
   streamUrl?: string;
   /** Lien vidéo temporaire (mp4), fiche détaillée seulement */
   videoUrl?: string;
+  /** HLS adaptatif (master playlist) : audio ou vidéo selon le message ; null/absent tant que non prêt */
+  hlsUrl?: string | null;
+  /** Vidéo seulement : HLS audio seul (« vidéo en audio seul ») */
+  audioHlsUrl?: string | null;
+  /** Fichier léger hors ligne (m4a ou MP4 360p), lien signé, et son poids exact en octets */
+  downloadUrl?: string | null;
+  downloadSize?: number | null;
+  hlsQualities?: HlsQuality[] | null;
+}
+
+export interface HlsQuality {
+  id: string;
+  type: "audio" | "video";
+  height: number | null;
+  bitrate: number;
+  peakBitrate: number;
+  sizeBytes: number;
+  codec: string;
 }
 
 export interface Progress {

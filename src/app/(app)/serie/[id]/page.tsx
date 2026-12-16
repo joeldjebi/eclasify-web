@@ -8,6 +8,7 @@ import { Cover } from "@/components/Cover";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { ShareButton } from "@/components/Engagement";
 import { PlayButton } from "@/components/PlayButton";
+import { SeriesTestimony } from "@/components/impact/SeriesTestimony";
 import styles from "@/components/Page.module.css";
 import { getSeries, isUuid } from "@/lib/api-server";
 import type { Locale } from "@/i18n/config";
@@ -66,6 +67,7 @@ export default async function SeriesPage({ params }: Props) {
           {s.description ? <p className={styles.about}>{s.description}</p> : null}
           <div className={styles.profileActions}>
             {first ? <PlayButton teaching={first} queue={eps.slice(1)} className="btn btn-primary" label={tr("playFromStart")} size={18} /> : null}
+            <SeriesTestimony seriesId={s.id} />
             <ShareButton seriesId={s.id} seriesKind={seriesKind(s.type)} title={s.title} count={s.shareCount ?? 0} labelled />
           </div>
         </div>

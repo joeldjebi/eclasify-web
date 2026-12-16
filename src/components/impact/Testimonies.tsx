@@ -11,6 +11,7 @@ import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
 import { PlayButton } from "../PlayButton";
 import { Popover } from "../player/Menus";
+import { TestimonyMediaView } from "./TestimonyMedia";
 import { useImpactT } from "./useImpactT";
 import styles from "./Impact.module.css";
 
@@ -44,10 +45,20 @@ export function TestimonyCard({ t, now }: { t: TestimonyPublic; now?: Date }) {
 
   return (
     <figure className={styles.quote}>
-      <span className={styles.quoteMark} aria-hidden="true">
-        “
-      </span>
-      <blockquote className={styles.quoteText}>{t.text}</blockquote>
+      {t.text ? (
+        <>
+          <span className={styles.quoteMark} aria-hidden="true">
+            “
+          </span>
+          <blockquote className={styles.quoteText}>{t.text}</blockquote>
+        </>
+      ) : null}
+      {t.media?.url ? (
+        <div className={styles.quoteMedia}>
+          <TestimonyMediaView media={t.media} who={who} />
+        </div>
+      ) : null}
+      {t.series ? <p className={styles.quoteSeries}>{tr("seriesAbout", { title: t.series.title })}</p> : null}
       {reasons ? <p className={styles.quoteReasons}>{reasons}</p> : null}
       <figcaption className={styles.quoteFoot}>
         <strong>{who}</strong>
@@ -106,14 +117,28 @@ export function FeaturedTestimonyCard({ t }: { t: TestimonyPublic }) {
   return (
     <article className={styles.feature}>
       <div className={styles.featureBody}>
-        <span className={styles.quoteMark} aria-hidden="true">
-          “
-        </span>
-        <p className={styles.featureText}>
-          <Link href={`/t/${m.id}`} className={styles.featureLink} prefetch={false} aria-label={tr("featuredLabel", { who, text: t.text, title: m.title })}>
-            {t.text}
-          </Link>
-        </p>
+        {t.media?.url ? (
+          <>
+            <div className={styles.quoteMedia}>
+              <TestimonyMediaView media={t.media} who={who} />
+            </div>
+            {t.text ? <p className={styles.featureText}>{t.text}</p> : null}
+            <Link href={`/t/${m.id}`} className={styles.quoteSeries} prefetch={false} aria-label={tr("featuredLabel", { who, text: tr(t.media.format === "VIDEO" ? "videoLabel" : "voiceLabel"), title: m.title })}>
+              {tr(t.media.format === "VIDEO" ? "videoLabel" : "voiceLabel")} · {m.title}
+            </Link>
+          </>
+        ) : (
+          <>
+            <span className={styles.quoteMark} aria-hidden="true">
+              “
+            </span>
+            <p className={styles.featureText}>
+              <Link href={`/t/${m.id}`} className={styles.featureLink} prefetch={false} aria-label={tr("featuredLabel", { who, text: t.text, title: m.title })}>
+                {t.text}
+              </Link>
+            </p>
+          </>
+        )}
         {reasons ? <p className={styles.quoteReasons}>{reasons}</p> : null}
         <p className={styles.featureWho}>
           <strong>{who}</strong>

@@ -16,10 +16,12 @@ import {
 import { useSession } from "@/lib/client/hooks";
 import { fetchImpact, fetchTestimonies, ImpactContext, removeImpact, useImpact, type ImpactStore } from "@/lib/client/impact";
 import { toast } from "@/lib/client/toast";
+import type { TestimonyFormat } from "@/lib/testimony";
 import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
 import { ImpactSheet } from "./ImpactSheet";
 import { TestimonyCard } from "./Testimonies";
+import { TestimonyMediaView } from "./TestimonyMedia";
 import { useImpactT } from "./useImpactT";
 import styles from "./Impact.module.css";
 
@@ -41,6 +43,7 @@ export function ImpactProvider({
   const requireAuth = useRequireAuth();
   const [summary, setSummary] = useState<ImpactSummary>(initial);
   const [open, setOpen] = useState(false);
+  const [format, setFormat] = useState<TestimonyFormat>("TEXT");
 
   useEffect(() => {
     if (s.status !== "authenticated") return;
@@ -51,10 +54,14 @@ export function ImpactProvider({
     return () => ctrl.abort();
   }, [s.status, teachingId]);
 
-  const openSheet = useCallback(() => {
-    if (!requireAuth(t("login"))) return;
-    setOpen(true);
-  }, [requireAuth, t]);
+  const openSheet = useCallback(
+    (f: TestimonyFormat = "TEXT") => {
+      if (!requireAuth(t("login"))) return;
+      setFormat(f);
+      setOpen(true);
+    },
+    [requireAuth, t],
+  );
 
   const store = useMemo<ImpactStore>(() => ({ teachingId, summary, setSummary, openSheet }), [teachingId, summary, openSheet]);
 
@@ -63,7 +70,8 @@ export function ImpactProvider({
       {children}
       {open ? (
         <ImpactSheet
-          teachingId={teachingId}
+          target={{ kind: "teaching", id: teachingId }}
+          initialFormat={format}
           mine={summary.mine}
           onClose={() => setOpen(false)}
           onSaved={(r, d) => setSummary((x) => applySaved(x, r, d))}
@@ -93,7 +101,7 @@ export function HelpedButton() {
       aria-haspopup="dialog"
       aria-label={helpedLabel(summary.helpedCount, t, locale)}
       title={helped ? t("helpedEdit") : t("helped")}
-      onClick={openSheet}
+      onClick={() => openSheet()}
     >
       <Icon name="handHeart" size={20} filled={false} />
       <span className={styles.helpedText} aria-hidden="true">
@@ -134,10 +142,11 @@ function MineCard() {
         <Icon name="handHeart" size={18} /> {t ? ti("yourTestimony") : ti("helpedYou")}
         {st ? <span className={`${styles.status} ${t?.status === "APPROVED" ? styles.statusAPPROVED : ""}`}>{st.title}</span> : null}
       </p>
-      {t ? <p className={styles.mineText}>{t.text}</p> : null}
+      {t && t.text ? <p className={styles.mineText}>{t.text}</p> : null}
+      {t?.media ? <TestimonyMediaView media={t.media} who={ti("yourTestimony")} /> : null}
       {st ? <p className={styles.mineDetail}>{st.detail}</p> : <p className={styles.mineDetail}>{ti("thanksForSaying")}</p>}
       <div className={styles.mineActions}>
-        <button type="button" className="btn btn-soft btn-sm" onClick={openSheet}>
+        <button type="button" className="btn btn-soft btn-sm" onClick={() => openSheet()}>
           <Icon name="edit" size={16} /> {t ? ti("edit") : ti("addTestimony")}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => void remove()} disabled={busy}>
@@ -201,7 +210,7 @@ export function ImpactSection({ initial, now }: { initial: TestimonyPage | null;
         <MineCard />
       ) : (
         <p>
-          <button type="button" className="btn btn-soft btn-sm" onClick={openSheet}>
+          <button type="button" className="btn btn-soft btn-sm" onClick={() => openSheet()}>
             <Icon name="handHeart" size={16} /> {t("sayIt")}
           </button>
         </p>

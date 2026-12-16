@@ -103,10 +103,13 @@ function renderPage(initial: ImpactSummary = EMPTY, testimonies: TestimonyPage |
   );
 }
 
+const ELIGIBLE = { eligible: true, listenedPercent: 100, requiredPercent: 80, reason: "ELIGIBLE", hasTestimony: false, canClaimAttendance: false };
+
 /** Le résumé personnel est rechargé à la connexion : on le simule. */
-function mockSummary(s: ImpactSummary) {
+function mockSummary(s: ImpactSummary, eligibility: Record<string, unknown> | null = ELIGIBLE) {
   api.mockImplementation(async (path: string, opts?: { method?: string }) => {
     if (path === "teachings/t1/impact" && !opts?.method) return s;
+    if (path === "teachings/t1/testimony-eligibility" && eligibility) return eligibility;
     throw new Error(`appel inattendu : ${opts?.method ?? "GET"} ${path}`);
   });
 }
@@ -129,6 +132,7 @@ describe("bouton « Ce message m'a aidé »", () => {
     const btn = screen.getByRole("button", { name: "Ce message m'a aidé, 14 personnes" });
     expect(btn.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(btn);
+    await act(async () => undefined); // droit de témoigner vérifié
 
     const dialog = screen.getByRole("dialog", { name: "Qu'est-ce que ce message a fait pour vous ?" });
     const send = within(dialog).getByRole("button", { name: "Envoyer" }) as HTMLButtonElement;
@@ -144,7 +148,7 @@ describe("bouton « Ce message m'a aidé »", () => {
     expect(within(dialog).getByText("10 / 500")).toBeTruthy();
     fireEvent.click(send);
     expect(within(dialog).getByText(/Encore 10 caractères/)).toBeTruthy();
-    expect(api).toHaveBeenCalledTimes(1); // rien d'envoyé
+    expect(api.mock.calls.some(([, o]) => (o as { method?: string } | undefined)?.method === "POST")).toBe(false); // rien d'envoyé
 
     fireEvent.change(text, { target: { value: "Ce message m'a consolé après le décès de ma mère." } });
     const anon = within(dialog).getByRole("switch", { name: /Publier anonymement/ });
@@ -182,10 +186,11 @@ describe("bouton « Ce message m'a aidé »", () => {
     [403, /^Vous faites partie de l'équipe de cette église/],
     [429, /beaucoup partagé aujourd'hui/],
   ])("erreur %i : message bienveillant dans la feuille", async (status, msg) => {
-    mockSummary({ ...EMPTY, helpedCount: 0, reasons: {} });
+    mockSummary({ ...EMPTY, helpedCount: 0, reasons: {} }, status === 403 ? { ...ELIGIBLE, eligible: false, reason: "STAFF" } : ELIGIBLE);
     renderPage({ ...EMPTY, helpedCount: 0, reasons: {} });
     await act(async () => undefined);
     fireEvent.click(screen.getByRole("button", { name: "Ce message m'a aidé" }));
+    await act(async () => undefined);
     const dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "M'a fait avancer" }));
     api.mockRejectedValueOnce(new ApiError(status, { message: "Forbidden" }));

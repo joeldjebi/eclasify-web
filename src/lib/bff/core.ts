@@ -148,6 +148,12 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^teachings\/[\w-]+\/impact$/, methods: ["GET", "POST", "DELETE"] },
   { re: /^teachings\/[\w-]+\/testimonies$/, methods: ["GET"] },
   { re: /^testimonies\/(featured|charter)$/, methods: ["GET"] },
+  // Témoignages V2 : droit de témoigner (80 % écoutés), séries, envoi de la note vocale ou de la vidéo
+  { re: /^teachings\/[\w-]+\/testimony-eligibility$/, methods: ["GET"] },
+  { re: /^series\/[\w-]+\/testimony-eligibility$/, methods: ["GET"] },
+  { re: /^series\/[\w-]+\/testimonies$/, methods: ["GET", "POST"] },
+  { re: /^testimonies\/media$/, methods: ["POST"] },
+  { re: /^testimonies\/media\/[\w-]+$/, methods: ["GET"] },
   { re: /^testimonies\/[\w-]+\/report$/, methods: ["POST"] },
   { re: /^comments\/[\w-]+\/(like|report)$/, methods: ["PUT", "DELETE", "POST"] },
   // Prière : demandes privées du fidèle connecté et mur de prière (jamais la boîte de l'église)
