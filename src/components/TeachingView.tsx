@@ -18,6 +18,7 @@ import { HelpedButton } from "./impact/Impact";
 import { TestimonyButton, TestimonyPromptCard, useTestimonyLauncher } from "./impact/TestimonyPrompt";
 import { DataSaverMenu, SleepMenu, SpeedMenu } from "./player/Menus";
 import { Seekbar } from "./player/Seekbar";
+import { PipButton } from "./player/PipButton";
 import { VideoHost } from "./player/VideoHost";
 import styles from "./TeachingView.module.css";
 
@@ -134,6 +135,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                           >
                             <Icon name={p.mode === "audio" ? "video" : "headphones"} size={20} />
                           </button>
+                          <PipButton className={styles.round} size={20} />
                           {showVideo ? (
                             <button type="button" className={styles.round} onClick={fullscreen} aria-label={tr("fullscreen")}>
                               <Icon name="expand" size={20} />

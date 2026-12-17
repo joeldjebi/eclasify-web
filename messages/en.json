@@ -1345,6 +1345,8 @@
     "minimize": "Minimize player",
     "seePage": "Go to message page",
     "showVideo": "Show video",
+    "pip": "Picture in picture",
+    "pipExit": "Bring the video back to the page",
     "audioOnlyLong": "Audio only (saves data)",
     "audioOnly": "Audio only",
     "dataSaver": "Data saver",

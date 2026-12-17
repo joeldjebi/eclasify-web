@@ -35,6 +35,7 @@ const PATHS: Record<string, string> = {
   church: "M12 2v4M10 4h4M5 21V11l7-5 7 5v10M9.5 21v-5a2.5 2.5 0 0 1 5 0v5M3 21h18",
   mic: "M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21",
   video: "M3.5 6.5h12v11h-12zM15.5 10.5l5-3v9l-5-3z",
+  pip: "M3 5.5h18v13H3zM12 11.5h7.5v5.5H12z",
   headphones: "M4 18v-5a8 8 0 0 1 16 0v5M4 15h3v5H4zM17 15h3v5h-3z",
   gauge: "M4 17a8 8 0 1 1 16 0M12 17l4-5M6 17h.01M18 17h.01M12 9h.01",
   download: "M12 3v12M7.5 10.5 12 15l4.5-4.5M5 20h14",

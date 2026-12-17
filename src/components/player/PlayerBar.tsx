@@ -12,6 +12,7 @@ import { Icon } from "../Icon";
 import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { NowPlaying } from "./NowPlaying";
 import { ProgressLine, Seekbar } from "./Seekbar";
+import { PipButton } from "./PipButton";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
 
@@ -116,6 +117,7 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
               style={{ ["--vol" as string]: `${(p.muted ? 0 : p.volume) * 100}%` }}
             />
           </span>
+          <PipButton className={`${styles.ctl} ${styles.hideSm}`} />
           <button type="button" className={`${styles.ctl} ${styles.hideSm}`} onClick={() => setFull(true)} aria-label={tr("fullScreen")}>
             <Icon name="expand" size={18} />
           </button>

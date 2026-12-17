@@ -9,6 +9,7 @@ import { Cover, coverGradient } from "../Cover";
 import { TestimonyButton, TestimonyPromptCard, useTestimonyLauncher } from "../impact/TestimonyPrompt";
 import { Icon } from "../Icon";
 import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
+import { PipButton } from "./PipButton";
 import { Seekbar } from "./Seekbar";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
@@ -142,6 +143,7 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
             <SpeedMenu />
             <SleepMenu />
             <DataSaverMenu />
+            <PipButton className={styles.fullSmall} />
             {t.mediaKind === "VIDEO" ? (
               <button
                 type="button"

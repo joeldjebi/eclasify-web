@@ -24,6 +24,7 @@ import {
 import type { Teaching } from "../types";
 import type Hls from "hls.js";
 import { loadHls } from "./hls-loader";
+import { isPipActive } from "./pip";
 import {
   chooseEngine,
   directUrlFor,
@@ -136,6 +137,11 @@ function ensureElements() {
   parking.setAttribute("aria-hidden", "true");
   document.body.appendChild(parking);
   parking.appendChild(videoEl);
+  // Sortie de l'image dans l'image : la vidéo rejoint l'hôte courant (page ou mini-lecteur)
+  videoEl.addEventListener("leavepictureinpicture", () => placeVideo());
+  videoEl.addEventListener("webkitpresentationmodechanged", () => {
+    if (!isPipActive(videoEl)) placeVideo();
+  });
   for (const el of [audioEl, videoEl]) wire(el);
   state = { ...state, dataMode: getDataMode() };
   // Le navigateur signale un changement de réseau (ou d'économiseur de données) : en Auto, on s'adapte
@@ -181,6 +187,9 @@ function placeVideo() {
     }
   }
   const target = best ?? parking;
+  // Vidéo détachée (image dans l'image) : la déplacer fermerait la fenêtre flottante. On la
+  // replace à la sortie de la fenêtre (voir ensureElements).
+  if (isPipActive(videoEl)) return;
   if (videoEl.parentElement !== target) {
     const wasPlaying = state.playing && state.mode === "video";
     if (wasPlaying) moveResumeUntil = Date.now() + 1500;

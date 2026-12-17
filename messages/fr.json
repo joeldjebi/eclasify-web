@@ -1345,6 +1345,8 @@
     "minimize": "Réduire le lecteur",
     "seePage": "Voir la page du message",
     "showVideo": "Revoir l'image",
+    "pip": "Image dans l'image",
+    "pipExit": "Remettre la vidéo dans la page",
     "audioOnlyLong": "Audio seul (économise les données)",
     "audioOnly": "Audio seul",
     "dataSaver": "Économie de data",
