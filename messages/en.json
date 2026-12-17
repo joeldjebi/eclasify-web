@@ -1005,7 +1005,14 @@
     "methodsAtFineopay": "You will pick Orange Money, MTN MoMo, Moov, Wave or your card on the secure payment page.",
     "signInFirst": "You will need to sign in to sow: your receipt will be kept in “My seeds”.",
     "redirecting": "Redirecting to payment…",
-    "paymentUnavailable": "Payment isn't available right now. Please try again in a moment."
+    "paymentUnavailable": "Payment isn't available right now. Please try again in a moment.",
+    "quoteLabel": "Payment details",
+    "quoteSeed": "Seed",
+    "quoteFee": "Service fee",
+    "quoteTotal": "Total",
+    "quoteLoading": "Working out the total…",
+    "feeExplain": "The service fee covers mobile payment and the running of Eclesify.",
+    "feeByChurch": "The church covers the fees."
   },
   "SeedResult": {
     "checking": "Checking…",
@@ -1035,7 +1042,10 @@
     "home": "Back to home",
     "appTitle": "Return to the app",
     "appText": "Your payment is being checked. Go back to the Eclesify app: it will show your receipt.",
-    "openApp": "Open the app"
+    "openApp": "Open the app",
+    "price": "Seed",
+    "serviceFee": "Service fee",
+    "totalPaid": "Total paid"
   },
   "TeachingPage": {
     "notFound": "Message not found",

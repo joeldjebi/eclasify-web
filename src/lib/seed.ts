@@ -30,6 +30,8 @@ export function amountProblem(
 
 /** Ce pour quoi le fidèle sème : un message ou un live (même parcours, même église bénéficiaire). */
 export interface SeedTarget {
+  /** Branche de l'église bénéficiaire : sert au devis des frais de service (facultatif : sans lui, pas de devis) */
+  branchId?: string | null;
   /** Cible envoyée à l'API : un message ou un live (l'église bénéficiaire est déduite côté serveur) */
   payload: { teachingId: string } | { liveId: string };
   title: string;
@@ -45,6 +47,7 @@ export interface SeedTarget {
 export function teachingSeedTarget(t: Teaching): SeedTarget {
   return {
     payload: { teachingId: t.id },
+    branchId: t.branch.id,
     title: t.title,
     orgName: t.branch.organization.name,
     coverUrl: t.coverUrl ?? null,
@@ -57,6 +60,7 @@ export function teachingSeedTarget(t: Teaching): SeedTarget {
 export function liveSeedTarget(l: LivePublic): SeedTarget {
   return {
     payload: { liveId: l.id },
+    branchId: l.branch?.id ?? null,
     title: l.title,
     orgName: l.org.name,
     coverUrl: l.org.logoUrl,
@@ -66,12 +70,42 @@ export function liveSeedTarget(l: LivePublic): SeedTarget {
   };
 }
 
+/** Qui supporte les frais de service : le fidèle (PAYER, défaut) ou l'église (ORGANIZATION). */
+export type FeeBearer = "PAYER" | "ORGANIZATION";
+
+/** Devis public : GET /seeds/quote */
+export interface SeedQuote {
+  type: string;
+  price: number;
+  serviceFee: number;
+  serviceFeeRate: number;
+  total: number;
+  net: number;
+  feeBearer: FeeBearer;
+  currency: string;
+  currencySymbol: string;
+  currencyDecimals: number;
+}
+
+/** Montant réellement payé par le fidèle (anciens paiements : le prix). */
+export function seedPaid(x: Pick<SeedView, "amount" | "total">): number {
+  return x.total ?? x.amount;
+}
+
 /** Semence telle que l'API la renvoie (POST /seeds, GET /seeds/:id, GET /me/seeds). */
 export interface SeedView {
   id: string;
   reference: string;
   status: "INITIATED" | "PENDING" | "SUCCEEDED" | "FAILED" | "EXPIRED" | "REFUNDED";
+  /** Le PRIX de la semence (hors frais de service) */
   amount: number;
+  price?: number;
+  serviceFee?: number;
+  serviceFeeRate?: number | null;
+  /** Montant réellement payé (prix + frais si le fidèle les supporte). Absent sur une API plus ancienne. */
+  total?: number;
+  netAmount?: number;
+  feeBearer?: FeeBearer | null;
   currencySymbol: string;
   message: string | null;
   createdAt: string;
@@ -79,7 +113,7 @@ export interface SeedView {
   paymentUrl: string | null;
   target: { type: "TEACHING" | "LIVE" | "ORGANIZATION"; id: string; title: string };
   organization: { id: string; name: string };
-  receipt: { number: string; issuedAt: string; amount: number; currencySymbol: string; organization: string; target: string } | null;
+  receipt: { number: string; issuedAt: string; amount: number; price?: number; serviceFee?: number; currencySymbol: string; organization: string; target: string } | null;
 }
 
 export type SeedOutcome = "pending" | "success" | "failed";
@@ -115,6 +149,6 @@ export function seedsOfMonth<T extends Pick<SeedView, "createdAt" | "paidAt">>(i
 }
 
 /** Solde du mois : somme des semences réussies (une seule devise suffit : le FCFA). */
-export function seedsTotal(items: Pick<SeedView, "status" | "amount">[]): number {
-  return items.filter((x) => x.status === "SUCCEEDED").reduce((sum, x) => sum + x.amount, 0);
+export function seedsTotal(items: Pick<SeedView, "status" | "amount" | "total">[]): number {
+  return items.filter((x) => x.status === "SUCCEEDED").reduce((sum, x) => sum + seedPaid(x), 0);
 }

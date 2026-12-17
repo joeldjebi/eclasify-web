@@ -9,7 +9,7 @@ import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api } from "@/lib/client/session";
 import { getAllProgress, removeLocalProgress } from "@/lib/client/storage";
 import { toast } from "@/lib/client/toast";
-import { currentMonthRange, seedOutcome, seedsOfMonth, seedsTotal, type SeedView } from "@/lib/seed";
+import { currentMonthRange, seedOutcome, seedPaid, seedsOfMonth, seedsTotal, type SeedView } from "@/lib/seed";
 import type { Follows, HistoryItem, Page, Teaching } from "@/lib/types";
 import { ChurchTile, PreacherTile, TeachingRow } from "./Cards";
 import { Cover } from "./Cover";
@@ -238,7 +238,7 @@ function Semences() {
                 {outcome === "success" ? `${t("seedReceipt")} ${x.receipt?.number ?? x.reference}` : outcome === "pending" ? t("seedPending") : t("seedFailed")}
               </span>
             </span>
-            <strong style={{ whiteSpace: "nowrap", opacity: outcome === "success" ? 1 : 0.55 }}>{formatAmount(x.amount, x.currencySymbol, locale)}</strong>
+            <strong style={{ whiteSpace: "nowrap", opacity: outcome === "success" ? 1 : 0.55 }}>{formatAmount(seedPaid(x), x.currencySymbol, locale)}</strong>
           </div>
         );
       })}

@@ -1005,7 +1005,14 @@
     "methodsAtFineopay": "Vous choisirez Orange Money, MTN MoMo, Moov, Wave ou votre carte sur la page de paiement sécurisée.",
     "signInFirst": "Vous devrez vous connecter pour semer : le reçu sera rangé dans « Mes semences ».",
     "redirecting": "Redirection vers le paiement…",
-    "paymentUnavailable": "Le paiement n'est pas disponible pour le moment. Réessayez dans un instant."
+    "paymentUnavailable": "Le paiement n'est pas disponible pour le moment. Réessayez dans un instant.",
+    "quoteLabel": "Détail du paiement",
+    "quoteSeed": "Semence",
+    "quoteFee": "Frais de service",
+    "quoteTotal": "Total",
+    "quoteLoading": "Calcul du total…",
+    "feeExplain": "Les frais de service couvrent le paiement mobile et le fonctionnement d'Eclesify.",
+    "feeByChurch": "Les frais sont pris en charge par l'église."
   },
   "SeedResult": {
     "checking": "Vérification en cours…",
@@ -1035,7 +1042,10 @@
     "home": "Retour à l'accueil",
     "appTitle": "Retournez dans l'application",
     "appText": "Votre paiement est en cours de vérification. Revenez dans l'application Eclesify : elle affichera votre reçu.",
-    "openApp": "Ouvrir l'application"
+    "openApp": "Ouvrir l'application",
+    "price": "Semence",
+    "serviceFee": "Frais de service",
+    "totalPaid": "Total payé"
   },
   "TeachingPage": {
     "notFound": "Message introuvable",

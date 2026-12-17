@@ -6,7 +6,7 @@ import { messageOf } from "@/lib/errors";
 import { formatAmount, formatDate } from "@/lib/format";
 import { useSession } from "@/lib/client/hooks";
 import { fetchSeed } from "@/lib/client/seeds";
-import { SEED_POLL_MAX, SEED_POLL_MS, seedOutcome, type SeedView } from "@/lib/seed";
+import { SEED_POLL_MAX, SEED_POLL_MS, seedOutcome, seedPaid, type SeedView } from "@/lib/seed";
 import { Icon } from "./Icon";
 import styles from "./SeedFlow.module.css";
 
@@ -106,8 +106,17 @@ function WebResult({ id }: { id: string }) {
 
   if (outcome === "success" && seed) {
     const r = seed.receipt;
+    const fee = r?.serviceFee ?? seed.serviceFee ?? 0;
+    const price = r?.price ?? seed.price ?? seed.amount;
+    const paid = r?.amount ?? seedPaid(seed);
     const rows: [string, string][] = [
-      [t("amount"), formatAmount(r?.amount ?? seed.amount, seed.currencySymbol, locale)],
+      ...(fee > 0
+        ? ([
+            [t("price"), formatAmount(price, seed.currencySymbol, locale)],
+            [t("serviceFee"), formatAmount(fee, seed.currencySymbol, locale)],
+            [t("totalPaid"), formatAmount(paid, seed.currencySymbol, locale)],
+          ] as [string, string][])
+        : ([[t("amount"), formatAmount(paid, seed.currencySymbol, locale)]] as [string, string][])),
       [t("church"), seed.organization.name],
       [t("for"), seed.target.title],
       [t("date"), formatDate(r?.issuedAt ?? seed.paidAt ?? seed.createdAt, locale, { hour: "2-digit", minute: "2-digit" })],

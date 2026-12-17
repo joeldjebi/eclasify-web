@@ -56,6 +56,47 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const quoteOf = (patch: Record<string, unknown> = {}) => ({
+  type: "SEED", price: 1000, serviceFee: 50, serviceFeeRate: 5, total: 1050, net: 1000, feeBearer: "PAYER",
+  currency: "XOF", currencySymbol: "FCFA", currencyDecimals: 0, ...patch,
+});
+const targetQ: SeedTarget = { ...target, branchId: "b1" };
+
+describe("SeedFlow : frais de service", () => {
+  it("PAYER : détail semence, frais, total, et bouton avec le total", async () => {
+    api.mockImplementation((path: string) => (path.startsWith("seeds/quote") ? Promise.resolve(quoteOf()) : Promise.resolve(seed())));
+    render(<SeedFlow target={targetQ} country={country} />);
+    await screen.findByText("Frais de service");
+    expect(api).toHaveBeenCalledWith("seeds/quote?branchId=b1&amount=1000&type=SEED", expect.anything());
+    expect(screen.getByText(/couvrent le paiement mobile/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Semer 1\u202f050/ })).toBeTruthy();
+  });
+
+  it("ORGANIZATION : pas de ligne de frais, total = prix, mention de l'église", async () => {
+    api.mockImplementation((path: string) =>
+      path.startsWith("seeds/quote") ? Promise.resolve(quoteOf({ feeBearer: "ORGANIZATION", total: 1000, net: 950 })) : Promise.resolve(seed()),
+    );
+    render(<SeedFlow target={targetQ} country={country} />);
+    await screen.findByText("Les frais sont pris en charge par l'église.");
+    expect(screen.queryByText("Frais de service")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Semer 1\u202f000/ })).toBeTruthy();
+  });
+
+  it("devis en échec : montant seul, paiement toujours possible", async () => {
+    api.mockImplementation((path: string) =>
+      path.startsWith("seeds/quote") ? Promise.reject(new ApiError(500, { message: "x" })) : Promise.resolve(seed()),
+    );
+    render(<SeedFlow target={targetQ} country={country} />);
+    await waitFor(() => expect(api).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText("Calcul du total…")).toBeNull());
+    expect(screen.queryByText("Frais de service")).toBeNull();
+    const btn = screen.getByRole("button", { name: /^Semer 1\u202f000/ }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(false);
+    fireEvent.click(btn);
+    await waitFor(() => expect(assign).toHaveBeenCalled());
+  });
+});
+
 describe("SeedFlow", () => {
   it("crée la semence puis redirige vers la page de paiement FineoPay", async () => {
     api.mockResolvedValue(seed());
@@ -111,6 +152,17 @@ describe("SeedResult", () => {
     await screen.findByText("Merci, votre semence est reçue");
     expect(screen.getByText("REC-202612-ABCD2345")).toBeTruthy();
     expect(api).toHaveBeenCalledWith("seeds/s1", expect.objectContaining({ auth: true }));
+  });
+
+  it("reçu avec frais : semence, frais de service, total payé", async () => {
+    api.mockResolvedValue(
+      seed({ status: "SUCCEEDED", paymentUrl: null, price: 1000, serviceFee: 50, total: 1050, feeBearer: "PAYER", paidAt: "2026-12-21T10:01:00Z",
+        receipt: { number: "REC-1", issuedAt: "2026-12-21T10:01:00Z", amount: 1050, price: 1000, serviceFee: 50, currencySymbol: "FCFA", organization: "Église Source", target: "La grâce" } }),
+    );
+    render(<SeedResult id="s1" fromApp={false} />);
+    await screen.findByText("Total payé");
+    expect(screen.getByText("Frais de service")).toBeTruthy();
+    expect(screen.getByText(/1 050 FCFA/)).toBeTruthy();
   });
 
   it("propose « Réessayer » après un échec", async () => {

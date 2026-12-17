@@ -1,6 +1,6 @@
 "use client";
 /** Semences côté navigateur : appels à l'API via le relais du BFF (liste blanche : voir lib/bff/core.ts). */
-import type { SeedTarget, SeedView } from "../seed";
+import type { SeedQuote, SeedTarget, SeedView } from "../seed";
 import { api } from "./session";
 
 export const createSeed = (target: SeedTarget, amount: number, message: string) =>
@@ -11,3 +11,7 @@ export const createSeed = (target: SeedTarget, amount: number, message: string) 
   });
 
 export const fetchSeed = (id: string, signal?: AbortSignal) => api<SeedView>(`seeds/${id}`, { auth: true, signal });
+
+/** Devis des frais de service (public) : prix, frais, total payé et qui supporte les frais. */
+export const fetchSeedQuote = (branchId: string, amount: number, signal?: AbortSignal) =>
+  api<SeedQuote>(`seeds/quote?branchId=${encodeURIComponent(branchId)}&amount=${amount}&type=SEED`, { signal });

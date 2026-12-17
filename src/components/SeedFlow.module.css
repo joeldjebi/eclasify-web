@@ -170,3 +170,8 @@
 :global(:root[data-theme="dark"]) .card {
   box-shadow: none;
 }
+
+.quote {
+  display: grid;
+  gap: 6px;
+}

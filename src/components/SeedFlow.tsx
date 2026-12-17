@@ -1,13 +1,13 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatAmount } from "@/lib/format";
 import { messageOf } from "@/lib/errors";
 import { useSession } from "@/lib/client/hooks";
-import { createSeed } from "@/lib/client/seeds";
+import { createSeed, fetchSeedQuote } from "@/lib/client/seeds";
 import type { Translate } from "@/i18n/runtime";
-import { amountBounds, amountProblem, type SeedTarget } from "@/lib/seed";
+import { amountBounds, amountProblem, type SeedQuote, type SeedTarget } from "@/lib/seed";
 import type { Country } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Icon } from "./Icon";
@@ -41,6 +41,28 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
 
   const total = custom ? Number(custom) : amount;
   const problem = amountProblem(total, country, ts as unknown as Translate, symbol, locale);
+
+  // Devis des frais de service : appelé après un court délai, jamais bloquant (s'il échoue, on montre le montant seul)
+  // `settled` : dernier montant dont le devis est revenu (réussi ou non) ; le devis ne vaut que pour son prix
+  const [settled, setSettled] = useState<{ amount: number; quote: SeedQuote | null } | null>(null);
+  const branchId = target.branchId;
+  const quotable = !problem && !!branchId;
+  useEffect(() => {
+    if (!quotable || !branchId) return;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => {
+      fetchSeedQuote(branchId, total, ctl.signal)
+        .then((q) => !ctl.signal.aborted && setSettled({ amount: total, quote: q }))
+        .catch(() => !ctl.signal.aborted && setSettled({ amount: total, quote: null }));
+    }, 350);
+    return () => {
+      clearTimeout(timer);
+      ctl.abort();
+    };
+  }, [quotable, branchId, total]);
+  const quote = quotable && settled?.amount === total && settled.quote?.price === total ? settled.quote : null;
+  const quoting = quotable && settled?.amount !== total;
+  const payTotal = quote ? quote.total : total;
 
   const submit = async () => {
     if (problem || busy) return;
@@ -112,6 +134,34 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
         </label>
       </fieldset>
 
+      {quote ? (
+        <div className={styles.quote} aria-live="polite">
+          <dl className={styles.receipt} aria-label={tr("quoteLabel")}>
+            <dt>{tr("quoteSeed")}</dt>
+            <dd>{money(quote.price)}</dd>
+            {quote.feeBearer === "PAYER" && quote.serviceFee > 0 ? (
+              <>
+                <dt>{tr("quoteFee")}</dt>
+                <dd>{money(quote.serviceFee)}</dd>
+              </>
+            ) : null}
+            <dt>
+              <strong>{tr("quoteTotal")}</strong>
+            </dt>
+            <dd>
+              <strong>{money(quote.feeBearer === "PAYER" ? quote.total : quote.price)}</strong>
+            </dd>
+          </dl>
+          <p className="muted" style={{ fontSize: 13 }}>
+            {quote.feeBearer === "PAYER" && quote.serviceFee > 0 ? tr("feeExplain") : quote.feeBearer === "ORGANIZATION" ? tr("feeByChurch") : null}
+          </p>
+        </div>
+      ) : quoting ? (
+        <p className="muted" style={{ fontSize: 13 }} aria-busy="true">
+          {tr("quoteLoading")}
+        </p>
+      ) : null}
+
       <p className="muted" style={{ fontSize: 14 }}>
         {tr("methodsAtFineopay")}
       </p>
@@ -130,7 +180,7 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
       {session.status === "guest" ? <p className="muted" style={{ fontSize: 14 }}>{tr("signInFirst")}</p> : null}
       <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || busy}>
         <Icon name="seed" size={18} />{" "}
-        {busy ? tr("redirecting") : Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(total) }) : tr("sow")}
+        {busy ? tr("redirecting") : Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(quote && quote.feeBearer === "ORGANIZATION" ? total : payTotal) }) : tr("sow")}
       </button>
       <p className={styles.secure}>
         <Icon name="lock" size={14} /> {tr("secure")}
