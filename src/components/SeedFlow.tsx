@@ -63,6 +63,9 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
   const quote = quotable && settled?.amount === total && settled.quote?.price === total ? settled.quote : null;
   const quoting = quotable && settled?.amount !== total;
   const payTotal = quote ? quote.total : total;
+  // Compte où le fidèle paie les frais de l'opérateur : aucun frais de service, au prix
+  const providerFeesByPayer = quote?.providerFeesPaidByPayer === true;
+  const churchPays = !providerFeesByPayer && quote?.feeBearer === "ORGANIZATION";
 
   const submit = async () => {
     if (problem || busy) return;
@@ -139,7 +142,7 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
           <dl className={styles.receipt} aria-label={tr("quoteLabel")}>
             <dt>{tr("quoteSeed")}</dt>
             <dd>{money(quote.price)}</dd>
-            {quote.feeBearer === "PAYER" && quote.serviceFee > 0 ? (
+            {!providerFeesByPayer && quote.feeBearer === "PAYER" && quote.serviceFee > 0 ? (
               <>
                 <dt>{tr("quoteFee")}</dt>
                 <dd>{money(quote.serviceFee)}</dd>
@@ -149,11 +152,17 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
               <strong>{tr("quoteTotal")}</strong>
             </dt>
             <dd>
-              <strong>{money(quote.feeBearer === "PAYER" ? quote.total : quote.price)}</strong>
+              <strong>{money(providerFeesByPayer ? quote.price : quote.feeBearer === "PAYER" ? quote.total : quote.price)}</strong>
             </dd>
           </dl>
           <p className="muted" style={{ fontSize: 13 }}>
-            {quote.feeBearer === "PAYER" && quote.serviceFee > 0 ? tr("feeExplain") : quote.feeBearer === "ORGANIZATION" ? tr("feeByChurch") : null}
+            {providerFeesByPayer
+              ? tr("providerFeeNote")
+              : quote.feeBearer === "PAYER" && quote.serviceFee > 0
+                ? tr("feeExplain")
+                : quote.feeBearer === "ORGANIZATION"
+                  ? tr("feeByChurch")
+                  : null}
           </p>
         </div>
       ) : quoting ? (
@@ -180,7 +189,7 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
       {session.status === "guest" ? <p className="muted" style={{ fontSize: 14 }}>{tr("signInFirst")}</p> : null}
       <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || busy}>
         <Icon name="seed" size={18} />{" "}
-        {busy ? tr("redirecting") : Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(quote && quote.feeBearer === "ORGANIZATION" ? total : payTotal) }) : tr("sow")}
+        {busy ? tr("redirecting") : Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(providerFeesByPayer ? total : churchPays ? total : payTotal) }) : tr("sow")}
       </button>
       <p className={styles.secure}>
         <Icon name="lock" size={14} /> {tr("secure")}

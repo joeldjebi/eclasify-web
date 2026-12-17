@@ -1012,7 +1012,8 @@
     "quoteTotal": "Total",
     "quoteLoading": "Working out the total…",
     "feeExplain": "The service fee covers mobile payment and the running of Eclesify.",
-    "feeByChurch": "The church covers the fees."
+    "feeByChurch": "The church covers the fees.",
+    "providerFeeNote": "Your payment provider may add a fee on the payment page."
   },
   "SeedResult": {
     "checking": "Checking…",

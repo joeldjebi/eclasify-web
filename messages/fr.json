@@ -1012,7 +1012,8 @@
     "quoteTotal": "Total",
     "quoteLoading": "Calcul du total…",
     "feeExplain": "Les frais de service couvrent le paiement mobile et le fonctionnement d'Eclesify.",
-    "feeByChurch": "Les frais sont pris en charge par l'église."
+    "feeByChurch": "Les frais sont pris en charge par l'église.",
+    "providerFeeNote": "Des frais de l'opérateur de paiement peuvent s'ajouter sur la page de paiement."
   },
   "SeedResult": {
     "checking": "Vérification en cours…",

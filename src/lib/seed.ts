@@ -82,6 +82,8 @@ export interface SeedQuote {
   total: number;
   net: number;
   feeBearer: FeeBearer;
+  /** true : le fidèle paie les frais de l'opérateur sur la page de paiement, aucun frais de service (absent : false) */
+  providerFeesPaidByPayer?: boolean;
   currency: string;
   currencySymbol: string;
   currencyDecimals: number;

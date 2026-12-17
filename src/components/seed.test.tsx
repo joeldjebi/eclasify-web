@@ -82,6 +82,25 @@ describe("SeedFlow : frais de service", () => {
     expect(screen.getByRole("button", { name: /^Semer 1\u202f000/ })).toBeTruthy();
   });
 
+  it("frais payés par le fidèle : pas de ligne de frais, bouton au prix, mention de l'opérateur", async () => {
+    api.mockImplementation((path: string) =>
+      path.startsWith("seeds/quote")
+        ? Promise.resolve(quoteOf({ serviceFee: 0, serviceFeeRate: 0, total: 1000, providerFeesPaidByPayer: true }))
+        : Promise.resolve(seed()),
+    );
+    render(<SeedFlow target={targetQ} country={country} />);
+    await screen.findByText("Des frais de l'opérateur de paiement peuvent s'ajouter sur la page de paiement.");
+    expect(screen.queryByText("Frais de service")).toBeNull();
+    expect(screen.getByRole("button", { name: /^Semer 1\u202f000/ })).toBeTruthy();
+  });
+
+  it("mention absente quand les frais de service sont actifs ou que le champ manque", async () => {
+    api.mockImplementation((path: string) => (path.startsWith("seeds/quote") ? Promise.resolve(quoteOf()) : Promise.resolve(seed())));
+    render(<SeedFlow target={targetQ} country={country} />);
+    await screen.findByText("Frais de service");
+    expect(screen.queryByText(/frais de l'opérateur de paiement/)).toBeNull();
+  });
+
   it("devis en échec : montant seul, paiement toujours possible", async () => {
     api.mockImplementation((path: string) =>
       path.startsWith("seeds/quote") ? Promise.reject(new ApiError(500, { message: "x" })) : Promise.resolve(seed()),
