@@ -15,6 +15,7 @@ import { ChurchTile, PreacherTile, TeachingRow } from "./Cards";
 import { Cover } from "./Cover";
 import { EmptyState } from "./EmptyState";
 import { Icon } from "./Icon";
+import { MyOrders } from "./MyOrders";
 import { Grid } from "./Shelf";
 import styles from "./Page.module.css";
 
@@ -24,6 +25,7 @@ const TABS = [
   ["favoris", "favorites"],
   ["abonnements", "following"],
   ["semences", "seeds"],
+  ["achats", "purchases"],
 ] as const;
 
 function LoginPrompt({ text }: { text: string }) {
@@ -246,6 +248,11 @@ function Semences() {
   );
 }
 
+function Achats() {
+  const t = useTranslations("Library");
+  return <MyOrders signIn={<LoginPrompt text={t("ordersSignIn")} />} />;
+}
+
 export function Library() {
   const t = useTranslations("Nav");
   const params = useSearchParams();
@@ -269,7 +276,7 @@ export function Library() {
         ))}
       </div>
       <div role="tabpanel" style={{ marginTop: 12 }}>
-        {tab === "recents" ? <Recents /> : tab === "favoris" ? <Favoris /> : tab === "abonnements" ? <Abonnements /> : <Semences />}
+        {tab === "recents" ? <Recents /> : tab === "favoris" ? <Favoris /> : tab === "abonnements" ? <Abonnements /> : tab === "achats" ? <Achats /> : <Semences />}
       </div>
     </div>
   );

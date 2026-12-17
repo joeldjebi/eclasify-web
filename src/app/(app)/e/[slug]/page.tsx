@@ -9,6 +9,7 @@ import { PlayButton } from "@/components/PlayButton";
 import { ProfileFollow } from "@/components/ProfileFollow";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Grid } from "@/components/Shelf";
+import { ChurchShop } from "@/components/ChurchShop";
 import { ChurchLiveBadge, ChurchLives } from "@/components/live/ChurchLives";
 import { PrayerWallFeed } from "@/components/prayer/PrayerWall";
 import { LiveAlertButton } from "@/components/live/LiveAlertButton";
@@ -16,7 +17,7 @@ import styles from "@/components/Page.module.css";
 import liveStyles from "@/components/live/Live.module.css";
 import { dailyShuffle } from "@/lib/impact";
 import { subSeed } from "@/lib/visit-seed";
-import { getOrganization, getOrganizationLives, getTeachings, visitSeed } from "@/lib/api-server";
+import { getOrganization, getOrganizationLives, getShopProducts, getTeachings, visitSeed } from "@/lib/api-server";
 import { truncate } from "@/lib/format";
 import { safeExternalUrl, tiktokProfileUrl, visibleLives } from "@/lib/lives";
 
@@ -47,7 +48,7 @@ export default async function ChurchPage({ params }: Props) {
   const tr = await getTranslations("ChurchPage");
   // Messages et séries de l'église : ordre aléatoire de la visite (les séries sont mélangées ici, la fiche reste en cache)
   const seed = await visitSeed();
-  const [teachings, livesRes] = await Promise.all([getTeachings({ organizationId: o.id, limit: 48, seed }), getOrganizationLives(o.id)]);
+  const [teachings, livesRes, shop] = await Promise.all([getTeachings({ organizationId: o.id, limit: 48, seed }), getOrganizationLives(o.id), getShopProducts(o.slug, { limit: 12 })]);
   const series = dailyShuffle(o.series, subSeed(seed, "series"));
   const lives = livesRes?.items ?? [];
   const hasLives = visibleLives(lives, new Date(), Number.POSITIVE_INFINITY).length > 0;
@@ -96,6 +97,7 @@ export default async function ChurchPage({ params }: Props) {
         {hasLives ? <a href="#lives" className="chip">{tr("lives")}</a> : null}
         {items.length > 0 ? <a href="#messages" className="chip">{tr("messages")}</a> : null}
         {series.length > 0 ? <a href="#series" className="chip">{tr("series")}</a> : null}
+        {shop && shop.total > 0 ? <a href="#boutique" className="chip">{tr("shop")}</a> : null}
         {o.preachers.length > 0 ? <a href="#pasteurs" className="chip">{tr("pastors")}</a> : null}
         <a href="#mur-de-priere" className="chip">{tr("prayerWall")}</a>
         <a href="#a-propos" className="chip">{tr("about")}</a>
@@ -126,6 +128,15 @@ export default async function ChurchPage({ params }: Props) {
               <SeriesTile key={s.id} series={s} subtitle={o.name} />
             ))}
           </Grid>
+        </section>
+      ) : null}
+
+      {shop && shop.total > 0 ? (
+        <section id="boutique" className="section" aria-labelledby="b-t">
+          <h2 id="b-t" className="section-title" style={{ marginBottom: 14 }}>
+            {tr("shop")}
+          </h2>
+          <ChurchShop slug={o.slug} initial={shop} />
         </section>
       ) : null}
 

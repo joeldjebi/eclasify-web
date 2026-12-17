@@ -63,6 +63,27 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("POST", "payments/fineopay/callback")).toBe(false);
     expect(isProxyAllowed("GET", "organizations/abc/seeds")).toBe(false);
   });
+  it("autorise la boutique du fidèle (lecture, commande, suivi, mes achats), rien d'autre", () => {
+    const id = "3f2c9a1e-0000-4000-8000-000000000001";
+    expect(isProxyAllowed("GET", "shop/organizations/eglise-source/products")).toBe(true);
+    expect(isProxyAllowed("GET", `shop/products/${id}`)).toBe(true);
+    expect(isProxyAllowed("GET", `shop/teachings/${id}/products`)).toBe(true);
+    expect(isProxyAllowed("GET", `shop/series/${id}/products`)).toBe(true);
+    expect(isProxyAllowed("GET", "shop/quote")).toBe(true);
+    expect(isProxyAllowed("POST", "shop/orders")).toBe(true);
+    expect(isProxyAllowed("GET", `shop/orders/${id}`)).toBe(true);
+    expect(isProxyAllowed("GET", "me/shop/orders")).toBe(true);
+    // pas de création ni de modification de produit, pas de commandes d'un ministère, pas de retrait ni d'administration
+    expect(isProxyAllowed("POST", `shop/products/${id}`)).toBe(false);
+    expect(isProxyAllowed("DELETE", `shop/orders/${id}`)).toBe(false);
+    expect(isProxyAllowed("GET", "shop/orders")).toBe(false);
+    expect(isProxyAllowed("POST", "shop/quote")).toBe(false);
+    expect(isProxyAllowed("POST", "me/shop/orders")).toBe(false);
+    expect(isProxyAllowed("GET", `organizations/${id}/shop/orders`)).toBe(false);
+    expect(isProxyAllowed("POST", `organizations/${id}/shop/orders/pickup`)).toBe(false);
+    expect(isProxyAllowed("GET", "admin/shop/orders")).toBe(false);
+    expect(isProxyAllowed("GET", "shop/products/../admin")).toBe(false);
+  });
   it("autorise la lecture des lives (et rien d'autre)", () => {
     expect(isProxyAllowed("GET", "lives")).toBe(true);
     expect(isProxyAllowed("GET", "lives/3f2c9a1e-0000-4000-8000-000000000001")).toBe(true);

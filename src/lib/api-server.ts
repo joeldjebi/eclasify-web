@@ -14,6 +14,7 @@ import { serverApiBase } from "./bff/core";
 import type { LivePublic } from "./lives";
 import { dailyShuffle, nonEmptyNeeds, type ImpactSummary, type Need, type TestimonyPage } from "./impact";
 import { isShortTeaching } from "./rows";
+import type { ShopProduct, ShopProductCard, ShopProductPage } from "./shop";
 import { newVisitSeed, isVisitSeed, VISIT_HEADER } from "./visit-seed";
 import type {
   CommentsPage,
@@ -145,6 +146,13 @@ export const getOrganizations = (p: Record<string, string | number | undefined> 
 
 export const getOrganization = (slug: string) =>
   serverGet<OrganizationDetail>(`catalog/organizations/${encodeURIComponent(slug)}`);
+
+/** Boutique publique : produits d'un ministère (cartes), fiche d'un produit, produits liés à un message. */
+export const getShopProducts = (slug: string, p: Record<string, string | number | undefined> = {}) =>
+  serverGet<ShopProductPage>(`shop/organizations/${encodeURIComponent(slug)}/products${qs(p)}`, 60);
+export const getShopProduct = (id: string) => serverGet<ShopProduct>(`shop/products/${encodeURIComponent(id)}`, 60);
+export const getTeachingProducts = (id: string) =>
+  serverGet<{ items: ShopProductCard[] }>(`shop/teachings/${encodeURIComponent(id)}/products`, 60);
 
 export const getSeries = (id: string) => serverGet<SeriesDetail>(`catalog/series/${encodeURIComponent(id)}`);
 

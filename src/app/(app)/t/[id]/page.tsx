@@ -4,9 +4,10 @@ import { getTranslations } from "next-intl/server";
 import { CompactCard } from "@/components/feed/VideoCard";
 import { Comments } from "@/components/Comments";
 import { ImpactProvider, ImpactSection } from "@/components/impact/Impact";
+import { TeachingBookCard } from "@/components/TeachingBookCard";
 import { TeachingView } from "@/components/TeachingView";
 import styles from "@/components/Page.module.css";
-import { getComments, getImpact, getPreacher, getSeries, getTeaching, getTeachings, getTestimonies, isUuid } from "@/lib/api-server";
+import { getComments, getImpact, getPreacher, getSeries, getTeaching, getTeachingProducts, getTeachings, getTestimonies, isUuid } from "@/lib/api-server";
 import { SITE_URL } from "@/lib/config";
 import { truncate } from "@/lib/format";
 import type { Teaching } from "@/lib/types";
@@ -51,7 +52,7 @@ export default async function TeachingPage({ params }: Props) {
   if (!t) notFound();
   const tr = await getTranslations("TeachingPage");
 
-  const [series, comments, byPreacher, preacher, discover, impact, testimonies] = await Promise.all([
+  const [series, comments, byPreacher, preacher, discover, impact, testimonies, books] = await Promise.all([
     t.series ? getSeries(t.series.id) : Promise.resolve(null),
     t.commentsEnabled ? getComments(t.id) : Promise.resolve(null),
     t.preacher ? getTeachings({ preacherId: t.preacher.id, limit: 12 }) : getTeachings({ organizationId: t.branch.organization.id, limit: 12 }),
@@ -60,6 +61,8 @@ export default async function TeachingPage({ params }: Props) {
     // « Ce message m'a aidé » : résumé public et témoignages publiés (relus par l'église)
     getImpact(t.id),
     getTestimonies(t.id),
+    // « Le livre de ce message » : produits de la boutique liés à ce message
+    getTeachingProducts(t.id),
   ]);
 
   // « À suivre » : épisodes suivants de la série, sinon autres messages du pasteur
@@ -95,6 +98,7 @@ export default async function TeachingPage({ params }: Props) {
       <ImpactProvider teachingId={t.id} initial={{ helpedCount: impact?.helpedCount ?? t.helpedCount ?? 0, reasons: impact?.reasons ?? {}, mine: null }}>
         <div className={styles.watchMain}>
           <TeachingView teaching={t} upNext={upNext} followerCount={preacher?.followerCount ?? null} />
+          <TeachingBookCard products={books?.items ?? []} />
           <ImpactSection initial={testimonies} now={new Date().toISOString()} />
           <div className={styles.watchComments}>
             <Comments teachingId={t.id} initial={comments} enabled={t.commentsEnabled} />
