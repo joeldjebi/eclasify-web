@@ -138,3 +138,22 @@ describe("étape 3 : liste blanche, taille et validations", () => {
     expect(offeringOutcome("PENDING")).toBe("pending");
   });
 });
+
+describe("programme et historique : liste blanche et heure locale", () => {
+  it("routes prayer-log et notifications", async () => {
+    const { isProxyAllowed } = await import("../bff/core");
+    expect(isProxyAllowed("GET", "me/prayer-requests/abc/prayer-log")).toBe(true);
+    expect(isProxyAllowed("PATCH", "me/prayer-requests/abc/notifications")).toBe(true);
+    expect(isProxyAllowed("POST", "me/prayer-requests/abc/prayer-log")).toBe(false);
+    expect(isProxyAllowed("GET", "me/prayer-requests/abc/notifications")).toBe(false);
+  });
+
+  it("describeNextSlot : aujourd'hui, demain, date", async () => {
+    const { describeNextSlot } = await import("../prayer");
+    const now = new Date(2026, 11, 18, 12, 0);
+    expect(describeNextSlot(new Date(2026, 11, 18, 21, 0).toISOString(), now)).toMatchObject({ kind: "today", time: "21:00" });
+    expect(describeNextSlot(new Date(2026, 11, 19, 6, 0).toISOString(), now)).toMatchObject({ kind: "tomorrow", time: "06:00" });
+    expect(describeNextSlot(new Date(2027, 0, 3, 21, 0).toISOString(), now)?.kind).toBe("date");
+    expect(describeNextSlot("n'importe quoi", now)).toBeNull();
+  });
+});

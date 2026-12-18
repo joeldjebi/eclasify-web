@@ -10,6 +10,7 @@ import { toast } from "@/lib/client/toast";
 import type { MyPrayer } from "@/lib/prayer";
 import { EmptyState } from "../EmptyState";
 import { IntercessorsOfRequest } from "./IntercessorsOfRequest";
+import { NotifyToggle } from "./NotifyToggle";
 import { TestimonyBlock } from "./TestimonyBlock";
 import { TestimonyDialog } from "./TestimonyDialog";
 import styles from "./Prayer.module.css";
@@ -63,6 +64,7 @@ function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange:
         {r.contactMe && r.contactChannel ? <span className={styles.note}>· {t("contact", { channel: t(r.contactChannel === "CALL" ? "call" : "whatsapp") })}</span> : null}
       </div>
       {r.status === "ANSWERED" ? <TestimonyBlock r={r} onChange={onChange} /> : null}
+      {r.toIntercessors && r.status !== "ANSWERED" && r.status !== "CLOSED" ? <NotifyToggle r={r} onChange={onChange} /> : null}
       {r.toIntercessors ? <IntercessorsOfRequest requestId={r.id} items={r.intercessors ?? []} needsTestimony={r.status === "ANSWERED" && !r.testimony} /> : null}
       {wall && wallStatus ? (
         <p className={styles.note}>

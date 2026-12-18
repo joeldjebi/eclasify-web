@@ -170,8 +170,8 @@ describe("« Ils prient pour vous »", () => {
     const section = screen.getByRole("region", { name: "Ils prient pour vous" });
     expect(within(section).getByText("Awa Koné")).toBeTruthy();
     expect(within(section).getByText("AK")).toBeTruthy();
-    expect(within(section).getByText("Chaque jour pendant 7 jours à 05:00 et 21:00 (heure d’Abidjan)")).toBeTruthy();
-    expect(within(section).getByText("Une fois, à 20:00 (heure d’Abidjan)")).toBeTruthy();
+    expect(within(section).getByText(/^Chaque jour pendant 7 jours à 05:00 et 21:00( \(heure d’Abidjan\))?$/)).toBeTruthy();
+    expect(within(section).getByText(/^Une fois, à 20:00( \(heure d’Abidjan\))?$/)).toBeTruthy();
     expect(within(section).getByText("Son mot : « Je prie avec vous »")).toBeTruthy();
     expect(within(section).getByText(/2 prières pointées/)).toBeTruthy();
     expect(within(section).getAllByText("Prie en ce moment")).toHaveLength(2);
@@ -562,5 +562,99 @@ describe("étape 2 : témoignage d'exaucement", () => {
     expect(await screen.findByText("Témoignage du fidèle")).toBeTruthy();
     expect(screen.getByText("Dieu a guéri ma mère")).toBeTruthy();
     expect(screen.getByText("Merci pour vos prières")).toBeTruthy();
+  });
+});
+
+describe("programme, historique et notifications", () => {
+  const at = (days: number, h: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    d.setHours(h, 0, 0, 0);
+    return d.toISOString();
+  };
+  const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  it("programme : prochaine prière aujourd'hui / demain / à une date, en heure locale", async () => {
+    const r = mine({ committedCount: 3, maxIntercessors: 3 });
+    r.intercessors = [
+      { ...r.intercessors[0], id: "a", displayName: "Awa", nextSlotAt: at(0, 21) },
+      { ...r.intercessors[0], id: "b", displayName: "Bakary", nextSlotAt: at(1, 6) },
+      { ...r.intercessors[0], id: "c", displayName: "Cyrille", nextSlotAt: at(5, 21) },
+    ];
+    api.mockResolvedValue({ items: [r], nextCursor: null });
+    render(<MyPrayers />);
+    expect(await screen.findByText("Prochaine prière : aujourd’hui à 21:00")).toBeTruthy();
+    expect(screen.getByText("Prochaine prière : demain à 06:00")).toBeTruthy();
+    expect(screen.getByText(/Prochaine prière : le .+ à 21:00/)).toBeTruthy();
+  });
+
+  it("programme : le fuseau n'est mentionné que s'il diffère de celui du navigateur ; pas de prochaine prière pour un intercesseur arrêté", async () => {
+    const r = mine();
+    r.intercessors = [
+      { ...r.intercessors[0], id: "a", timezone: localTz, nextSlotAt: at(0, 21) },
+      { ...r.intercessors[0], id: "b", displayName: "Paul", timezone: "Pacific/Kiritimati", status: "COMPLETED", nextSlotAt: at(1, 6) },
+    ];
+    api.mockResolvedValue({ items: [r], nextCursor: null });
+    render(<MyPrayers />);
+    await screen.findByText("Awa Koné");
+    expect(screen.getAllByText(/Chaque jour pendant 7 jours à 05:00 et 21:00$/)).toHaveLength(1);
+    expect(screen.getByText(/05:00 et 21:00 \(heure de Kiritimati\)/)).toBeTruthy();
+    expect(screen.getAllByText(/Prochaine prière/)).toHaveLength(1);
+  });
+
+  it("historique : chargé à l'ouverture, lignes lisibles, « Voir plus » avec nextBefore", async () => {
+    const who = { id: "i1", displayName: "Dje-Bi", photoUrl: null };
+    api
+      .mockResolvedValueOnce({ items: [mine()], nextCursor: null })
+      .mockResolvedValueOnce({
+        items: [
+          { id: "e1", type: "PRAYED", at: "2026-12-18T21:04:00", intercessor: who, slot: { localDate: "2026-12-18", time: "21:00" }, endReason: null },
+          { id: "e2", type: "COMMITTED", at: "2026-12-17T10:00:00", intercessor: who, slot: null, endReason: null },
+        ],
+        nextBefore: "2026-12-17T10:00:00Z",
+      })
+      .mockResolvedValueOnce({ items: [{ id: "e3", type: "ENDED", at: "2026-12-30T10:00:00", intercessor: who, slot: null, endReason: "ANSWERED" }], nextBefore: null });
+    render(<MyPrayers />);
+    fireEvent.click(await screen.findByRole("button", { name: "Historique des prières" }));
+    expect(await screen.findByText(/Dje-Bi a prié · 18 .+ à 21:04 \(créneau de 21:00\)/)).toBeTruthy();
+    expect(screen.getByText(/Dje-Bi a commencé à porter ce sujet/)).toBeTruthy();
+    expect(api.mock.calls[1][0]).toBe("me/prayer-requests/r1/prayer-log?limit=20");
+    fireEvent.click(screen.getByRole("button", { name: "Voir plus" }));
+    expect(await screen.findByText(/Dje-Bi a arrêté de porter ce sujet · .+ · Sujet exaucé/)).toBeTruthy();
+    expect(api.mock.calls[2][0]).toBe("me/prayer-requests/r1/prayer-log?limit=20&before=2026-12-17T10%3A00%3A00Z");
+    expect(screen.queryByRole("button", { name: "Voir plus" })).toBeNull();
+  });
+
+  it("historique : état vide et erreur avec nouvel essai", async () => {
+    api.mockResolvedValueOnce({ items: [mine()], nextCursor: null }).mockRejectedValueOnce(new Error("x")).mockResolvedValueOnce({ items: [], nextBefore: null });
+    render(<MyPrayers />);
+    fireEvent.click(await screen.findByRole("button", { name: "Historique des prières" }));
+    expect(await screen.findByText(/L’historique n’a pas pu se charger/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByText(/Aucune prière pour le moment/)).toBeTruthy();
+  });
+
+  it("interrupteur : mise à jour optimiste, puis retour arrière avec message si l'API échoue", async () => {
+    api
+      .mockResolvedValueOnce({ items: [mine({ notifyOnPrayer: true })], nextCursor: null })
+      .mockResolvedValueOnce(mine({ notifyOnPrayer: false }))
+      .mockRejectedValueOnce(new ApiError(500, {}));
+    render(<MyPrayers />);
+    const sw = (await screen.findByRole("switch", { name: /Me notifier à chaque prière/ })) as HTMLInputElement;
+    expect(sw.checked).toBe(true);
+    fireEvent.click(sw);
+    expect(sw.checked).toBe(false);
+    await waitFor(() => expect(api).toHaveBeenLastCalledWith("me/prayer-requests/r1/notifications", expect.objectContaining({ method: "PATCH", body: { notifyOnPrayer: false } })));
+    await waitFor(() => expect(sw.disabled).toBe(false));
+    fireEvent.click(sw);
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    await waitFor(() => expect(sw.checked).toBe(false)); // revenu à l'état précédent (faux)
+  });
+
+  it("interrupteur : absent pour une demande exaucée ou sans intercesseurs", async () => {
+    api.mockResolvedValue({ items: [mine({ status: "ANSWERED" }), mine({ id: "r2", toIntercessors: false, intercessors: [] })], nextCursor: null });
+    render(<MyPrayers />);
+    await screen.findAllByText("Priez pour ma mère");
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });

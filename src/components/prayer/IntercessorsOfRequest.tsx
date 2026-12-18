@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { messageOf } from "@/lib/errors";
+import { describeNextSlot } from "@/lib/prayer";
 import { formatAmount, formatDate, formatRelative, initials } from "@/lib/format";
 import { REASON_MAX, REASON_MIN } from "@/lib/intercession";
 import { reportIntercessor } from "@/lib/client/intercession";
@@ -11,12 +12,23 @@ import { fetchMyPrayer } from "@/lib/client/prayer";
 import { toast } from "@/lib/client/toast";
 import type { Attendance, PrayerIntercessor } from "@/lib/prayer";
 import { useSlotText } from "../intercession/useSlotText";
+import { PrayerHistory } from "./PrayerHistory";
 import styles from "./Prayer.module.css";
+
+/** « Prochaine prière : aujourd'hui à 21:00 », en heure du navigateur. */
+function NextSlot({ iso }: { iso: string }) {
+  const t = useTranslations("Prayer.mine.intercessors.next");
+  const locale = useLocale() === "en" ? "en" : "fr";
+  const [now] = useState(() => new Date());
+  const n = describeNextSlot(iso, now);
+  if (!n) return null;
+  return <p className={styles.progress}>{t(n.kind, { time: n.time, date: formatDate(n.date, locale, { year: undefined, month: "short" }) })}</p>;
+}
 
 function Row({ i, requestId }: { i: PrayerIntercessor; requestId: string }) {
   const t = useTranslations("Prayer.mine.intercessors");
   const locale = useLocale() === "en" ? "en" : "fr";
-  const slotText = useSlotText();
+  const slotText = useSlotText(true);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -76,6 +88,7 @@ function Row({ i, requestId }: { i: PrayerIntercessor; requestId: string }) {
         </div>
         {i.organizationName ? <span className={styles.note}>{t("church", { church: i.organizationName })}</span> : null}
         <p className={styles.progress}>{slotText({ mode: i.mode, days: i.days, times: i.times, timezone: i.timezone })}</p>
+        {i.status === "ACTIVE" && !i.inactive && i.nextSlotAt ? <NextSlot iso={i.nextSlotAt} /> : null}
         {i.note ? <p className={styles.quote}>{t("note", { note: i.note })}</p> : null}
         {att && att.plannedSlots > 0 ? (
           <p className={styles.note}>{t("attendance", { prayed: att.prayedSlots, planned: att.plannedSlots, rate: att.rate ?? "none", missed: att.missedSlots })}</p>
@@ -170,6 +183,7 @@ export function IntercessorsOfRequest({ items, requestId, needsTestimony = false
           ))}
         </ul>
       )}
+      {items.length > 0 ? <PrayerHistory requestId={requestId} /> : null}
     </section>
   );
 }

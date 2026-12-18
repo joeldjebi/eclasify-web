@@ -1568,7 +1568,31 @@
         "profile": "Voir la page de {name}",
         "offer": "Faire une offrande",
         "offeredTotal": "Déjà donné : {amount}",
-        "needsTestimony": "Écrivez votre témoignage pour pouvoir faire une offrande (c’est un remerciement libre, jamais une obligation)."
+        "needsTestimony": "Écrivez votre témoignage pour pouvoir faire une offrande (c’est un remerciement libre, jamais une obligation).",
+        "next": {
+          "today": "Prochaine prière : aujourd’hui à {time}",
+          "tomorrow": "Prochaine prière : demain à {time}",
+          "date": "Prochaine prière : le {date} à {time}"
+        },
+        "log": {
+          "title": "Historique des prières",
+          "loading": "Chargement…",
+          "empty": "Aucune prière pour le moment. Vous verrez ici chaque prière des intercesseurs.",
+          "error": "L’historique n’a pas pu se charger.",
+          "retry": "Réessayer",
+          "more": "Voir plus",
+          "when": "{date} à {time}",
+          "PRAYED": "{name} a prié · {when} (créneau de {slot})",
+          "PRAYED_NOSLOT": "{name} a prié · {when}",
+          "COMMITTED": "{name} a commencé à porter ce sujet · {when}",
+          "ENDED": "{name} a arrêté de porter ce sujet · {when}",
+          "ENDED_REASON": "{name} a arrêté de porter ce sujet · {when} · {reason}"
+        },
+        "notify": {
+          "label": "Me notifier à chaque prière",
+          "hint": "Vous recevez une notification chaque fois qu’un intercesseur prie pour vous.",
+          "error": "Le réglage n’a pas pu être enregistré."
+        }
       },
       "intercessorsCount": "{count}/{max} intercesseurs",
       "deletedBlocked": "Demande supprimée. Vous pourrez envoyer une nouvelle demande le {date}.",
@@ -1842,7 +1866,9 @@
     "slot": {
       "once": "Une fois, à {times} ({zone})",
       "daily": "Chaque jour pendant {days, plural, one {# jour} other {# jours}} à {times} ({zone})",
-      "zoneVowel": "{vowel, select, yes {heure d’{city}} other {heure de {city}}}"
+      "zoneVowel": "{vowel, select, yes {heure d’{city}} other {heure de {city}}}",
+      "onceLocal": "Une fois, à {times}",
+      "dailyLocal": "Chaque jour pendant {days, plural, one {# jour} other {# jours}} à {times}"
     },
     "commitments": {
       "active": "En cours",

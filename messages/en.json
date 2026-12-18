@@ -1568,7 +1568,31 @@
         "profile": "View {name}’s page",
         "offer": "Make an offering",
         "offeredTotal": "Already given: {amount}",
-        "needsTestimony": "Write your testimony to be able to make an offering (it is a free thank-you, never an obligation)."
+        "needsTestimony": "Write your testimony to be able to make an offering (it is a free thank-you, never an obligation).",
+        "next": {
+          "today": "Next prayer: today at {time}",
+          "tomorrow": "Next prayer: tomorrow at {time}",
+          "date": "Next prayer: {date} at {time}"
+        },
+        "log": {
+          "title": "Prayer history",
+          "loading": "Loading…",
+          "empty": "No prayer yet. You will see each prayer of the intercessors here.",
+          "error": "The history could not load.",
+          "retry": "Try again",
+          "more": "Show more",
+          "when": "{date} at {time}",
+          "PRAYED": "{name} prayed · {when} (slot of {slot})",
+          "PRAYED_NOSLOT": "{name} prayed · {when}",
+          "COMMITTED": "{name} committed to pray · {when}",
+          "ENDED": "{name} stopped carrying this subject · {when}",
+          "ENDED_REASON": "{name} stopped carrying this subject · {when} · {reason}"
+        },
+        "notify": {
+          "label": "Notify me at each prayer",
+          "hint": "You receive a notification each time an intercessor prays for you.",
+          "error": "The setting could not be saved."
+        }
       },
       "intercessorsCount": "{count}/{max} intercessors",
       "deletedBlocked": "Request deleted. You will be able to send a new request on {date}.",
@@ -1842,7 +1866,9 @@
     "slot": {
       "once": "Once, at {times} ({zone})",
       "daily": "Every day for {days, plural, one {# day} other {# days}} at {times} ({zone})",
-      "zoneVowel": "{city} time"
+      "zoneVowel": "{city} time",
+      "onceLocal": "Once, at {times}",
+      "dailyLocal": "Every day for {days, plural, one {# day} other {# days}} at {times}"
     },
     "commitments": {
       "active": "Ongoing",

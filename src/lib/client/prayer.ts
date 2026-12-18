@@ -1,6 +1,6 @@
 "use client";
 /** Prière côté navigateur : appels à l'API via le relais du BFF (liste blanche : voir lib/bff/core.ts). */
-import type { MyPrayer, Paged, PrayerChurch, PrayerCreated, PrayerTestimony, WallPost } from "../prayer";
+import type { MyPrayer, Paged, PrayerChurch, PrayerCreated, PrayerLogPage, PrayerTestimony, WallPost } from "../prayer";
 import { prayerPayload, testimonyPayload, type PrayerForm, type TestimonyForm } from "../prayer";
 import { api } from "./session";
 
@@ -15,6 +15,10 @@ export const markPrayerAnswered = (id: string, testimony?: TestimonyForm) =>
   api<MyPrayer>(`me/prayer-requests/${id}/answered`, { method: "POST", body: testimony ? { testimony: testimonyPayload(testimony) } : {}, auth: true });
 export const writeTestimony = (id: string, f: TestimonyForm, existing: boolean) =>
   api<PrayerTestimony>(`me/prayer-requests/${id}/testimony`, { method: existing ? "PATCH" : "POST", body: testimonyPayload(f), auth: true });
+export const fetchPrayerLog = (id: string, before: string | null) =>
+  api<PrayerLogPage>(`me/prayer-requests/${id}/prayer-log?${new URLSearchParams({ limit: "20", ...(before ? { before } : {}) }).toString()}`, { auth: true });
+export const setPrayerNotifications = (id: string, notifyOnPrayer: boolean) =>
+  api<MyPrayer>(`me/prayer-requests/${id}/notifications`, { method: "PATCH", body: { notifyOnPrayer }, auth: true });
 export const deleteTestimony = (id: string) => api<{ deleted: true }>(`me/prayer-requests/${id}/testimony`, { method: "DELETE", auth: true });
 export const reportTestimony = (id: string) => api<{ reported: true }>(`prayer-testimonies/${id}/report`, { method: "POST", body: {}, auth: true });
 export const closePrayer = (id: string) => api<MyPrayer>(`me/prayer-requests/${id}/close`, { method: "POST", body: {}, auth: true });

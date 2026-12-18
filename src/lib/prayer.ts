@@ -35,6 +35,8 @@ export interface PrayerIntercessor {
   inactive: boolean;
   endReason?: EndReason | null;
   attendance?: Attendance;
+  /** Prochain créneau (ISO UTC), nul si plus aucun */
+  nextSlotAt?: string | null;
   /** Offrande possible : demande exaucée avec témoignage, intercesseur validé */
   canOffer?: boolean;
   /** Total des offrandes réussies de cette demande à cet intercesseur */
@@ -130,6 +132,8 @@ export interface MyPrayer {
   id: string;
   organization: PrayerChurch | null;
   toIntercessors: boolean;
+  /** Notification à chaque prière des intercesseurs (défaut : oui) */
+  notifyOnPrayer?: boolean;
   testimony?: PrayerTestimony | null;
   committedCount?: number;
   maxIntercessors?: number;
@@ -287,3 +291,40 @@ export function prayerPayload(form: PrayerForm) {
 
 /** Lien d'appel : seulement des chiffres et un « + » initial. */
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
+
+// ── Programme et historique des prières ────────────────────────────────────────────────────────
+
+export interface PrayerLogItem {
+  id: string;
+  type: "COMMITTED" | "PRAYED" | "ENDED";
+  at: string;
+  intercessor: { id: string; displayName: string; photoUrl: string | null };
+  slot: { localDate: string; time: string } | null;
+  endReason: string | null;
+}
+
+export interface PrayerLogPage {
+  items: PrayerLogItem[];
+  nextBefore: string | null;
+}
+
+/** Vrai si le fuseau de l'intercesseur n'est pas celui du navigateur (la mention « heure d'Abidjan » devient utile). */
+export function zoneDiffers(timezone: string): boolean {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone !== timezone;
+  } catch {
+    return true;
+  }
+}
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+
+/** Prochain créneau en heure du navigateur : aujourd'hui, demain ou une date (`time` en « HH:mm » local). */
+export function describeNextSlot(iso: string, now: Date = new Date()): { kind: "today" | "tomorrow" | "date"; time: string; date: Date } | null {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const kind = dayKey(d) === dayKey(now) ? "today" : dayKey(d) === dayKey(tomorrow) ? "tomorrow" : "date";
+  return { kind, time, date: d };
+}

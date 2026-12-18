@@ -163,6 +163,8 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^me\/prayer-requests\/[\w-]+$/, methods: ["GET", "DELETE"] },
   { re: /^me\/prayer-requests\/[\w-]+\/(answered|close)$/, methods: ["POST"] },
   // Témoignage d'exaucement (facultatif, publiable sur la page des intercesseurs après validation)
+  { re: /^me\/prayer-requests\/[\w-]+\/prayer-log$/, methods: ["GET"] },
+  { re: /^me\/prayer-requests\/[\w-]+\/notifications$/, methods: ["PATCH"] },
   { re: /^me\/prayer-requests\/[\w-]+\/testimony$/, methods: ["POST", "PATCH", "DELETE"] },
   // Offrandes directes aux intercesseurs, portefeuille, identité (multipart : selfie) et retraits
   { re: /^me\/prayer-requests\/[\w-]+\/offering-quote$/, methods: ["GET"] },
