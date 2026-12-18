@@ -55,7 +55,8 @@
     "wrongCode": "That code doesn't match or has expired. Check it or ask for a new one.",
     "noSession": "You're not signed in.",
     "sessionEnded": "Your session has ended. Please sign in again.",
-    "unstable": "Your connection is unstable. We'll try again shortly."
+    "unstable": "Your connection is unstable. We'll try again shortly.",
+    "tooLarge": "This file is too large."
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -1204,7 +1205,8 @@
     "signedOut": "You're signed out. See you soon!",
     "signOut": "Sign out",
     "prayers": "My prayer requests",
-    "intercession": "Intercessor space"
+    "intercession": "Intercessor space",
+    "offerings": "My offerings"
   },
   "Theme": {
     "toLight": "Switch to light appearance",
@@ -1372,7 +1374,8 @@
     "nav": {
       "heading": "Prayer",
       "ask": "Request prayer",
-      "wall": "Prayer wall"
+      "wall": "Prayer wall",
+      "intercessors": "Intercessors"
     },
     "form": {
       "metaTitle": "Request prayer",
@@ -1561,12 +1564,57 @@
           "EXPIRED": "Finished",
           "WITHDRAWN": "Withdrew",
           "SUSPENDED": "Inactive"
-        }
+        },
+        "profile": "View {name}’s page",
+        "offer": "Make an offering",
+        "offeredTotal": "Already given: {amount}",
+        "needsTestimony": "Write your testimony to be able to make an offering (it is a free thank-you, never an obligation)."
       },
       "intercessorsCount": "{count}/{max} intercessors",
       "deletedBlocked": "Request deleted. You will be able to send a new request on {date}.",
       "deleteAnyway": "Delete anyway",
-      "blocked": "You will be able to send a new request on {date}."
+      "blocked": "You will be able to send a new request on {date}.",
+      "answeredDialog": {
+        "title": "Rejoice with us: request answered",
+        "lead": "You may leave a testimony; it is optional. Leave the text empty to simply mark the request as answered.",
+        "submit": "Mark as answered",
+        "cancel": "Cancel"
+      },
+      "testimony": {
+        "title": "My testimony",
+        "write": "Write my testimony",
+        "edit": "Edit",
+        "delete": "Delete",
+        "confirmDelete": "Delete your testimony?",
+        "confirmYes": "Yes, delete",
+        "cancel": "Cancel",
+        "dialogTitle": "My testimony",
+        "editTitle": "Edit my testimony",
+        "text": "Your testimony",
+        "textPlaceholder": "Tell what God has done…",
+        "thanks": "A word of thanks for the intercessors (optional)",
+        "anonymous": "Stay anonymous (only “A believer” appears)",
+        "consent": "I agree that my testimony may be published on the page of the intercessors who prayed (after validation by Eclesify).",
+        "counter": "{count} / {max}",
+        "save": "Save",
+        "saving": "Sending…",
+        "thanksNote": "Word of thanks: {note}",
+        "status": {
+          "PENDING": "Awaiting validation",
+          "APPROVED": "Published",
+          "REJECTED": "Declined",
+          "PRIVATE": "Private",
+          "HIDDEN": "Hidden"
+        },
+        "reason": "Reason: {reason}",
+        "saved": "Testimony saved.",
+        "deleted": "Testimony deleted.",
+        "errors": {
+          "textShort": "Your testimony must be at least 10 characters.",
+          "textLong": "Your testimony cannot exceed 1000 characters.",
+          "thanksLong": "The word of thanks cannot exceed 280 characters."
+        }
+      }
     }
   },
   "Distress": {
@@ -1745,7 +1793,8 @@
     "tabs": {
       "label": "Intercessor space",
       "subjects": "Subjects to pray for",
-      "commitments": "My commitments"
+      "commitments": "My commitments",
+      "wallet": "My wallet"
     },
     "subjects": {
       "filter": "Need",
@@ -1832,8 +1881,221 @@
         "EXPIRED": "Period over",
         "WITHDRAWN": "You withdrew",
         "SUSPENDED": "Profile suspended"
-      }
+      },
+      "testimony": "The believer’s testimony",
+      "thanks": "Word of thanks"
     },
-    "stats_attendance": "Attendance: {rate}%"
+    "stats_attendance": "Attendance: {rate}%",
+    "publicPage": "View my public page",
+    "wallet": {
+      "balanceTitle": "Balance",
+      "balance": "Balance",
+      "available": "Available to withdraw",
+      "pending": "Being withdrawn",
+      "totalReceived": "Total received",
+      "kyc": {
+        "heading": "Identity verification",
+        "title": "Verify my identity",
+        "privacy": "This information is only used to check that the Mobile Money account is yours. It is never shown to believers.",
+        "start": "Verify my identity",
+        "status": {
+          "NONE": "Identity not verified. It is required before your first withdrawal.",
+          "PENDING": "Identity awaiting validation by Eclesify.",
+          "VERIFIED": "Identity verified.",
+          "REJECTED": "Identity declined. You can submit it again."
+        },
+        "reason": "Reason: {reason}",
+        "fullName": "Full name",
+        "idType": "ID type",
+        "types": {
+          "CNI": "National ID card",
+          "PASSPORT": "Passport",
+          "DRIVER_LICENSE": "Driver’s license",
+          "OTHER": "Other"
+        },
+        "idNumber": "ID number",
+        "selfie": "Selfie",
+        "selfieHint": "A photo of your face (JPEG, PNG or WebP, 5 MB at most).",
+        "selfiePreview": "Preview of your selfie",
+        "submit": "Send",
+        "sending": "Sending…",
+        "cancel": "Cancel",
+        "sent": "Identity sent. Eclesify will review it.",
+        "errors": {
+          "nameRequired": "Enter your full name (at least 3 characters).",
+          "numberRequired": "Enter your ID number (at least 4 characters).",
+          "selfieRequired": "Add your selfie.",
+          "selfieType": "The selfie must be a JPEG, PNG or WebP image.",
+          "selfieSize": "The selfie cannot exceed 5 MB."
+        }
+      },
+      "withdraw": {
+        "heading": "Withdrawals",
+        "manual": "Withdrawals are validated manually by Eclesify before the transfer to your Mobile Money account.",
+        "start": "Request a withdrawal",
+        "active": "A withdrawal request is already in progress.",
+        "blocks": {
+          "NOT_VERIFIED": "Your profile must be verified to withdraw money.",
+          "KYC_REQUIRED": "Verify your identity to be able to withdraw.",
+          "KYC_PENDING": "Your identity is being reviewed.",
+          "KYC_REJECTED": "Your identity was declined: submit it again.",
+          "OTHER": "Withdrawal is not available right now."
+        },
+        "title": "Request a withdrawal",
+        "amount": "Amount ({symbol})",
+        "limits": "Between {min} and {max}.",
+        "quote": "Withdrawal fees",
+        "fee": "Withdrawal fee ({rate}%)",
+        "net": "You will receive",
+        "phone": "Mobile Money number",
+        "phoneHint": "With the country code, for example +2250700000000.",
+        "operator": "Operator",
+        "confirm": "Confirm the request",
+        "cancel": "Cancel",
+        "sending": "Sending…",
+        "done": "Withdrawal request sent.",
+        "errors": {
+          "amount": "Enter a whole amount.",
+          "min": "The minimum withdrawal is {min}.",
+          "max": "You cannot withdraw more than {max}.",
+          "phone": "The number must start with + and the country code (8 to 15 digits).",
+          "operator": "Enter the operator."
+        },
+        "status": {
+          "REQUESTED": "Requested",
+          "APPROVED": "Approved",
+          "PAID": "Paid",
+          "REJECTED": "Declined",
+          "FAILED": "Failed",
+          "CANCELLED": "Cancelled"
+        },
+        "netAmount": "net {amount}",
+        "reason": "Reason: {reason}",
+        "cancelled": "Request cancelled."
+      },
+      "offerings": {
+        "heading": "Offerings received",
+        "empty": "No offering received yet.",
+        "removed": "Subject removed by the believer",
+        "forNeed": "For a subject: {need}",
+        "forSubject": "For a prayer subject",
+        "more": "Show more"
+      }
+    }
+  },
+  "IntercessorsPublic": {
+    "title": "Intercessors",
+    "metaDescription": "Believers verified by Eclesify who pray for others’ requests: discover their profiles and answered-prayer testimonies.",
+    "lead": "Believers verified by Eclesify pray for the requests entrusted to them.",
+    "search": "Search",
+    "searchPlaceholder": "Intercessor’s name",
+    "country": "Country",
+    "allCountries": "All countries",
+    "sort": "Sort by",
+    "sortAnswered": "Most answered",
+    "sortRecent": "Newest",
+    "submit": "Search",
+    "empty": "No intercessor found",
+    "emptyText": "Try other criteria.",
+    "coming": "Intercessors are coming",
+    "backSoon": "Come back in a moment.",
+    "count": "{count, plural, =0 {No intercessors} one {# intercessor} other {# intercessors}}",
+    "carried": "{count, plural, =0 {No subject carried} one {# subject carried} other {# subjects carried}}",
+    "answeredCount": "{count, plural, =0 {No answered prayer} one {# answered} other {# answered}}",
+    "attendance": "Attendance {rate}%",
+    "since": "Since {date}",
+    "profileDescription": "{name}, an intercessor verified on Eclesify.",
+    "notFound": "Intercessor not found",
+    "back": "All intercessors",
+    "testimonies": "Answered-prayer testimonies",
+    "noTestimonies": "No published testimony yet.",
+    "more": "Show more",
+    "report": "Report",
+    "reported": "Thank you, your report has been received.",
+    "loadError": "Testimonies could not load."
+  },
+  "OfferingFlow": {
+    "metaTitle": "Thank an intercessor",
+    "kicker": "Offering to an intercessor",
+    "title": "Thank {name}",
+    "freeNote": "An offering is a free thank-you, never a condition. It goes directly to the intercessor.",
+    "alreadyGiven": "Already given: {amount}",
+    "amount": "Amount",
+    "otherAmount": "Other amount",
+    "quoteLabel": "Offering breakdown",
+    "quoteOffering": "Offering",
+    "quoteFee": "Service fee (about 5%)",
+    "quoteTotal": "Total to pay",
+    "providerFeeNote": "The operator’s fees are included in this amount.",
+    "feeExplain": "The intercessor receives {net} in full; the service fee is paid by you.",
+    "quoteLoading": "Calculating the total…",
+    "message": "A word for the intercessor (optional)",
+    "anonymous": "Stay anonymous (the intercessor will see “A believer”)",
+    "give": "Give {amount}",
+    "giveNoAmount": "Make the offering",
+    "redirecting": "Redirecting…",
+    "secure": "Secure payment: no payment data goes through this site.",
+    "cancel": "Cancel",
+    "paymentUnavailable": "Payment is not available right now. Try again in a moment.",
+    "signInTitle": "Sign in to make an offering",
+    "signIn": "Sign in",
+    "unavailableTitle": "Offering unavailable",
+    "unavailableText": "An offering is possible once the request is answered and your testimony written, for an intercessor who prayed.",
+    "backToRequests": "My prayer requests",
+    "problem": {
+      "choose": "Choose an amount.",
+      "noCents": "The amount must be a whole number.",
+      "min": "The minimum amount is {min}.",
+      "max": "The maximum amount is {max}."
+    }
+  },
+  "OfferingResult": {
+    "metaTitle": "Offering",
+    "appTitle": "Back to the app",
+    "appText": "Your payment is done. Go back to the Eclesify app.",
+    "openApp": "Open the app",
+    "signInTitle": "Sign in to see your offering",
+    "signIn": "Sign in",
+    "successTitle": "Thank you for your offering",
+    "thanks": "{name} will receive it directly. God bless you.",
+    "receipt": "Receipt",
+    "amount": "Amount",
+    "serviceFee": "Service fee",
+    "totalPaid": "Total paid",
+    "to": "For",
+    "date": "Date",
+    "reference": "Reference",
+    "mine": "My offerings",
+    "backToRequests": "My prayer requests",
+    "failedTitle": "The offering did not go through",
+    "failedText": "The payment was not confirmed. Nothing was charged.",
+    "expiredText": "The payment time ran out. Nothing was charged.",
+    "retry": "Try again",
+    "pendingKicker": "Payment in progress",
+    "pendingTitle": "We are checking your payment…",
+    "pendingText": "This may take a few moments.",
+    "slowTitle": "Confirmation is slow",
+    "slowText": "Your payment is not confirmed yet. You can check again.",
+    "checkAgain": "Check again"
+  },
+  "MyOfferings": {
+    "title": "My offerings",
+    "lead": "Your thanks to the intercessors who prayed for you.",
+    "guestTitle": "Sign in to see your offerings",
+    "signIn": "Sign in",
+    "empty": "No offering yet",
+    "emptyText": "When one of your prayers is answered, you can freely thank an intercessor.",
+    "loadError": "Your offerings could not load.",
+    "more": "Show more",
+    "to": "For {name}",
+    "anonymous": "anonymous",
+    "status": {
+      "INITIATED": "Awaiting payment",
+      "PENDING": "Payment in progress",
+      "SUCCEEDED": "Received",
+      "FAILED": "Failed",
+      "EXPIRED": "Expired",
+      "REFUNDED": "Refunded"
+    }
   }
 }

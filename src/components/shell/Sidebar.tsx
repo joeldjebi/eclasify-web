@@ -163,6 +163,7 @@ export function Sidebar() {
             [
               { href: "/priere", key: "ask", icon: "handHeart" },
               { href: "/mur-de-priere", key: "wall", icon: "users" },
+              { href: "/intercesseurs", key: "intercessors", icon: "user" },
             ] as const
           ).map((n) => (
             <li key={n.href}>

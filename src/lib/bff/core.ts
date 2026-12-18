@@ -162,6 +162,23 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   // DELETE accepte ?confirm=true (suppression malgré des intercesseurs engagés)
   { re: /^me\/prayer-requests\/[\w-]+$/, methods: ["GET", "DELETE"] },
   { re: /^me\/prayer-requests\/[\w-]+\/(answered|close)$/, methods: ["POST"] },
+  // Témoignage d'exaucement (facultatif, publiable sur la page des intercesseurs après validation)
+  { re: /^me\/prayer-requests\/[\w-]+\/testimony$/, methods: ["POST", "PATCH", "DELETE"] },
+  // Offrandes directes aux intercesseurs, portefeuille, identité (multipart : selfie) et retraits
+  { re: /^me\/prayer-requests\/[\w-]+\/offering-quote$/, methods: ["GET"] },
+  { re: /^me\/prayer-requests\/[\w-]+\/offerings$/, methods: ["POST"] },
+  { re: /^me\/offerings$/, methods: ["GET"] },
+  { re: /^me\/offerings\/[\w-]+$/, methods: ["GET"] },
+  { re: /^me\/intercessor\/wallet$/, methods: ["GET"] },
+  { re: /^me\/intercessor\/kyc$/, methods: ["GET", "POST"] },
+  { re: /^me\/intercessor\/withdrawals$/, methods: ["POST"] },
+  { re: /^me\/intercessor\/withdrawals\/quote$/, methods: ["GET"] },
+  { re: /^me\/intercessor\/withdrawals\/[\w-]+$/, methods: ["DELETE"] },
+  { re: /^prayer-testimonies\/[\w-]+\/report$/, methods: ["POST"] },
+  // Annuaire public des intercesseurs (lisible sans connexion)
+  { re: /^intercessors$/, methods: ["GET"] },
+  { re: /^intercessors\/[\w-]+$/, methods: ["GET"] },
+  { re: /^intercessors\/[\w-]+\/testimonies$/, methods: ["GET"] },
   { re: /^prayer-wall(\/mine)?$/, methods: ["GET"] },
   { re: /^prayer-wall\/[\w-]+$/, methods: ["DELETE"] },
   { re: /^prayer-wall\/[\w-]+\/(pray|report)$/, methods: ["POST"] },
@@ -190,6 +207,9 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^auth\/me\/avatar$/, methods: ["POST", "DELETE"] },
   { re: /^auth\/me\/deletion\/(request|cancel)$/, methods: ["POST"] },
 ];
+
+/** Taille maximale d'un corps relayé (le selfie de l'intercesseur fait 5 Mo au plus, plus l'enveloppe multipart). */
+export const PROXY_MAX_BODY_BYTES = 6 * 1024 * 1024;
 
 export function isProxyAllowed(method: string, path: string): boolean {
   if (path.includes("..") || path.includes("//")) return false;

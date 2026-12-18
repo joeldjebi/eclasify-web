@@ -317,6 +317,9 @@ export function Profile() {
           <Link href="/profil/prieres" className={styles.linkRow}>
             <Icon name="handHeart" /> {t("prayers")} <Icon name="chevronRight" size={18} />
           </Link>
+          <Link href="/profil/offrandes" className={styles.linkRow}>
+            <Icon name="handHeart" /> {t("offerings")} <Icon name="chevronRight" size={18} />
+          </Link>
           <Link href="/intercession" className={styles.linkRow}>
             <Icon name="handHeart" /> {t("intercession")} <Icon name="chevronRight" size={18} />
           </Link>

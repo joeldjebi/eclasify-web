@@ -496,3 +496,71 @@ describe("v2 : sanction, assiduité, pointage par créneau", () => {
     expect(sent("intercession/commitments/c1/check-in", "POST")?.body).toEqual({ time: "21:00" });
   });
 });
+
+const TESTIMONY = {
+  id: "t1", text: "Dieu a guéri ma mère", anonymous: false, thanksNote: "Merci à tous", publicConsent: true, status: "PENDING" as const,
+  rejectionReason: null, hidden: false, createdAt: "2026-12-20T10:00:00Z", updatedAt: "2026-12-20T10:00:00Z",
+};
+
+describe("étape 2 : témoignage d'exaucement", () => {
+  it("« Marquer comme exaucée » propose un témoignage facultatif avec consentement de publication", async () => {
+    api.mockResolvedValueOnce({ items: [mine()], nextCursor: null }).mockResolvedValueOnce(mine({ status: "ANSWERED", testimony: TESTIMONY }));
+    render(<MyPrayers />);
+    fireEvent.click(await screen.findByRole("button", { name: "Marquer comme exaucée" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Votre témoignage"), { target: { value: "court" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Marquer comme exaucée" }));
+    expect(within(dialog).getByRole("alert").textContent).toMatch(/au moins 10 caractères/);
+    fireEvent.change(within(dialog).getByLabelText("Votre témoignage"), { target: { value: "Dieu a guéri ma mère" } });
+    fireEvent.change(within(dialog).getByLabelText(/Un mot de remerciement/), { target: { value: "Merci à tous" } });
+    fireEvent.click(within(dialog).getByLabelText(/J’accepte que mon témoignage soit publié/));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Marquer comme exaucée" }));
+    await screen.findByText("En attente de validation");
+    expect(sent("me/prayer-requests/r1/answered", "POST")?.body).toEqual({ testimony: { text: "Dieu a guéri ma mère", anonymous: false, thanksNote: "Merci à tous", publicConsent: true } });
+  });
+
+  it("demande exaucée sans témoignage : « Écrire mon témoignage » ; avec témoignage refusé : motif, modifier, supprimer", async () => {
+    api.mockResolvedValueOnce({ items: [mine({ status: "ANSWERED" })], nextCursor: null }).mockResolvedValueOnce(TESTIMONY);
+    render(<MyPrayers />);
+    fireEvent.click(await screen.findByRole("button", { name: "Écrire mon témoignage" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Votre témoignage"), { target: { value: "Dieu a guéri ma mère" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+    await screen.findByText("Dieu a guéri ma mère");
+    expect(api).toHaveBeenLastCalledWith("me/prayer-requests/r1/testimony", expect.objectContaining({ method: "POST" }));
+  });
+
+  it("témoignage refusé : motif affiché, modification (PATCH) et suppression", async () => {
+    const refused = { ...TESTIMONY, status: "REJECTED" as const, rejectionReason: "Trop vague" };
+    api.mockResolvedValueOnce({ items: [mine({ status: "ANSWERED", testimony: refused })], nextCursor: null }).mockResolvedValueOnce({ ...TESTIMONY, text: "Texte corrigé et plus précis" }).mockResolvedValueOnce({ deleted: true });
+    render(<MyPrayers />);
+    expect(await screen.findByText(/Refusé · Motif : Trop vague/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
+    fireEvent.change(screen.getByLabelText("Votre témoignage"), { target: { value: "Texte corrigé et plus précis" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await screen.findByText("Texte corrigé et plus précis");
+    expect(api.mock.calls[1][1]).toMatchObject({ method: "PATCH" });
+    fireEvent.click(within(screen.getByRole("region", { name: "Mon témoignage" })).getByRole("button", { name: "Supprimer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Oui, supprimer" }));
+    await waitFor(() => expect(screen.queryByText("Texte corrigé et plus précis")).toBeNull());
+    expect(api).toHaveBeenLastCalledWith("me/prayer-requests/r1/testimony", expect.objectContaining({ method: "DELETE" }));
+  });
+
+  it("« Ils prient pour vous » : le nom mène à la page publique", async () => {
+    api.mockResolvedValue({ items: [mine()], nextCursor: null });
+    render(<MyPrayers />);
+    const link = await screen.findByRole("link", { name: "Voir la page de Awa Koné" });
+    expect(link.getAttribute("href")).toBe("/intercesseurs/i1");
+  });
+
+  it("espace intercesseur : témoignage et mot de remerciement sur un engagement exaucé, lien vers la page publique", async () => {
+    const answered = commitment({ status: "COMPLETED", request: { ...subject(), answered: true, testimony: { text: "Dieu a guéri ma mère", anonymous: false, displayName: "Marie", thanksNote: "Merci pour vos prières", createdAt: "2026-12-20T10:00:00Z" } } });
+    route({ "GET me/intercessor": profile(), "GET intercession/requests": { items: [], nextCursor: null }, "GET intercession/commitments": { items: [answered] } });
+    render(<IntercessionSpace />);
+    expect((await screen.findByRole("link", { name: "Voir ma page publique" })).getAttribute("href")).toBe("/intercesseurs/p1");
+    fireEvent.click(screen.getByRole("tab", { name: "Mes engagements" }));
+    expect(await screen.findByText("Témoignage du fidèle")).toBeTruthy();
+    expect(screen.getByText("Dieu a guéri ma mère")).toBeTruthy();
+    expect(screen.getByText("Merci pour vos prières")).toBeTruthy();
+  });
+});

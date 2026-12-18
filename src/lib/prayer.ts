@@ -35,6 +35,10 @@ export interface PrayerIntercessor {
   inactive: boolean;
   endReason?: EndReason | null;
   attendance?: Attendance;
+  /** Offrande possible : demande exaucée avec témoignage, intercesseur validé */
+  canOffer?: boolean;
+  /** Total des offrandes réussies de cette demande à cet intercesseur */
+  offeredTotal?: number;
   checkIns: number;
   lastCheckInAt: string | null;
   createdAt: string;
@@ -52,6 +56,59 @@ export interface Attendance {
   rate: number | null;
   days?: { date: string; slots: { time: string; state: SlotState; checkedAt?: string }[] }[];
 }
+
+export type TestimonyStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+/** Témoignage d'exaucement du fidèle (`status` nul : gardé privé, sans consentement de publication). */
+export interface PrayerTestimony {
+  id: string;
+  text: string;
+  anonymous: boolean;
+  thanksNote: string | null;
+  publicConsent: boolean;
+  status: TestimonyStatus | null;
+  rejectionReason: string | null;
+  hidden: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const TESTIMONY_MIN = 10;
+export const TESTIMONY_MAX = 1000;
+export const THANKS_MAX = 280;
+
+export interface TestimonyForm {
+  text: string;
+  anonymous: boolean;
+  thanksNote: string;
+  publicConsent: boolean;
+}
+
+export const emptyTestimonyForm = (t?: PrayerTestimony | null): TestimonyForm => ({
+  text: t?.text ?? "",
+  anonymous: t?.anonymous ?? false,
+  thanksNote: t?.thanksNote ?? "",
+  publicConsent: t?.publicConsent ?? false,
+});
+
+export type TestimonyError = "textShort" | "textLong" | "thanksLong";
+
+/** `optional` : un texte vide est permis (« Marquer comme exaucée » sans témoignage). */
+export function validateTestimony(f: TestimonyForm, optional: boolean): TestimonyError | null {
+  const len = f.text.trim().length;
+  if (optional && len === 0) return null;
+  if (len < TESTIMONY_MIN) return "textShort";
+  if (len > TESTIMONY_MAX) return "textLong";
+  if (f.thanksNote.trim().length > THANKS_MAX) return "thanksLong";
+  return null;
+}
+
+export const testimonyPayload = (f: TestimonyForm) => ({
+  text: f.text.trim(),
+  anonymous: f.anonymous,
+  ...(f.thanksNote.trim() ? { thanksNote: f.thanksNote.trim() } : {}),
+  publicConsent: f.publicConsent,
+});
 
 export interface PrayerCreated {
   id: string;
@@ -73,6 +130,7 @@ export interface MyPrayer {
   id: string;
   organization: PrayerChurch | null;
   toIntercessors: boolean;
+  testimony?: PrayerTestimony | null;
   committedCount?: number;
   maxIntercessors?: number;
   activeCommitments?: number;

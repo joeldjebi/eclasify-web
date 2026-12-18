@@ -141,6 +141,11 @@ export const getPreachers = (p: Record<string, string | number | undefined> = {}
 
 export const getPreacher = (id: string) => serverGet<PreacherDetail>(`catalog/preachers/${encodeURIComponent(id)}`);
 
+export const getIntercessors = (p: Record<string, string | number | undefined> = {}) =>
+  serverGet<{ items: import("./intercession").PublicIntercessor[]; total: number; page: number; limit: number }>(`intercessors${qs(p)}`, 300);
+
+export const getIntercessor = (id: string) => serverGet<import("./intercession").PublicIntercessorDetail>(`intercessors/${encodeURIComponent(id)}`, 300);
+
 export const getOrganizations = (p: Record<string, string | number | undefined> = {}) =>
   serverGet<Page<OrganizationCard>>(`catalog/organizations${qs(p)}`);
 

@@ -47,6 +47,19 @@ function Card({ c, timezone, onChange, onRemoved }: { c: Commitment; timezone: s
       {req?.answered ? <p className={styles.answeredBox}>{t("answeredText")}</p> : null}
       {req ? <p className={styles.postText}>{req.text}</p> : <p className={styles.postText} data-removed>{t("removed")}</p>}
       <p className={styles.progress}>{slotText({ mode: c.mode, days: c.days, times: c.times, timezone })}</p>
+      {req?.answered && req.testimony ? (
+        <div className={styles.section} data-testimony>
+          <strong className={styles.label}>{t("testimony")}</strong>
+          <p className={styles.postText}>{req.testimony.text}</p>
+          {req.testimony.thanksNote ? (
+            <p className={styles.quote}>
+              <strong>{t("thanks")} : </strong>
+              {req.testimony.thanksNote}
+            </p>
+          ) : null}
+          <span className={styles.note}>{req.testimony.displayName}</span>
+        </div>
+      ) : null}
       {c.note ? <p className={styles.quote}>« {c.note} »</p> : null}
       <p className={styles.note}>
         {att && att.plannedSlots > 0

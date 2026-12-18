@@ -10,6 +10,8 @@ import { toast } from "@/lib/client/toast";
 import type { MyPrayer } from "@/lib/prayer";
 import { EmptyState } from "../EmptyState";
 import { IntercessorsOfRequest } from "./IntercessorsOfRequest";
+import { TestimonyBlock } from "./TestimonyBlock";
+import { TestimonyDialog } from "./TestimonyDialog";
 import styles from "./Prayer.module.css";
 
 function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange: (r: MyPrayer) => void; onDeleted: (id: string) => void; onBlocked: (until: string) => void }) {
@@ -17,6 +19,7 @@ function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange:
   const locale = useLocale() === "en" ? "en" : "fr";
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [answering, setAnswering] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -59,7 +62,8 @@ function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange:
         {r.anonymous ? <span className={styles.note}>{r.organization ? "· " : ""}{t("anonymous")}</span> : null}
         {r.contactMe && r.contactChannel ? <span className={styles.note}>· {t("contact", { channel: t(r.contactChannel === "CALL" ? "call" : "whatsapp") })}</span> : null}
       </div>
-      {r.toIntercessors ? <IntercessorsOfRequest requestId={r.id} items={r.intercessors ?? []} /> : null}
+      {r.status === "ANSWERED" ? <TestimonyBlock r={r} onChange={onChange} /> : null}
+      {r.toIntercessors ? <IntercessorsOfRequest requestId={r.id} items={r.intercessors ?? []} needsTestimony={r.status === "ANSWERED" && !r.testimony} /> : null}
       {wall && wallStatus ? (
         <p className={styles.note}>
           {t("wall", { status: t(`wallStatus.${wallStatus}`) })}
@@ -110,12 +114,7 @@ function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange:
               type="button"
               className="btn btn-soft btn-sm"
               disabled={busy}
-              onClick={() =>
-                run(async () => {
-                  onChange(await markPrayerAnswered(r.id));
-                  toast(t("answeredThanks"));
-                })
-              }
+              onClick={() => setAnswering(true)}
             >
               {t("markAnswered")}
             </button>
@@ -140,6 +139,17 @@ function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange:
           </button>
         </div>
       )}
+      {answering ? (
+        <TestimonyDialog
+          mode="answer"
+          onClose={() => setAnswering(false)}
+          onSubmit={async (form) => {
+            onChange(await markPrayerAnswered(r.id, form ?? undefined));
+            setAnswering(false);
+            toast(t("answeredThanks"));
+          }}
+        />
+      ) : null}
     </article>
   );
 }

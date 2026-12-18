@@ -13,6 +13,7 @@ import styles from "../prayer/Prayer.module.css";
 import { Commitments } from "./Commitments";
 import { ProfileForm } from "./ProfileForm";
 import { Subjects } from "./Subjects";
+import { WalletPanel } from "./WalletPanel";
 
 /** « Espace intercesseur » : candidature, état du profil, puis sujets à porter et engagements (profil validé). */
 export function IntercessionSpace() {
@@ -22,7 +23,7 @@ export function IntercessionSpace() {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
-  const [tab, setTab] = useState<"subjects" | "commitments">("subjects");
+  const [tab, setTab] = useState<"subjects" | "commitments" | "wallet">("subjects");
   const [version, setVersion] = useState(0);
   const [attempt, setAttempt] = useState(0);
 
@@ -128,6 +129,11 @@ export function IntercessionSpace() {
             {typeof profile.stats.attendanceRate === "number" ? ` · ${t("stats_attendance", { rate: profile.stats.attendanceRate })}` : ""}
           </p>
         ) : null}
+        {verified ? (
+          <Link href={`/intercesseurs/${profile.id}`} className="accent-text">
+            {t("publicPage")}
+          </Link>
+        ) : null}
         {editing ? (
           <ProfileForm
             profile={profile}
@@ -149,7 +155,7 @@ export function IntercessionSpace() {
       {verified ? (
         <>
           <div className={styles.tabs} role="tablist" aria-label={t("tabs.label")}>
-            {(["subjects", "commitments"] as const).map((k) => (
+            {(["subjects", "commitments", "wallet"] as const).map((k) => (
               <button key={k} type="button" role="tab" className="chip" aria-selected={tab === k} onClick={() => setTab(k)}>
                 {t(`tabs.${k}`)}
               </button>
@@ -157,8 +163,10 @@ export function IntercessionSpace() {
           </div>
           {tab === "subjects" ? (
             <Subjects timezone={profile.timezone} onCommitted={() => setVersion((v) => v + 1)} />
-          ) : (
+          ) : tab === "commitments" ? (
             <Commitments timezone={profile.timezone} reloadKey={version} />
+          ) : (
+            <WalletPanel />
           )}
         </>
       ) : null}

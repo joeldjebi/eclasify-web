@@ -279,8 +279,9 @@ describe("« Mes demandes de prière »", () => {
     api.mockResolvedValueOnce({ items: [mine()], nextCursor: null }).mockResolvedValueOnce(mine({ status: "ANSWERED" }));
     render(<MyPrayers />);
     fireEvent.click(await screen.findByRole("button", { name: "Marquer comme exaucée" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Marquer comme exaucée" }));
     await screen.findByText("Exaucée");
-    expect(api).toHaveBeenLastCalledWith("me/prayer-requests/r1/answered", expect.objectContaining({ method: "POST" }));
+    expect(api).toHaveBeenLastCalledWith("me/prayer-requests/r1/answered", expect.objectContaining({ method: "POST", body: {} }));
   });
 
   it("supprime vraiment après confirmation", async () => {

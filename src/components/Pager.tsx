@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 export function Pager({ basePath, page, pages }: { basePath: string; page: number; pages: number }) {
   const t = useTranslations("Pager");
   if (pages <= 1) return null;
-  const href = (n: number) => (n <= 1 ? basePath : `${basePath}?page=${n}`);
+  const href = (n: number) => (n <= 1 ? basePath : `${basePath}${basePath.includes("?") ? "&" : "?"}page=${n}`);
   return (
     <nav aria-label={t("label")} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginTop: 32 }}>
       {page > 1 ? (

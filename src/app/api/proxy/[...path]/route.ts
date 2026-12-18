@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { forwardHeaders, isProxyAllowed, serverApiBase } from "@/lib/bff/core";
+import { forwardHeaders, isProxyAllowed, PROXY_MAX_BODY_BYTES, serverApiBase } from "@/lib/bff/core";
 import { bffError, checkOrigin, forbiddenOrigin, json } from "@/lib/bff/http";
 import { offlineMessage } from "@/lib/errors";
 import { bffTranslator } from "@/lib/bff/i18n";
@@ -18,6 +18,8 @@ async function relay(req: NextRequest, ctx: Ctx) {
     return bffError(req, 404, "notAvailable");
   }
   if (!checkOrigin(req)) return forbiddenOrigin(req);
+  // Corps trop gros : refusé avant d'être relayé (le flux n'est pas lu en mémoire)
+  if (Number(req.headers.get("content-length") ?? 0) > PROXY_MAX_BODY_BYTES) return bffError(req, 413, "tooLarge");
 
   const target = `${serverApiBase()}/${joined}${req.nextUrl.search}`;
   const hasBody = !["GET", "HEAD"].includes(req.method);

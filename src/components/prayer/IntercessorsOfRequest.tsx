@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element -- photo https libre de l’intercesseur, hors domaines configurés */
 "use client";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { messageOf } from "@/lib/errors";
-import { formatDate, formatRelative, initials } from "@/lib/format";
+import { formatAmount, formatDate, formatRelative, initials } from "@/lib/format";
 import { REASON_MAX, REASON_MIN } from "@/lib/intercession";
 import { reportIntercessor } from "@/lib/client/intercession";
 import { fetchMyPrayer } from "@/lib/client/prayer";
@@ -67,7 +68,9 @@ function Row({ i, requestId }: { i: PrayerIntercessor; requestId: string }) {
       </span>
       <div className={styles.prayBody}>
         <div className={styles.badges}>
-          <strong>{i.displayName}</strong>
+          <Link href={`/intercesseurs/${i.id}`} aria-label={t("profile", { name: i.displayName })} style={{ fontWeight: 700 }}>
+            {i.displayName}
+          </Link>
           <span className={`${styles.badge} ${i.status === "ACTIVE" && !i.inactive ? styles.badgeBlue : ""}`}>{t(`status.${i.status}`)}</span>
           {i.endReason && i.status !== "ACTIVE" ? <span className={styles.badge}>{t(`endReason.${i.endReason}`)}</span> : null}
         </div>
@@ -107,6 +110,12 @@ function Row({ i, requestId }: { i: PrayerIntercessor; requestId: string }) {
           </>
         ) : null}
         {i.inactive ? <p className={styles.note}>{t("inactive")}</p> : null}
+        {i.offeredTotal ? <p className={styles.note}>{t("offeredTotal", { amount: formatAmount(i.offeredTotal, "FCFA", locale) })}</p> : null}
+        {i.canOffer ? (
+          <Link href={`/offrande/${requestId}/${i.id}`} className="btn btn-soft btn-sm" style={{ alignSelf: "flex-start" }}>
+            {t("offer")}
+          </Link>
+        ) : null}
         {done ? (
           <p className={styles.note}>{t("reported")}</p>
         ) : open ? (
@@ -146,11 +155,12 @@ function Row({ i, requestId }: { i: PrayerIntercessor; requestId: string }) {
 }
 
 /** « Ils prient pour vous » : les intercesseurs engagés sur une demande, photo, créneaux, mot et pointages. */
-export function IntercessorsOfRequest({ items, requestId }: { items: PrayerIntercessor[]; requestId: string }) {
+export function IntercessorsOfRequest({ items, requestId, needsTestimony = false }: { items: PrayerIntercessor[]; requestId: string; needsTestimony?: boolean }) {
   const t = useTranslations("Prayer.mine.intercessors");
   return (
     <section className={styles.section} aria-label={t("title")}>
       <h2 className={styles.label}>{t("title")}</h2>
+      {needsTestimony && items.length > 0 ? <p className={styles.note}>{t("needsTestimony")}</p> : null}
       {items.length === 0 ? (
         <p className={styles.note}>{t("empty")}</p>
       ) : (

@@ -64,7 +64,7 @@ export interface Commitment {
   attendance?: Attendance;
   requestRemoved?: boolean;
   /** Nul quand le fidèle a supprimé sa demande */
-  request: (Subject & { answered: boolean }) | null;
+  request: (Subject & { answered: boolean; testimony?: { text: string; anonymous: boolean; displayName: string; thanksNote: string | null; createdAt: string } | null }) | null;
 }
 
 /** Ville du fuseau : « Africa/Abidjan » → « Abidjan », « America/Port_of_Spain » → « Port of Spain ». */
@@ -157,3 +157,33 @@ export function commitPayload(f: CommitForm) {
 
 /** Corps de PATCH …/commitments/:id (la note vide l'efface). */
 export const commitUpdatePayload = (f: CommitForm) => ({ ...commitPayload(f), note: f.note.trim() || null });
+
+// ── Annuaire public ────────────────────────────────────────────────────────────────────────────
+
+export interface PublicStats {
+  requestsCarried: number;
+  answered: number;
+  attendanceRate: number | null;
+}
+
+export interface PublicIntercessor {
+  id: string;
+  displayName: string;
+  photoUrl: string | null;
+  bio: string;
+  organization: { id: string; name: string; slug: string } | null;
+  country: { iso2: string; name: string };
+  since: string;
+  stats: PublicStats;
+}
+
+export interface PublicTestimony {
+  id: string;
+  text: string;
+  displayName: string;
+  createdAt: string;
+}
+
+export interface PublicIntercessorDetail extends PublicIntercessor {
+  testimonies: { items: PublicTestimony[]; nextCursor: string | null };
+}

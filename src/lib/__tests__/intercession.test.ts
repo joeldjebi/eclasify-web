@@ -94,3 +94,47 @@ describe("liste blanche du BFF : intercesseurs", () => {
     ]) expect(isProxyAllowed(m, p), `${m} ${p}`).toBe(false);
   });
 });
+
+describe("étape 2 : liste blanche et témoignage", () => {
+  it("routes du témoignage et de l'annuaire public", async () => {
+    const { isProxyAllowed } = await import("../bff/core");
+    for (const [m, p] of [["POST", "me/prayer-requests/abc/testimony"], ["PATCH", "me/prayer-requests/abc/testimony"], ["DELETE", "me/prayer-requests/abc/testimony"], ["POST", "prayer-testimonies/abc/report"], ["GET", "intercessors"], ["GET", "intercessors/abc"], ["GET", "intercessors/abc/testimonies"]])
+      expect(isProxyAllowed(m, p), `${m} ${p}`).toBe(true);
+    expect(isProxyAllowed("DELETE", "intercessors/abc")).toBe(false);
+    expect(isProxyAllowed("GET", "prayer-testimonies/abc/report")).toBe(false);
+  });
+
+  it("validation du témoignage : facultatif vide, 10 à 1000 caractères", async () => {
+    const { validateTestimony } = await import("../prayer");
+    const f = { text: "", anonymous: false, thanksNote: "", publicConsent: false };
+    expect(validateTestimony(f, true)).toBeNull();
+    expect(validateTestimony(f, false)).toBe("textShort");
+    expect(validateTestimony({ ...f, text: "x".repeat(1001) }, true)).toBe("textLong");
+    expect(validateTestimony({ ...f, text: "x".repeat(20), thanksNote: "y".repeat(281) }, true)).toBe("thanksLong");
+  });
+});
+
+describe("étape 3 : liste blanche, taille et validations", () => {
+  it("routes des offrandes, du portefeuille, de l'identité et des retraits", async () => {
+    const { isProxyAllowed } = await import("../bff/core");
+    for (const [m, p] of [
+      ["GET", "me/prayer-requests/abc/offering-quote"], ["POST", "me/prayer-requests/abc/offerings"], ["GET", "me/offerings"], ["GET", "me/offerings/abc"],
+      ["GET", "me/intercessor/wallet"], ["GET", "me/intercessor/kyc"], ["POST", "me/intercessor/kyc"], ["POST", "me/intercessor/withdrawals"],
+      ["GET", "me/intercessor/withdrawals/quote"], ["DELETE", "me/intercessor/withdrawals/abc"],
+    ]) expect(isProxyAllowed(m, p), `${m} ${p}`).toBe(true);
+    expect(isProxyAllowed("PATCH", "me/intercessor/kyc")).toBe(false);
+    expect(isProxyAllowed("GET", "me/intercessor/withdrawals")).toBe(false);
+    expect(isProxyAllowed("POST", "me/offerings")).toBe(false);
+  });
+
+  it("montants de l'offrande et issues du paiement", async () => {
+    const { offeringAmountProblem, offeringOutcome } = await import("../offering");
+    expect(offeringAmountProblem(0)).toBe("choose");
+    expect(offeringAmountProblem(50, { min: 100, max: 1000 })).toBe("min");
+    expect(offeringAmountProblem(5000, { min: 100, max: 1000 })).toBe("max");
+    expect(offeringAmountProblem(500, { min: 100, max: 1000 })).toBeNull();
+    expect(offeringOutcome("SUCCEEDED")).toBe("success");
+    expect(offeringOutcome("EXPIRED")).toBe("failed");
+    expect(offeringOutcome("PENDING")).toBe("pending");
+  });
+});
