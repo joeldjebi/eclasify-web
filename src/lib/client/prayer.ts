@@ -26,9 +26,9 @@ export const fetchMyPrayer = (id: string) => api<MyPrayer>(`me/prayer-requests/$
 export const deletePrayer = (id: string, confirm = false) =>
   api<{ deleted: true; blockedUntil?: string | null }>(`me/prayer-requests/${id}${confirm ? "?confirm=true" : ""}`, { method: "DELETE", auth: true });
 
-export const fetchWall = (organizationId: string | undefined, cursor: string | null, limit = 12) =>
+export const fetchWall = (organizationId: string | undefined, cursor: string | null, limit = 12, scope?: "intercessors") =>
   api<Paged<WallPost>>(
-    `prayer-wall?${new URLSearchParams({ limit: String(limit), ...(organizationId ? { organizationId } : {}), ...(cursor ? { cursor } : {}) }).toString()}`,
+    `prayer-wall?${new URLSearchParams({ limit: String(limit), ...(organizationId ? { organizationId } : scope ? { scope } : {}), ...(cursor ? { cursor } : {}) }).toString()}`,
   );
 
 export const prayForPost = (id: string) => api<{ prayed: true; prayCount: number }>(`prayer-wall/${id}/pray`, { method: "POST", body: {}, auth: true });

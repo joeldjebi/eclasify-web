@@ -24,12 +24,14 @@ describe("destinataire de la demande de prière", () => {
     expect(validatePrayer({ ...f, recipient: "CHURCH" })).toBe("churchRequired");
   });
 
-  it("sans église : ni mur ni « être contacté » ne sont envoyés", () => {
+  it("intercesseurs seuls sans église : le mur est permis (validé par Eclesify), pas « être contacté »", () => {
     const f = { ...emptyPrayerForm(""), text: "Priez pour moi", recipient: "INTERCESSORS" as const, intercessorConsent: true, contactMe: true, contactChannel: "CALL" as const, shareOnWall: true, wallText: "x" };
     const p = prayerPayload(f);
-    expect(p).toMatchObject({ toIntercessors: true, intercessorConsent: true, contactMe: false, shareOnWall: false });
+    expect(p).toMatchObject({ toIntercessors: true, intercessorConsent: true, contactMe: false, shareOnWall: true, wallText: "x" });
     expect(p).not.toHaveProperty("organizationId");
-    expect(p).not.toHaveProperty("wallText");
+    expect(validatePrayer({ ...f, wallText: "" })).toBe("wallRequired");
+    // Sans église et sans « Les intercesseurs » : pas de mur
+    expect(prayerPayload({ ...f, recipient: "CHURCH" })).toMatchObject({ shareOnWall: false });
   });
 });
 

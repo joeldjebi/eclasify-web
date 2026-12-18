@@ -1450,7 +1450,10 @@
       "leadIntercessors": "Confiez ce que vous portez. Des intercesseurs validés prieront pour vous.",
       "leadBoth": "Confiez ce que vous portez. L’église et des intercesseurs prieront pour vous.",
       "trustBoth": "Votre demande est lue par {who} et par des intercesseurs validés par Eclesify, avec votre accord. Elle n’est jamais publiée sans votre accord.",
-      "blocked": "Vous pourrez envoyer une nouvelle demande le {date}."
+      "blocked": "Vous pourrez envoyer une nouvelle demande le {date}.",
+      "shareOnWallHintIntercessors": "Seul ce résumé est publié, après validation par l’équipe Eclesify. Le texte complet reste réservé aux intercesseurs.",
+      "anonymousHintIntercessors": "Les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.",
+      "anonymousHintBoth": "L’église et les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo."
     },
     "wall": {
       "metaTitle": "Mur de prière",
@@ -1478,7 +1481,12 @@
       "ownPray": "Les autres fidèles peuvent prier pour vous.",
       "loadError": "Le mur n’a pas pu se charger. Réessayez dans un instant.",
       "retry": "Réessayer",
-      "thanks": "Merci de prier."
+      "thanks": "Merci de prier.",
+      "forIntercessors": "Confiée aux intercesseurs",
+      "intercessorsPray": "{count, plural, one {# intercesseur prie} other {# intercesseurs prient}}",
+      "filter": "Filtrer le mur",
+      "filterAll": "Toutes",
+      "filterIntercessors": "Intercesseurs"
     },
     "mine": {
       "metaTitle": "Mes demandes de prière",
@@ -1518,7 +1526,8 @@
         "PENDING": "en attente de validation",
         "APPROVED": "publiée",
         "REJECTED": "refusée",
-        "HIDDEN": "masquée"
+        "HIDDEN": "masquée",
+        "PENDING_ECLESIFY": "en attente de validation par Eclesify"
       },
       "reason": "Motif : {reason}",
       "retention": "Les demandes terminées sont supprimées automatiquement 6 mois après leur dernière activité.",

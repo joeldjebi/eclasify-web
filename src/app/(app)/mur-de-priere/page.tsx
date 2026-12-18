@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { PrayerWallFeed } from "@/components/prayer/PrayerWall";
+import { PrayerWallBoard } from "@/components/prayer/PrayerWall";
 import styles from "@/components/prayer/Prayer.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +24,7 @@ export default async function MurDePriere() {
             {t("ask")}
           </Link>
         </div>
-        <PrayerWallFeed />
+        <PrayerWallBoard />
       </div>
     </div>
   );

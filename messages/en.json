@@ -1450,7 +1450,10 @@
       "leadIntercessors": "Entrust what you are carrying. Verified intercessors will pray for you.",
       "leadBoth": "Entrust what you are carrying. Your church and intercessors will pray for you.",
       "trustBoth": "Your request is read by {who} and by intercessors verified by Eclesify, with your consent. It is never published without your consent.",
-      "blocked": "You will be able to send a new request on {date}."
+      "blocked": "You will be able to send a new request on {date}.",
+      "shareOnWallHintIntercessors": "Only this summary is published, after validation by the Eclesify team. The full text stays reserved for intercessors.",
+      "anonymousHintIntercessors": "The intercessors will see “A believer”, without your name, your number or your photo.",
+      "anonymousHintBoth": "The church and the intercessors will see “A believer”, without your name, your number or your photo."
     },
     "wall": {
       "metaTitle": "Prayer wall",
@@ -1478,7 +1481,12 @@
       "ownPray": "Other believers can pray for you.",
       "loadError": "The wall couldn’t load. Please try again in a moment.",
       "retry": "Try again",
-      "thanks": "Thank you for praying."
+      "thanks": "Thank you for praying.",
+      "forIntercessors": "Entrusted to the intercessors",
+      "intercessorsPray": "{count, plural, one {# intercessor is praying} other {# intercessors are praying}}",
+      "filter": "Filter the wall",
+      "filterAll": "All",
+      "filterIntercessors": "Intercessors"
     },
     "mine": {
       "metaTitle": "My prayer requests",
@@ -1518,7 +1526,8 @@
         "PENDING": "awaiting approval",
         "APPROVED": "published",
         "REJECTED": "declined",
-        "HIDDEN": "hidden"
+        "HIDDEN": "hidden",
+        "PENDING_ECLESIFY": "awaiting validation by Eclesify"
       },
       "reason": "Reason: {reason}",
       "retention": "Completed requests are automatically deleted 6 months after their last activity.",

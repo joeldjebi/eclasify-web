@@ -61,7 +61,12 @@ export function WallCard({ post, onChange, onRemoved, showChurch = true }: { pos
         <strong>{post.displayName}</strong>
         <span aria-hidden="true">·</span>
         <time dateTime={post.createdAt}>{formatRelative(post.createdAt, new Date(), locale === "en" ? "en" : "fr")}</time>
-        {showChurch ? (
+        {!post.organization ? (
+          <>
+            <span aria-hidden="true">·</span>
+            <Link href="/intercesseurs">{t("forIntercessors")}</Link>
+          </>
+        ) : showChurch ? (
           <>
             <span aria-hidden="true">·</span>
             <Link href={`/e/${post.organization.slug}`}>{t("forChurch", { church: post.organization.name })}</Link>
@@ -78,6 +83,7 @@ export function WallCard({ post, onChange, onRemoved, showChurch = true }: { pos
             </button>
           )}
           <span className={styles.count}>{t("prayCount", { count: post.prayCount })}</span>
+          {post.intercessorsCount ? <span className={styles.count}>· {t("intercessorsPray", { count: post.intercessorsCount })}</span> : null}
         </div>
         {post.mine ? (
           <button type="button" className={styles.quiet} onClick={remove}>
@@ -99,7 +105,7 @@ export function WallCard({ post, onChange, onRemoved, showChurch = true }: { pos
  * Fil du mur de prière, du plus récent au plus ancien, avec « Voir plus ». Un invité peut lire ;
  * pour prier ou signaler, il est invité à se connecter.
  */
-export function PrayerWallFeed({ organizationId, limit = 12, withMore = true, initial }: { organizationId?: string; limit?: number; withMore?: boolean; initial?: WallPost[] }) {
+export function PrayerWallFeed({ organizationId, scope, limit = 12, withMore = true, initial }: { organizationId?: string; scope?: "intercessors"; limit?: number; withMore?: boolean; initial?: WallPost[] }) {
   const t = useTranslations("Prayer.wall");
   const session = useSession();
   const [items, setItems] = useState<WallPost[]>(initial ?? []);
@@ -114,7 +120,7 @@ export function PrayerWallFeed({ organizationId, limit = 12, withMore = true, in
       setLoading(true);
       setError(false);
       try {
-        const page = await fetchWall(organizationId, from, limit);
+        const page = await fetchWall(organizationId, from, limit, scope);
         setItems((cur) => (from ? [...cur, ...page.items] : page.items));
         setCursor(page.nextCursor);
         setMore(Boolean(page.nextCursor));
@@ -124,7 +130,7 @@ export function PrayerWallFeed({ organizationId, limit = 12, withMore = true, in
         setLoading(false);
       }
     },
-    [organizationId, limit],
+    [organizationId, scope, limit],
   );
 
   const status = session.status;
@@ -170,5 +176,23 @@ export function PrayerWallFeed({ organizationId, limit = 12, withMore = true, in
       ) : null}
       {session.status === "guest" && items.length > 0 ? <p className={styles.loginHint}>{t("signInPray")}</p> : null}
     </div>
+  );
+}
+
+/** Mur général : filtre « Toutes / Intercesseurs » (publications sans église, validées par Eclesify). */
+export function PrayerWallBoard() {
+  const t = useTranslations("Prayer.wall");
+  const [scope, setScope] = useState<"intercessors" | undefined>(undefined);
+  return (
+    <>
+      <div className="segmented" role="radiogroup" aria-label={t("filter")}>
+        {([undefined, "intercessors"] as const).map((s) => (
+          <button key={s ?? "all"} type="button" role="radio" className="chip" aria-checked={scope === s} onClick={() => setScope(s)}>
+            {t(s ? "filterIntercessors" : "filterAll")}
+          </button>
+        ))}
+      </div>
+      <PrayerWallFeed key={scope ?? "all"} scope={scope} />
+    </>
   );
 }

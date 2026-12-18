@@ -159,7 +159,10 @@ export interface WallPost {
   id: string;
   text: string;
   displayName: string;
-  organization: PrayerChurch;
+  /** Nul : demande confiée aux intercesseurs seuls (publication validée par Eclesify) */
+  organization: PrayerChurch | null;
+  toIntercessors?: boolean;
+  intercessorsCount?: number | null;
   prayCount: number;
   prayedByMe: boolean;
   mine: boolean;
@@ -249,6 +252,9 @@ export function withWall(form: PrayerForm, shareOnWall: boolean): PrayerForm {
 /** Le mur et « Recontactez-moi » passent par l'église : l'API les refuse sans église. */
 export const hasChurch = (form: Pick<PrayerForm, "organizationId" | "recipient">) => Boolean(form.organizationId);
 
+/** Partage sur le mur : avec une église, ou avec « Les intercesseurs » seuls (validé alors par l'équipe Eclesify). */
+export const wallAllowed = (form: Pick<PrayerForm, "organizationId" | "recipient">) => hasChurch(form) || form.recipient === "INTERCESSORS";
+
 export type PrayerFormError = "consentRequired" | "churchRequired" | "textRequired" | "textTooLong" | "channelRequired" | "wallRequired" | "wallTooLong";
 
 /** Première erreur du formulaire (clé de `Prayer.form.errors`), ou null. */
@@ -260,7 +266,7 @@ export function validatePrayer(form: PrayerForm): PrayerFormError | null {
   if (form.recipient !== "CHURCH" && !form.intercessorConsent) return "consentRequired";
   const church = hasChurch(form);
   if (church && form.contactMe && !form.anonymous && !form.contactChannel) return "channelRequired";
-  if (church && form.shareOnWall) {
+  if (wallAllowed(form) && form.shareOnWall) {
     const wall = form.wallText.trim();
     if (!wall) return "wallRequired";
     if (wall.length > WALL_TEXT_MAX) return "wallTooLong";
@@ -272,7 +278,7 @@ export function validatePrayer(form: PrayerForm): PrayerFormError | null {
 export function prayerPayload(form: PrayerForm) {
   const church = hasChurch(form);
   const contactMe = form.contactMe && !form.anonymous && church;
-  const shareOnWall = form.shareOnWall && church;
+  const shareOnWall = form.shareOnWall && wallAllowed(form);
   const toIntercessors = form.recipient !== "CHURCH";
   return {
     ...(church ? { organizationId: form.organizationId } : {}),

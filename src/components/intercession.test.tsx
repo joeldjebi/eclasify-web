@@ -9,6 +9,7 @@ import { setTestLocale } from "@/test/intl";
 import { IntercessionSpace } from "./intercession/IntercessionSpace";
 import { MyPrayers } from "./prayer/MyPrayers";
 import { PrayerForm } from "./prayer/PrayerForm";
+import { PrayerWallBoard } from "./prayer/PrayerWall";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/intercession" }));
 vi.mock("next/link", () => ({
@@ -78,14 +79,17 @@ describe("formulaire : destinataire et consentement", () => {
     fireEvent.click(screen.getByRole("radio", { name: /^Les intercesseurs/ }));
     fireEvent.change(screen.getByLabelText("Église (facultative)"), { target: { value: "-" } });
     expect((screen.getByLabelText(/Recontactez-moi/) as HTMLInputElement).disabled).toBe(true);
-    expect((screen.getByLabelText(/Partager aussi sur le mur de prière/) as HTMLInputElement).disabled).toBe(true);
+    const wall = screen.getByLabelText(/Partager aussi sur le mur de prière/) as HTMLInputElement;
+    expect(wall.disabled).toBe(false);
+    fireEvent.click(wall);
+    expect(screen.getByText(/Seul ce résumé est publié, après validation par l’équipe Eclesify\. Le texte complet reste réservé aux intercesseurs\./)).toBeTruthy();
     fillText("Une demande pour les intercesseurs");
     fireEvent.click(screen.getByLabelText(CONSENT));
     submit();
     await screen.findByText(/transmise aux intercesseurs/);
     const body = sent("me/prayer-requests", "POST")!.body;
     expect(body).not.toHaveProperty("organizationId");
-    expect(body).toMatchObject({ toIntercessors: true, contactMe: false, shareOnWall: false });
+    expect(body).toMatchObject({ toIntercessors: true, contactMe: false, shareOnWall: true, wallText: "Une demande pour les intercesseurs" });
   });
 
   it("« Les deux » : église obligatoire, église + intercesseurs envoyés", async () => {
@@ -422,6 +426,16 @@ describe("v2 : sanction, assiduité, pointage par créneau", () => {
     expect(screen.getByText(/Des intercesseurs validés prieront pour vous/)).toBeTruthy();
   });
 
+  it("« Rester anonyme » : l'aide nomme les bons destinataires", () => {
+    render(<PrayerForm />);
+    expect(screen.getByText(/L’église verra « Un fidèle »/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /^Les deux/ }));
+    expect(screen.getByText(/L’église et les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: /^Les intercesseurs/ }));
+    expect(screen.getByText("Les intercesseurs verront « Un fidèle », sans votre nom, votre numéro ni votre photo.")).toBeTruthy();
+    expect(screen.queryByText(/L’église verra/)).toBeNull();
+  });
+
   it("403 PRAYER_BLOCKED : message avec la date et envoi désactivé", async () => {
     api.mockRejectedValue(new ApiError(403, { message: "Vous pourrez envoyer une nouvelle demande le 12/01/2099.", errorCode: "PRAYER_BLOCKED", blockedUntil: "2099-01-12T00:00:00Z" }));
     render(<PrayerForm />);
@@ -656,5 +670,45 @@ describe("programme, historique et notifications", () => {
     render(<MyPrayers />);
     await screen.findAllByText("Priez pour ma mère");
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+});
+
+describe("mur : demandes confiées aux intercesseurs", () => {
+  const post = (patch = {}) => ({ id: "w1", text: "Priez pour mon travail", displayName: "Marie", organization: null, toIntercessors: true, intercessorsCount: 3, prayCount: 2, prayedByMe: false, mine: false, createdAt: "2026-12-14T10:00:00Z", ...patch });
+
+  it("publication sans église : « Confiée aux intercesseurs » (lien) et nombre d'intercesseurs", async () => {
+    api.mockResolvedValue({ items: [post()], nextCursor: null });
+    render(<PrayerWallBoard />);
+    const link = await screen.findByRole("link", { name: "Confiée aux intercesseurs" });
+    expect(link.getAttribute("href")).toBe("/intercesseurs");
+    expect(screen.getByText(/3 intercesseurs prient/)).toBeTruthy();
+  });
+
+  it("pluriel : 1 intercesseur prie ; 0 ou nul : rien ; post d'église envoyé aux intercesseurs aussi", async () => {
+    const church = { id: "o1", name: "Église Source de Vie", slug: "esv" };
+    api.mockResolvedValue({ items: [post({ intercessorsCount: 1 }), post({ id: "w2", organization: church, intercessorsCount: 2 }), post({ id: "w3", organization: church, toIntercessors: false, intercessorsCount: null })], nextCursor: null });
+    render(<PrayerWallBoard />);
+    await screen.findAllByText("Priez pour mon travail");
+    expect(screen.getByText(/1 intercesseur prie/)).toBeTruthy();
+    expect(screen.getByText(/2 intercesseurs prient/)).toBeTruthy();
+    expect(screen.getAllByText(/intercesseurs? prie/)).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "Pour Église Source de Vie" })).toHaveLength(2);
+  });
+
+  it("filtre « Intercesseurs » : scope=intercessors, jamais avec organizationId", async () => {
+    api.mockResolvedValue({ items: [post()], nextCursor: null });
+    render(<PrayerWallBoard />);
+    await screen.findByText("Priez pour mon travail");
+    expect(api.mock.calls[0][0]).not.toContain("scope");
+    fireEvent.click(screen.getByRole("radio", { name: "Intercesseurs" }));
+    await waitFor(() => expect(api.mock.calls.some((c) => String(c[0]).includes("scope=intercessors"))).toBe(true));
+    expect(api.mock.calls.every((c) => !(String(c[0]).includes("scope") && String(c[0]).includes("organizationId")))).toBe(true);
+  });
+
+  it("mes demandes : mur d'une demande sans église en attente de validation par Eclesify", async () => {
+    const wallPost = { id: "w1", text: "x", anonymous: false, status: "PENDING" as const, rejectionReason: null, hidden: false, prayCount: 0 };
+    api.mockResolvedValue({ items: [mine({ organization: null, wallPost })], nextCursor: null });
+    render(<MyPrayers />);
+    expect(await screen.findByText("Mur de prière : en attente de validation par Eclesify")).toBeTruthy();
   });
 });

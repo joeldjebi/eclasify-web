@@ -68,7 +68,7 @@ function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange:
       {r.toIntercessors ? <IntercessorsOfRequest requestId={r.id} items={r.intercessors ?? []} needsTestimony={r.status === "ANSWERED" && !r.testimony} /> : null}
       {wall && wallStatus ? (
         <p className={styles.note}>
-          {t("wall", { status: t(`wallStatus.${wallStatus}`) })}
+          {t("wall", { status: t(`wallStatus.${wallStatus === "PENDING" && !r.organization ? "PENDING_ECLESIFY" : wallStatus}`) })}
           {wall.rejectionReason ? ` · ${t("reason", { reason: wall.rejectionReason })}` : ""}
         </p>
       ) : null}

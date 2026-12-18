@@ -9,6 +9,7 @@ import { createPrayer } from "@/lib/client/prayer";
 import {
   emptyPrayerForm,
   hasChurch,
+  wallAllowed,
   PRAYER_TEXT_MAX,
   type PrayerChurch,
   type PrayerCreated,
@@ -50,6 +51,7 @@ export function PrayerForm({ preselected }: { preselected?: { id: string; name: 
   const organizationId = intercessorsOnly && form.organizationId === NO_CHURCH ? "" : form.organizationId === NO_CHURCH ? preselected?.id || options[0]?.id || "" : form.organizationId || preselected?.id || options[0]?.id || "";
   const current: Form = { ...form, organizationId };
   const church = hasChurch(current);
+  const wall = wallAllowed(current);
   const store = (f: Form) => setForm(f.organizationId ? f : { ...f, organizationId: NO_CHURCH });
   const patch = (next: Partial<Form>) => store({ ...current, ...next });
 
@@ -234,7 +236,7 @@ export function PrayerForm({ preselected }: { preselected?: { id: string; name: 
               <input type="checkbox" checked={current.anonymous} onChange={(e) => store(withAnonymous(current, e.target.checked))} />
               <span className={styles.optionBody}>
                 <span className={styles.optionTitle}>{t("anonymous")}</span>
-                <span className={styles.hint}>{t("anonymousHint")}</span>
+                <span className={styles.hint}>{t(current.recipient === "INTERCESSORS" ? "anonymousHintIntercessors" : current.recipient === "BOTH" ? "anonymousHintBoth" : "anonymousHint")}</span>
               </span>
             </label>
             <div>
@@ -271,14 +273,14 @@ export function PrayerForm({ preselected }: { preselected?: { id: string; name: 
               ) : null}
             </div>
             <div>
-              <label className={styles.option} aria-disabled={!church}>
-                <input type="checkbox" checked={current.shareOnWall && church} disabled={!church} onChange={(e) => store(withWall(current, e.target.checked))} />
+              <label className={styles.option} aria-disabled={!wall}>
+                <input type="checkbox" checked={current.shareOnWall && wall} disabled={!wall} onChange={(e) => store(withWall(current, e.target.checked))} />
                 <span className={styles.optionBody}>
                   <span className={styles.optionTitle}>{t("shareOnWall")}</span>
-                  <span className={styles.hint}>{church ? t("shareOnWallHint") : t("needsChurch")}</span>
+                  <span className={styles.hint}>{!wall ? t("needsChurch") : church ? t("shareOnWallHint") : t("shareOnWallHintIntercessors")}</span>
                 </span>
               </label>
-              {current.shareOnWall && church ? (
+              {current.shareOnWall && wall ? (
                 <div className={styles.sub}>
                   <label className={styles.label} htmlFor="priere-mur">
                     {t("wallText")}
