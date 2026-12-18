@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/runtime";
 import { formatAmount } from "./format";
 import type { LivePublic } from "./lives";
+import type { CreatedChannelFields, QuoteChannelFields } from "./payment";
 import type { Country, Teaching } from "./types";
 
 export function amountBounds(c: Pick<Country, "minAmount" | "maxAmount"> | null | undefined) {
@@ -74,7 +75,7 @@ export function liveSeedTarget(l: LivePublic): SeedTarget {
 export type FeeBearer = "PAYER" | "ORGANIZATION";
 
 /** Devis public : GET /seeds/quote */
-export interface SeedQuote {
+export interface SeedQuote extends QuoteChannelFields {
   type: string;
   price: number;
   serviceFee: number;
@@ -95,7 +96,7 @@ export function seedPaid(x: Pick<SeedView, "amount" | "total">): number {
 }
 
 /** Semence telle que l'API la renvoie (POST /seeds, GET /seeds/:id, GET /me/seeds). */
-export interface SeedView {
+export interface SeedView extends CreatedChannelFields {
   id: string;
   reference: string;
   status: "INITIATED" | "PENDING" | "SUCCEEDED" | "FAILED" | "EXPIRED" | "REFUNDED";

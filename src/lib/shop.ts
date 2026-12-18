@@ -4,6 +4,7 @@
  */
 import type { Locale } from "@/i18n/config";
 import { formatAmount } from "./format";
+import type { CreatedChannelFields, QuoteChannelFields } from "./payment";
 
 export const PRODUCT_CATEGORIES = ["BOOK", "MAGAZINE", "MUSIC", "BIBLE", "CLOTHING", "OTHER"] as const;
 export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
@@ -49,7 +50,7 @@ export interface ShopProduct extends ShopProductCard {
 }
 
 /** GET /shop/quote */
-export interface ShopQuote {
+export interface ShopQuote extends QuoteChannelFields {
   variantId: string;
   productId: string;
   quantity: number;
@@ -68,7 +69,7 @@ export interface ShopQuote {
 export type OrderStatus = "PENDING_PAYMENT" | "PAID" | "READY" | "PICKED_UP" | "CANCELLED" | "EXPIRED";
 
 /** Commande vue par l'acheteur (POST /shop/orders, GET /shop/orders/:id, GET /me/shop/orders). */
-export interface OrderView {
+export interface OrderView extends CreatedChannelFields {
   id: string;
   number: string;
   status: OrderStatus;

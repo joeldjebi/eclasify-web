@@ -6,10 +6,13 @@ import { useEffect, useState } from "react";
 import { formatAmount } from "@/lib/format";
 import { messageOf } from "@/lib/errors";
 import { useSession } from "@/lib/client/hooks";
-import { createOrder, fetchShopQuote } from "@/lib/client/shop";
-import { branchesFor, clampQuantity, maxQuantity, priceLabel, type ShopProduct, type ShopQuote } from "@/lib/shop";
+import { createOrder, fetchOrder, fetchShopQuote } from "@/lib/client/shop";
+import { saveLastPayChannel } from "@/lib/client/storage";
+import { instructionsOf, type ValidationItem } from "@/lib/payment";
+import { branchesFor, clampQuantity, maxQuantity, orderOutcome, priceLabel, type ShopProduct, type ShopQuote } from "@/lib/shop";
 import { Cover } from "./Cover";
 import { Icon } from "./Icon";
+import { ChannelPicker, PaymentWait, useChannelChoice } from "./PaymentChannels";
 import styles from "./Shop.module.css";
 
 /**
@@ -31,6 +34,9 @@ export function ProductView({ product: p }: { product: ShopProduct }) {
   const [qtyPick, setQtyPick] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<{ id: string; items: ValidationItem[] } | null>(null);
+  const choice = useChannelChoice();
+  const { channel, onQuote } = choice;
 
   // Valeurs effectives : le choix du fidèle s'il reste valable, sinon la première option possible
   const variant = p.variants.find((v) => v.id === variantPick && v.available) ?? p.variants.find((v) => v.available) ?? null;
@@ -42,27 +48,31 @@ export function ProductView({ product: p }: { product: ShopProduct }) {
 
   // Devis : après un court délai, jamais bloquant (sans devis, on montre le prix × quantité)
   const [settled, setSettled] = useState<{ key: string; quote: ShopQuote | null } | null>(null);
-  const key = variant && branch ? `${variant.id}|${branch.id}|${qty}` : "";
+  const key = variant && branch ? `${variant.id}|${branch.id}|${qty}|${channel ?? ""}` : "";
   useEffect(() => {
     if (!canBuy || !variant || !branch) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
-      fetchShopQuote(variant.id, branch.id, qty, ctl.signal)
-        .then((q) => !ctl.signal.aborted && setSettled({ key, quote: q }))
+      fetchShopQuote(variant.id, branch.id, qty, ctl.signal, channel)
+        .then((q) => {
+          if (ctl.signal.aborted) return;
+          onQuote(q);
+          setSettled({ key, quote: q });
+        })
         .catch(() => !ctl.signal.aborted && setSettled({ key, quote: null }));
     }, 300);
     return () => {
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [canBuy, variant, branch, qty, key]);
+  }, [canBuy, variant, branch, qty, key, channel, onQuote]);
   const quote = canBuy && settled?.key === key ? settled.quote : null;
   const quoting = canBuy && settled?.key !== key;
   const providerFees = quote?.providerFeesPaidByPayer === true;
   const showFee = !!quote && !providerFees && quote.serviceFee > 0;
 
   const buy = async () => {
-    if (!canBuy || !variant || !branch || busy) return;
+    if (!canBuy || !variant || !branch || busy || choice.needsChannel) return;
     if (session.status !== "authenticated") {
       router.push(`/connexion?next=${encodeURIComponent(pathname)}`);
       return;
@@ -70,9 +80,16 @@ export function ProductView({ product: p }: { product: ShopProduct }) {
     setBusy(true);
     setError(null);
     try {
-      const order = await createOrder(variant.id, branch.id, qty);
-      if (!order.checkoutUrl) throw new Error("no checkout url");
-      window.location.assign(order.checkoutUrl);
+      const order = await createOrder(variant.id, branch.id, qty, channel);
+      if (channel) saveLastPayChannel(channel);
+      if (order.checkoutUrl) {
+        window.location.assign(order.checkoutUrl);
+        return;
+      }
+      const items = instructionsOf(order);
+      if (!items) throw new Error("no checkout url");
+      setWaiting({ id: order.id, items });
+      setBusy(false);
     } catch (e) {
       setError(e instanceof Error && e.message === "no checkout url" ? t("paymentUnavailable") : messageOf(e));
       setBusy(false);
@@ -82,6 +99,16 @@ export function ProductView({ product: p }: { product: ShopProduct }) {
   const images = p.images.length > 0 ? p.images : p.image ? [p.image] : [];
   const price = variant ? money(variant.price) : priceLabel(p, (x) => t("from", { price: x }), locale);
   const place = (b: { name: string; city: string | null }) => (b.city && b.city !== b.name ? `${b.name} (${b.city})` : b.name);
+
+  if (waiting) {
+    return (
+      <PaymentWait
+        items={waiting.items}
+        resultHref={`/boutique/retour/${waiting.id}`}
+        poll={() => fetchOrder(waiting.id).then((o) => orderOutcome(o.status))}
+      />
+    );
+  }
 
   return (
     <div className={styles.product}>
@@ -174,6 +201,8 @@ export function ProductView({ product: p }: { product: ShopProduct }) {
               </div>
             </div>
 
+            {choice.channels ? <ChannelPicker channels={choice.channels} value={channel} onChange={choice.setChannel} /> : null}
+
             {quote ? (
               <div aria-live="polite">
                 <dl className={styles.receipt} aria-label={t("quoteLabel")}>
@@ -220,7 +249,7 @@ export function ProductView({ product: p }: { product: ShopProduct }) {
             {t("signInFirst")}
           </p>
         ) : null}
-        <button type="submit" className="btn btn-primary btn-lg" disabled={!canBuy || busy}>
+        <button type="submit" className="btn btn-primary btn-lg" disabled={!canBuy || busy || choice.needsChannel}>
           <Icon name="bag" size={18} /> {busy ? t("redirecting") : quote ? t("buyAmount", { amount: money(quote.total) }) : t("buy")}
         </button>
         <p className="muted" style={{ fontSize: 13, display: "flex", gap: 6, alignItems: "center" }}>

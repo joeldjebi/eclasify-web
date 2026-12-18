@@ -16,6 +16,7 @@ const K = {
   dataMode: "ecl.dataMode",
   heard: "ecl.heard",
   prompted: "ecl.testimonyPrompted",
+  payChannel: "ecl.payChannel",
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -199,4 +200,13 @@ export function markTestimonyPrompted(key: string) {
   all[key] = Date.now();
   const entries = Object.entries(all).sort((a, b) => a[1] - b[1]);
   write(K.prompted, Object.fromEntries(entries.slice(-500)));
+}
+
+/** Dernier moyen de paiement choisi (agrégateur PSP), pour le présélectionner la fois suivante. */
+export function getLastPayChannel(): string | null {
+  const v = read<unknown>(K.payChannel, null);
+  return typeof v === "string" && v ? v : null;
+}
+export function saveLastPayChannel(code: string) {
+  write(K.payChannel, code);
 }

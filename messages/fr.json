@@ -1607,5 +1607,20 @@
     "appTitle": "Retournez dans l'application",
     "appText": "Votre paiement est en cours de vérification. Revenez dans l'application Eclesify : elle affichera votre commande et votre code de retrait.",
     "backToApp": "Revenir dans l'application"
+  },
+  "PaymentChannel": {
+    "legend": "Moyen de paiement",
+    "choose": "Choisissez un moyen de paiement",
+    "mobileMoney": "Mobile Money",
+    "card": "Carte",
+    "waitKicker": "Paiement",
+    "waitTitle": "Validez le paiement",
+    "waitText": "Suivez les instructions ci-dessous. Cette page se met à jour toute seule dès que le paiement est confirmé.",
+    "slowTitle": "Toujours en attente",
+    "slowText": "Le paiement n'est pas encore confirmé. Si vous avez bien validé, votre reçu arrivera dès la confirmation.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "checkAgain": "Vérifier à nouveau"
   }
 }

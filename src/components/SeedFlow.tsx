@@ -5,12 +5,15 @@ import { useEffect, useState } from "react";
 import { formatAmount } from "@/lib/format";
 import { messageOf } from "@/lib/errors";
 import { useSession } from "@/lib/client/hooks";
-import { createSeed, fetchSeedQuote } from "@/lib/client/seeds";
+import { createSeed, fetchSeed, fetchSeedQuote } from "@/lib/client/seeds";
+import { saveLastPayChannel } from "@/lib/client/storage";
+import { instructionsOf, type ValidationItem } from "@/lib/payment";
 import type { Translate } from "@/i18n/runtime";
-import { amountBounds, amountProblem, type SeedQuote, type SeedTarget } from "@/lib/seed";
+import { amountBounds, amountProblem, seedOutcome, type SeedQuote, type SeedTarget } from "@/lib/seed";
 import type { Country } from "@/lib/types";
 import { Cover } from "./Cover";
 import { Icon } from "./Icon";
+import { ChannelPicker, PaymentWait, useChannelChoice } from "./PaymentChannels";
 import styles from "./SeedFlow.module.css";
 
 /**
@@ -38,37 +41,44 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<{ id: string; items: ValidationItem[] } | null>(null);
+  const choice = useChannelChoice();
+  const { channel, onQuote } = choice;
 
   const total = custom ? Number(custom) : amount;
   const problem = amountProblem(total, country, ts as unknown as Translate, symbol, locale);
 
   // Devis des frais de service : appelé après un court délai, jamais bloquant (s'il échoue, on montre le montant seul)
   // `settled` : dernier montant dont le devis est revenu (réussi ou non) ; le devis ne vaut que pour son prix
-  const [settled, setSettled] = useState<{ amount: number; quote: SeedQuote | null } | null>(null);
+  const [settled, setSettled] = useState<{ amount: number; channel: string | null; quote: SeedQuote | null } | null>(null);
   const branchId = target.branchId;
   const quotable = !problem && !!branchId;
   useEffect(() => {
     if (!quotable || !branchId) return;
     const ctl = new AbortController();
     const timer = setTimeout(() => {
-      fetchSeedQuote(branchId, total, ctl.signal)
-        .then((q) => !ctl.signal.aborted && setSettled({ amount: total, quote: q }))
-        .catch(() => !ctl.signal.aborted && setSettled({ amount: total, quote: null }));
+      fetchSeedQuote(branchId, total, ctl.signal, channel)
+        .then((q) => {
+          if (ctl.signal.aborted) return;
+          onQuote(q);
+          setSettled({ amount: total, channel, quote: q });
+        })
+        .catch(() => !ctl.signal.aborted && setSettled({ amount: total, channel, quote: null }));
     }, 350);
     return () => {
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [quotable, branchId, total]);
-  const quote = quotable && settled?.amount === total && settled.quote?.price === total ? settled.quote : null;
-  const quoting = quotable && settled?.amount !== total;
+  }, [quotable, branchId, total, channel, onQuote]);
+  const quote = quotable && settled?.amount === total && settled.channel === channel && settled.quote?.price === total ? settled.quote : null;
+  const quoting = quotable && (settled?.amount !== total || settled.channel !== channel);
   const payTotal = quote ? quote.total : total;
   // Compte où le fidèle paie les frais de l'opérateur : aucun frais de service, au prix
   const providerFeesByPayer = quote?.providerFeesPaidByPayer === true;
   const churchPays = !providerFeesByPayer && quote?.feeBearer === "ORGANIZATION";
 
   const submit = async () => {
-    if (problem || busy) return;
+    if (problem || busy || choice.needsChannel) return;
     if (session.status !== "authenticated") {
       router.push(`/connexion?next=${encodeURIComponent(pathname)}`);
       return;
@@ -76,14 +86,31 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
     setBusy(true);
     setError(null);
     try {
-      const seed = await createSeed(target, total, message);
-      if (!seed.paymentUrl) throw new Error("no payment url");
-      window.location.assign(seed.paymentUrl);
+      const seed = await createSeed(target, total, message, channel);
+      if (channel) saveLastPayChannel(channel);
+      if (seed.paymentUrl) {
+        window.location.assign(seed.paymentUrl);
+        return;
+      }
+      const items = instructionsOf(seed);
+      if (!items) throw new Error("no payment url");
+      setWaiting({ id: seed.id, items });
+      setBusy(false);
     } catch (e) {
       setError(e instanceof Error && e.message === "no payment url" ? tr("paymentUnavailable") : messageOf(e));
       setBusy(false);
     }
   };
+
+  if (waiting) {
+    return (
+      <PaymentWait
+        items={waiting.items}
+        resultHref={`/semer/retour/${waiting.id}`}
+        poll={() => fetchSeed(waiting.id).then((s) => seedOutcome(s.status))}
+      />
+    );
+  }
 
   return (
     <form
@@ -171,9 +198,13 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
         </p>
       ) : null}
 
-      <p className="muted" style={{ fontSize: 14 }}>
-        {tr("methodsAtFineopay")}
-      </p>
+      {choice.channels ? (
+        <ChannelPicker channels={choice.channels} value={channel} onChange={choice.setChannel} />
+      ) : (
+        <p className="muted" style={{ fontSize: 14 }}>
+          {tr("methodsAtFineopay")}
+        </p>
+      )}
 
       <label>
         <span className={styles.legend}>{tr("wordForPreacher")}</span>
@@ -187,7 +218,7 @@ export function SeedFlow({ target, country }: { target: SeedTarget; country: Cou
         </p>
       ) : null}
       {session.status === "guest" ? <p className="muted" style={{ fontSize: 14 }}>{tr("signInFirst")}</p> : null}
-      <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || busy}>
+      <button type="submit" className="btn btn-primary btn-lg" disabled={!!problem || busy || choice.needsChannel}>
         <Icon name="seed" size={18} />{" "}
         {busy ? tr("redirecting") : Number.isFinite(total) && total > 0 ? tr("sowAmount", { amount: money(providerFeesByPayer ? total : churchPays ? total : payTotal) }) : tr("sow")}
       </button>

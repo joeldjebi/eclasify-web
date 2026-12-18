@@ -14,11 +14,11 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 export const fetchShopProducts = (slug: string, p: { category?: string; q?: string; page?: number; limit?: number }, signal?: AbortSignal) =>
   api<ShopProductPage>(`shop/organizations/${encodeURIComponent(slug)}/products${qs(p)}`, { signal });
 
-export const fetchShopQuote = (variantId: string, branchId: string, quantity: number, signal?: AbortSignal) =>
-  api<ShopQuote>(`shop/quote${qs({ variantId, branchId, quantity })}`, { signal });
+export const fetchShopQuote = (variantId: string, branchId: string, quantity: number, signal?: AbortSignal, channel?: string | null) =>
+  api<ShopQuote>(`shop/quote${qs({ variantId, branchId, quantity, channel })}`, { signal });
 
-export const createOrder = (variantId: string, branchId: string, quantity: number) =>
-  api<OrderView>("shop/orders", { method: "POST", auth: true, body: { variantId, branchId, quantity, client: "web" } });
+export const createOrder = (variantId: string, branchId: string, quantity: number, channel?: string | null) =>
+  api<OrderView>("shop/orders", { method: "POST", auth: true, body: { variantId, branchId, quantity, ...(channel ? { channel } : {}), client: "web" } });
 
 /** `id` : identifiant de la commande ou du paiement (la page de retour n'a que ce dernier). */
 export const fetchOrder = (id: string, signal?: AbortSignal) => api<OrderView>(`shop/orders/${id}`, { auth: true, signal });

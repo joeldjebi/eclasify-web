@@ -1607,5 +1607,20 @@
     "appTitle": "Return to the app",
     "appText": "Your payment is being checked. Go back to the Eclesify app: it will show your order and pickup code.",
     "backToApp": "Back to the app"
+  },
+  "PaymentChannel": {
+    "legend": "Payment method",
+    "choose": "Choose a payment method",
+    "mobileMoney": "Mobile Money",
+    "card": "Card",
+    "waitKicker": "Payment",
+    "waitTitle": "Confirm the payment",
+    "waitText": "Follow the instructions below. This page updates by itself as soon as the payment is confirmed.",
+    "slowTitle": "Still waiting",
+    "slowText": "The payment is not confirmed yet. If you did confirm it, your receipt will arrive as soon as it is.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "checkAgain": "Check again"
   }
 }
