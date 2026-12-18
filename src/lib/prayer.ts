@@ -16,10 +16,48 @@ export interface HelpLine {
   phone: string;
 }
 
+export type PrayerRecipient = "CHURCH" | "INTERCESSORS" | "BOTH";
+export type CommitmentMode = "ONCE" | "DAILY";
+export type CommitmentStatus = "ACTIVE" | "COMPLETED" | "WITHDRAWN";
+
+/** Intercesseur qui prie pour une demande du fidèle (champ `intercessors` de GET /me/prayer-requests). */
+export interface PrayerIntercessor {
+  id: string;
+  displayName: string;
+  photoUrl: string | null;
+  organizationName: string | null;
+  timezone: string;
+  mode: CommitmentMode;
+  days: number;
+  times: string[];
+  note: string | null;
+  status: CommitmentStatus;
+  inactive: boolean;
+  endReason?: EndReason | null;
+  attendance?: Attendance;
+  checkIns: number;
+  lastCheckInAt: string | null;
+  createdAt: string;
+}
+
+export type EndReason = "ANSWERED" | "CLOSED" | "REQUEST_DELETED" | "EXPIRED" | "WITHDRAWN" | "SUSPENDED";
+export type SlotState = "PRAYED" | "MISSED" | "UPCOMING";
+
+/** Assiduité d'un engagement : `days` seulement dans le détail (GET /me/prayer-requests/:id). */
+export interface Attendance {
+  plannedSlots: number;
+  dueSlots: number;
+  prayedSlots: number;
+  missedSlots: number;
+  rate: number | null;
+  days?: { date: string; slots: { time: string; state: SlotState; checkedAt?: string }[] }[];
+}
+
 export interface PrayerCreated {
   id: string;
   status: PrayerStatus;
   createdAt: string;
+  toIntercessors?: boolean;
   wallPost: { id: string; status: WallStatus } | null;
   distress: boolean;
   helpLines: HelpLine[];
@@ -33,7 +71,13 @@ export interface PrayerChurch {
 
 export interface MyPrayer {
   id: string;
-  organization: PrayerChurch;
+  organization: PrayerChurch | null;
+  toIntercessors: boolean;
+  committedCount?: number;
+  maxIntercessors?: number;
+  activeCommitments?: number;
+  deletePenaltyDays?: number;
+  intercessors: PrayerIntercessor[];
   need: { slug: string; label: string } | null;
   text: string;
   visibility: PrayerVisibility;
@@ -63,10 +107,15 @@ export interface WallPost {
 export interface Paged<T> {
   items: T[];
   nextCursor: string | null;
+  /** Fin de la sanction après suppression d'une demande portée par des intercesseurs */
+  blockedUntil?: string | null;
 }
 
 export interface PrayerForm {
+  recipient: PrayerRecipient;
+  /** Vide = aucune église (seulement avec « Les intercesseurs ») */
   organizationId: string;
+  intercessorConsent: boolean;
   /** Slug d'un besoin, ou "other" */
   needSlug: string;
   text: string;
@@ -82,7 +131,9 @@ export interface PrayerForm {
 }
 
 export const emptyPrayerForm = (organizationId = ""): PrayerForm => ({
+  recipient: "CHURCH",
   organizationId,
+  intercessorConsent: false,
   needSlug: "other",
   text: "",
   visibility: "PASTOR_ONLY",
@@ -133,16 +184,21 @@ export function withWall(form: PrayerForm, shareOnWall: boolean): PrayerForm {
   };
 }
 
-export type PrayerFormError = "churchRequired" | "textRequired" | "textTooLong" | "channelRequired" | "wallRequired" | "wallTooLong";
+/** Le mur et « Recontactez-moi » passent par l'église : l'API les refuse sans église. */
+export const hasChurch = (form: Pick<PrayerForm, "organizationId" | "recipient">) => Boolean(form.organizationId);
+
+export type PrayerFormError = "consentRequired" | "churchRequired" | "textRequired" | "textTooLong" | "channelRequired" | "wallRequired" | "wallTooLong";
 
 /** Première erreur du formulaire (clé de `Prayer.form.errors`), ou null. */
 export function validatePrayer(form: PrayerForm): PrayerFormError | null {
-  if (!form.organizationId) return "churchRequired";
+  if (form.recipient !== "INTERCESSORS" && !form.organizationId) return "churchRequired";
   const text = form.text.trim();
   if (text.length < 3) return "textRequired";
   if (text.length > PRAYER_TEXT_MAX) return "textTooLong";
-  if (form.contactMe && !form.anonymous && !form.contactChannel) return "channelRequired";
-  if (form.shareOnWall) {
+  if (form.recipient !== "CHURCH" && !form.intercessorConsent) return "consentRequired";
+  const church = hasChurch(form);
+  if (church && form.contactMe && !form.anonymous && !form.contactChannel) return "channelRequired";
+  if (church && form.shareOnWall) {
     const wall = form.wallText.trim();
     if (!wall) return "wallRequired";
     if (wall.length > WALL_TEXT_MAX) return "wallTooLong";
@@ -152,17 +208,22 @@ export function validatePrayer(form: PrayerForm): PrayerFormError | null {
 
 /** Corps de POST /me/prayer-requests (jamais de contactMe en anonyme). */
 export function prayerPayload(form: PrayerForm) {
-  const contactMe = form.contactMe && !form.anonymous;
+  const church = hasChurch(form);
+  const contactMe = form.contactMe && !form.anonymous && church;
+  const shareOnWall = form.shareOnWall && church;
+  const toIntercessors = form.recipient !== "CHURCH";
   return {
-    organizationId: form.organizationId,
+    ...(church ? { organizationId: form.organizationId } : {}),
+    toIntercessors,
+    ...(toIntercessors ? { intercessorConsent: true } : {}),
     needSlug: form.needSlug === "other" ? null : form.needSlug,
     text: form.text.trim(),
     visibility: form.visibility,
     anonymous: form.anonymous,
     contactMe,
     ...(contactMe && form.contactChannel ? { contactChannel: form.contactChannel } : {}),
-    shareOnWall: form.shareOnWall,
-    ...(form.shareOnWall ? { wallText: form.wallText.trim(), wallAnonymous: form.wallAnonymous } : {}),
+    shareOnWall,
+    ...(shareOnWall ? { wallText: form.wallText.trim(), wallAnonymous: form.wallAnonymous } : {}),
   };
 }
 

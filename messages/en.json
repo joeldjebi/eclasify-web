@@ -1203,7 +1203,8 @@
     "mySeeds": "My seeds",
     "signedOut": "You're signed out. See you soon!",
     "signOut": "Sign out",
-    "prayers": "My prayer requests"
+    "prayers": "My prayer requests",
+    "intercession": "Intercessor space"
   },
   "Theme": {
     "toLight": "Switch to light appearance",
@@ -1418,7 +1419,8 @@
         "channelRequired": "Choose how to reach you: call or WhatsApp.",
         "wallRequired": "Add the public version of your request.",
         "wallTooLong": "The public version can’t be longer than {max} characters.",
-        "dailyLimit": "You’ve already sent 3 requests today. You’ll be able to send a new one tomorrow."
+        "dailyLimit": "You’ve already sent 3 requests today. You’ll be able to send a new one tomorrow.",
+        "consentRequired": "Tick the consent box to entrust your request to the intercessors."
       },
       "sent": {
         "title": "Your request has been sent",
@@ -1426,7 +1428,26 @@
         "wallPending": "Your public version will appear on the wall once the church approves it.",
         "mine": "My prayer requests",
         "another": "Send another request"
-      }
+      },
+      "recipient": "Who is it for?",
+      "recipientChurch": "My church",
+      "recipientChurchHint": "The pastor and the church team.",
+      "recipientIntercessors": "Intercessors",
+      "recipientIntercessorsHint": "Believers verified by Eclesify pray for you. A church is optional.",
+      "recipientBoth": "Both",
+      "recipientBothHint": "My church and the intercessors.",
+      "churchOptional": "Church (optional)",
+      "noChurchOption": "No church",
+      "consent": "I agree that intercessors verified by Eclesify may read the full text of my request. My phone number is never shared; if I stay anonymous, my name does not appear.",
+      "needsChurch": "Not available without a church.",
+      "intercessorsLink": "Want to pray for others? Become an intercessor",
+      "trustIntercessors": "Your request is read only by intercessors verified by Eclesify, with your consent. It is never published without your consent.",
+      "sentIntercessors": "Your request was passed on to the intercessors. As soon as one of them commits to pray, you will see them in “My prayer requests”.",
+      "sentBoth": "{church} received it and it was passed on to the intercessors. You will see who is praying for you in “My prayer requests”.",
+      "leadIntercessors": "Entrust what you are carrying. Verified intercessors will pray for you.",
+      "leadBoth": "Entrust what you are carrying. Your church and intercessors will pray for you.",
+      "trustBoth": "Your request is read by {who} and by intercessors verified by Eclesify, with your consent. It is never published without your consent.",
+      "blocked": "You will be able to send a new request on {date}."
     },
     "wall": {
       "metaTitle": "Prayer wall",
@@ -1499,7 +1520,53 @@
       "reason": "Reason: {reason}",
       "retention": "Completed requests are automatically deleted 6 months after their last activity.",
       "more": "Show more",
-      "loadError": "Your requests couldn’t load."
+      "loadError": "Your requests couldn’t load.",
+      "recipient": {
+        "church": "Sent to: {church}",
+        "intercessors": "Sent to: the intercessors",
+        "both": "Sent to: {church} and the intercessors"
+      },
+      "intercessors": {
+        "title": "They are praying for you",
+        "empty": "No intercessor has committed to pray for this request yet.",
+        "church": "Church: {church}",
+        "note": "Their note: “{note}”",
+        "checkIns": "{count, plural, =0 {No prayer logged yet} one {# prayer logged} other {# prayers logged}}",
+        "status": {
+          "ACTIVE": "Praying now",
+          "COMPLETED": "Finished praying",
+          "WITHDRAWN": "Withdrew"
+        },
+        "inactive": "This profile is no longer active.",
+        "report": "Report",
+        "reportTitle": "Why are you reporting {name}?",
+        "reasonLabel": "Reason for the report",
+        "reasonHint": "Between 3 and 500 characters. Only the Eclesify team will read it.",
+        "send": "Send the report",
+        "reported": "Thank you, your report has been received.",
+        "reasonInvalid": "Explain in a few words (3 to 500 characters).",
+        "attendance": "{prayed, plural, =0 {0 prayers} one {# prayer} other {# prayers}} out of {planned} planned{rate, select, none {} other { ({rate}%)}} · {missed, plural, =0 {none missed} one {# missed} other {# missed}}",
+        "showDetail": "Show day-by-day detail",
+        "hideDetail": "Hide detail",
+        "detailError": "The detail could not load.",
+        "slotState": {
+          "PRAYED": "prayed",
+          "MISSED": "missed",
+          "UPCOMING": "upcoming"
+        },
+        "endReason": {
+          "ANSWERED": "Subject answered",
+          "CLOSED": "Finished",
+          "REQUEST_DELETED": "Request deleted",
+          "EXPIRED": "Finished",
+          "WITHDRAWN": "Withdrew",
+          "SUSPENDED": "Inactive"
+        }
+      },
+      "intercessorsCount": "{count}/{max} intercessors",
+      "deletedBlocked": "Request deleted. You will be able to send a new request on {date}.",
+      "deleteAnyway": "Delete anyway",
+      "blocked": "You will be able to send a new request on {date}."
     }
   },
   "Distress": {
@@ -1622,5 +1689,151 @@
     "copied": "Copied",
     "open": "Open",
     "checkAgain": "Check again"
+  },
+  "Intercession": {
+    "metaTitle": "Intercessor space",
+    "title": "Intercessor space",
+    "lead": "Pray for the requests believers entrust to you, at your own pace.",
+    "guestTitle": "Sign in to become an intercessor",
+    "signIn": "Sign in",
+    "loadError": "Your space could not load. Try again in a moment.",
+    "retry": "Try again",
+    "intro": {
+      "title": "Become an intercessor",
+      "text": "Believers entrust their prayer requests to intercessors. Once Eclesify has verified your profile, you can pick subjects and commit to pray, at the times that suit you.",
+      "point1": "Your profile is verified by Eclesify before it becomes active.",
+      "point2": "You read the full text of requests only with the believer’s consent: keep it confidential.",
+      "point3": "Your phone number is never shared with believers."
+    },
+    "form": {
+      "applyTitle": "My application",
+      "editTitle": "Edit my profile",
+      "displayName": "Display name",
+      "displayNameHint": "The name believers will see when you pray for them (cannot be changed later).",
+      "bio": "About you",
+      "bioPlaceholder": "A few words about you and your prayer life…",
+      "photo": "Photo link (optional)",
+      "photoHint": "An https:// address pointing to an image.",
+      "church": "Church (optional)",
+      "noChurch": "No church",
+      "counter": "{count} / {max}",
+      "submitApply": "Send my application",
+      "submitEdit": "Save",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "applied": "Application sent. You will be notified once it is reviewed.",
+      "saved": "Profile saved.",
+      "errors": {
+        "nameRequired": "Enter a display name (at least 2 characters).",
+        "nameTooLong": "The display name cannot exceed 80 characters.",
+        "bioTooLong": "The bio cannot exceed 500 characters.",
+        "photoInvalid": "The photo link must start with https://."
+      }
+    },
+    "state": {
+      "PENDING": "Application under review",
+      "PENDINGText": "The Eclesify team is reviewing your profile. You can complete it in the meantime.",
+      "REJECTED": "Application not accepted",
+      "REJECTEDText": "Fix your profile and save: it will go back to review.",
+      "SUSPENDED": "Profile suspended",
+      "SUSPENDEDText": "You cannot commit to pray while the profile is suspended.",
+      "VERIFIED": "Profile verified",
+      "reason": "Reason: {reason}",
+      "edit": "Edit my profile"
+    },
+    "stats": "{active, plural, =0 {No ongoing commitment} one {# ongoing commitment} other {# ongoing commitments}} · {checkIns, plural, =0 {no prayer logged} one {# prayer logged} other {# prayers logged}}",
+    "tabs": {
+      "label": "Intercessor space",
+      "subjects": "Subjects to pray for",
+      "commitments": "My commitments"
+    },
+    "subjects": {
+      "filter": "Need",
+      "all": "All needs",
+      "empty": "No subject to pray for right now",
+      "emptyText": "Come back soon: new requests arrive regularly.",
+      "anonymous": "A believer",
+      "count": "{count} / {max} intercessors",
+      "full": "Full",
+      "pray": "I will pray",
+      "prayed": "Already carried by the church",
+      "more": "Show more",
+      "loadError": "Subjects could not load."
+    },
+    "commit": {
+      "title": "I will pray",
+      "editTitle": "Edit my commitment",
+      "subject": "Subject: {text}",
+      "mode": "Rhythm",
+      "once": "Once",
+      "daily": "Every day",
+      "days": "Number of days (1 to 40)",
+      "times": "Prayer times (1 to 3)",
+      "time": "Time {n}",
+      "timeZone": "Times are in {zone}.",
+      "addTime": "Add a time",
+      "removeTime": "Remove time {n}",
+      "note": "A word for the believer (optional)",
+      "notePlaceholder": "E.g. “I am praying with you, be strong!”",
+      "counter": "{count} / {max}",
+      "submit": "I commit to pray",
+      "save": "Save",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "done": "Thank you! The believer will see that you are praying for them.",
+      "updated": "Commitment updated.",
+      "errors": {
+        "timeRequired": "Choose at least one time.",
+        "timeInvalid": "Choose 1 to 3 valid times.",
+        "timeDuplicate": "Each time can only be chosen once.",
+        "daysRange": "The number of days must be between 1 and 40.",
+        "noteTooLong": "Your note cannot exceed 280 characters."
+      }
+    },
+    "slot": {
+      "once": "Once, at {times} ({zone})",
+      "daily": "Every day for {days, plural, one {# day} other {# days}} at {times} ({zone})",
+      "zoneVowel": "{city} time"
+    },
+    "commitments": {
+      "active": "Ongoing",
+      "ended": "Finished",
+      "empty": "No commitment yet",
+      "emptyText": "Pick a subject in “Subjects to pray for” to get started.",
+      "status": {
+        "ACTIVE": "Ongoing",
+        "COMPLETED": "Finished",
+        "WITHDRAWN": "Withdrawn"
+      },
+      "answered": "Answered",
+      "answeredText": "This subject has been answered. Let us give thanks!",
+      "checkIns": "{count, plural, =0 {No prayer logged yet} one {# prayer logged} other {# prayers logged}}",
+      "checkIn": "I prayed today",
+      "checkedIn": "Already logged today",
+      "checkedInDone": "Prayer logged, thank you!",
+      "edit": "Edit",
+      "withdraw": "Withdraw",
+      "confirmWithdraw": "Withdraw from this subject? The believer will see that you no longer pray for them.",
+      "confirmYes": "Yes, withdraw",
+      "cancel": "Cancel",
+      "withdrawn": "You have withdrawn from this subject.",
+      "until": "Until {date}",
+      "loadError": "Your commitments could not load.",
+      "checkInAt": "I prayed at {time}",
+      "slotPrayed": "{time}: prayed",
+      "slotMissed": "{time}: missed",
+      "slotUpcoming": "{time}: upcoming (opens 30 min before)",
+      "attendance": "{prayed} out of {planned} planned{rate, select, none {} other { ({rate}%)}} · {missed, plural, =0 {none missed} one {# missed} other {# missed}}",
+      "removed": "Subject removed by the believer",
+      "endReason": {
+        "ANSWERED": "Subject answered",
+        "CLOSED": "Subject closed",
+        "REQUEST_DELETED": "Subject removed by the believer",
+        "EXPIRED": "Period over",
+        "WITHDRAWN": "You withdrew",
+        "SUSPENDED": "Profile suspended"
+      }
+    },
+    "stats_attendance": "Attendance: {rate}%"
   }
 }

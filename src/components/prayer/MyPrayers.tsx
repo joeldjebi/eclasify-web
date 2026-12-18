@@ -2,20 +2,22 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { messageOf } from "@/lib/errors";
+import { ApiError, messageOf } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { useSession } from "@/lib/client/hooks";
 import { closePrayer, deletePrayer, fetchMyPrayers, markPrayerAnswered } from "@/lib/client/prayer";
 import { toast } from "@/lib/client/toast";
 import type { MyPrayer } from "@/lib/prayer";
 import { EmptyState } from "../EmptyState";
+import { IntercessorsOfRequest } from "./IntercessorsOfRequest";
 import styles from "./Prayer.module.css";
 
-function Request({ r, onChange, onDeleted }: { r: MyPrayer; onChange: (r: MyPrayer) => void; onDeleted: (id: string) => void }) {
+function Request({ r, onChange, onDeleted, onBlocked }: { r: MyPrayer; onChange: (r: MyPrayer) => void; onDeleted: (id: string) => void; onBlocked: (until: string) => void }) {
   const t = useTranslations("Prayer.mine");
   const locale = useLocale() === "en" ? "en" : "fr";
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [warning, setWarning] = useState<string | null>(null);
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     try {
@@ -34,7 +36,7 @@ function Request({ r, onChange, onDeleted }: { r: MyPrayer; onChange: (r: MyPray
     <article className={styles.request}>
       <div className={styles.badges}>
         <span className={`${styles.badge} ${r.status === "ANSWERED" ? styles.badgeGreen : r.status === "PRAYED" ? styles.badgeBlue : ""}`}>{t(`status.${r.status}`)}</span>
-        <span className={styles.badge}>{r.organization.name}</span>
+        {r.organization ? <span className={styles.badge}>{r.organization.name}</span> : null}
         {r.need ? <span className={styles.badge}>{r.need.label}</span> : null}
         <span className="faint" style={{ fontSize: 13 }}>
           {formatDate(r.createdAt, locale)}
@@ -42,14 +44,22 @@ function Request({ r, onChange, onDeleted }: { r: MyPrayer; onChange: (r: MyPray
       </div>
       <p className={styles.postText}>{r.text}</p>
       <p className={styles.progress}>
-        {t("prayedTimes", { count: r.prayedCount })}
+        {r.toIntercessors && (r.committedCount ?? 0) > 0 && r.maxIntercessors ? t("intercessorsCount", { count: r.committedCount ?? 0, max: r.maxIntercessors }) : t("prayedTimes", { count: r.prayedCount })}
         {r.lastPrayedAt ? ` · ${t("lastPrayed", { date: formatDate(r.lastPrayedAt, locale) })}` : ""}
       </p>
+      <p className={styles.note}>
+        {r.organization && r.toIntercessors
+          ? t("recipient.both", { church: r.organization.name })
+          : r.organization
+            ? t("recipient.church", { church: r.organization.name })
+            : t("recipient.intercessors")}
+      </p>
       <div className={styles.badges}>
-        <span className={styles.note}>{t(r.visibility === "PRAYER_TEAM" ? "visibilityTeam" : "visibilityPastor")}</span>
-        {r.anonymous ? <span className={styles.note}>· {t("anonymous")}</span> : null}
+        {r.organization ? <span className={styles.note}>{t(r.visibility === "PRAYER_TEAM" ? "visibilityTeam" : "visibilityPastor")}</span> : null}
+        {r.anonymous ? <span className={styles.note}>{r.organization ? "· " : ""}{t("anonymous")}</span> : null}
         {r.contactMe && r.contactChannel ? <span className={styles.note}>· {t("contact", { channel: t(r.contactChannel === "CALL" ? "call" : "whatsapp") })}</span> : null}
       </div>
+      {r.toIntercessors ? <IntercessorsOfRequest requestId={r.id} items={r.intercessors ?? []} /> : null}
       {wall && wallStatus ? (
         <p className={styles.note}>
           {t("wall", { status: t(`wallStatus.${wallStatus}`) })}
@@ -57,23 +67,39 @@ function Request({ r, onChange, onDeleted }: { r: MyPrayer; onChange: (r: MyPray
         </p>
       ) : null}
       {confirming ? (
-        <div className={styles.confirm} role="alertdialog" aria-label={t("confirmDelete")}>
-          <span>{t("confirmDelete")}</span>
+        <div className={styles.confirm} role="alertdialog" aria-label={warning ?? t("confirmDelete")}>
+          <span>{warning ?? t("confirmDelete")}</span>
           <button
             type="button"
             className="btn btn-dark btn-sm"
             disabled={busy}
-            onClick={() =>
-              run(async () => {
-                await deletePrayer(r.id);
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const res = await deletePrayer(r.id, warning !== null);
                 onDeleted(r.id);
-                toast(t("deleted"));
-              })
-            }
+                if (res.blockedUntil) {
+                  onBlocked(res.blockedUntil);
+                  toast(t("deletedBlocked", { date: formatDate(res.blockedUntil, locale) }));
+                } else toast(t("deleted"));
+              } catch (e) {
+                if (e instanceof ApiError && e.status === 409 && e.code === "INTERCESSORS_ACTIVE") setWarning(e.message);
+                else toast(messageOf(e));
+              } finally {
+                setBusy(false);
+              }
+            }}
           >
-            {t("confirmYes")}
+            {warning ? t("deleteAnyway") : t("confirmYes")}
           </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(false)}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => {
+              setConfirming(false);
+              setWarning(null);
+            }}
+          >
             {t("cancel")}
           </button>
         </div>
@@ -127,6 +153,9 @@ export function MyPrayers() {
   const [more, setMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [now] = useState(() => Date.now());
+  const [blockedUntil, setBlockedUntil] = useState<string | null>(null);
+  const locale = useLocale() === "en" ? "en" : "fr";
 
   const load = useCallback(async (from: string | null) => {
     setLoading(true);
@@ -135,6 +164,7 @@ export function MyPrayers() {
       const page = await fetchMyPrayers(from);
       setItems((cur) => (from ? [...cur, ...page.items] : page.items));
       setCursor(page.nextCursor);
+      if (page.blockedUntil !== undefined) setBlockedUntil(page.blockedUntil);
       setMore(Boolean(page.nextCursor));
     } catch {
       setError(true);
@@ -173,6 +203,7 @@ export function MyPrayers() {
           {t("new")}
         </Link>
       </div>
+      {blockedUntil && new Date(blockedUntil).getTime() > now ? <p className={styles.note}>{t("blocked", { date: formatDate(blockedUntil, locale) })}</p> : null}
       {error ? (
         <p className={styles.error} role="alert">
           {t("loadError")}
@@ -185,7 +216,7 @@ export function MyPrayers() {
       ) : (
         <div className={styles.feed} aria-busy={loading}>
           {items.map((r) => (
-            <Request key={r.id} r={r} onChange={(n) => setItems((cur) => cur.map((x) => (x.id === n.id ? n : x)))} onDeleted={(id) => setItems((cur) => cur.filter((x) => x.id !== id))} />
+            <Request key={r.id} r={r} onChange={(n) => setItems((cur) => cur.map((x) => (x.id === n.id ? n : x)))} onDeleted={(id) => setItems((cur) => cur.filter((x) => x.id !== id))} onBlocked={setBlockedUntil} />
           ))}
           {more ? (
             <button type="button" className="btn btn-soft" style={{ alignSelf: "center" }} disabled={loading} onClick={() => void load(cursor)}>

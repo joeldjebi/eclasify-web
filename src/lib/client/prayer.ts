@@ -13,7 +13,9 @@ export const fetchMyPrayers = (cursor: string | null) =>
 
 export const markPrayerAnswered = (id: string) => api<MyPrayer>(`me/prayer-requests/${id}/answered`, { method: "POST", body: {}, auth: true });
 export const closePrayer = (id: string) => api<MyPrayer>(`me/prayer-requests/${id}/close`, { method: "POST", body: {}, auth: true });
-export const deletePrayer = (id: string) => api<{ deleted: true }>(`me/prayer-requests/${id}`, { method: "DELETE", auth: true });
+export const fetchMyPrayer = (id: string) => api<MyPrayer>(`me/prayer-requests/${id}`, { auth: true });
+export const deletePrayer = (id: string, confirm = false) =>
+  api<{ deleted: true; blockedUntil?: string | null }>(`me/prayer-requests/${id}${confirm ? "?confirm=true" : ""}`, { method: "DELETE", auth: true });
 
 export const fetchWall = (organizationId: string | undefined, cursor: string | null, limit = 12) =>
   api<Paged<WallPost>>(

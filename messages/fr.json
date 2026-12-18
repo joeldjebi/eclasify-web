@@ -1203,7 +1203,8 @@
     "mySeeds": "Mes semences",
     "signedOut": "Vous êtes déconnecté. À bientôt !",
     "signOut": "Se déconnecter",
-    "prayers": "Mes demandes de prière"
+    "prayers": "Mes demandes de prière",
+    "intercession": "Espace intercesseur"
   },
   "Theme": {
     "toLight": "Passer en apparence claire",
@@ -1418,7 +1419,8 @@
         "channelRequired": "Choisissez comment vous recontacter : appel ou WhatsApp.",
         "wallRequired": "Ajoutez la version publique de votre demande.",
         "wallTooLong": "La version publique ne peut pas dépasser {max} caractères.",
-        "dailyLimit": "Vous avez déjà envoyé 3 demandes aujourd’hui. Vous pourrez en envoyer une nouvelle demain."
+        "dailyLimit": "Vous avez déjà envoyé 3 demandes aujourd’hui. Vous pourrez en envoyer une nouvelle demain.",
+        "consentRequired": "Cochez la case de consentement pour confier votre demande aux intercesseurs."
       },
       "sent": {
         "title": "Votre demande a été envoyée",
@@ -1426,7 +1428,26 @@
         "wallPending": "Votre version publique apparaîtra sur le mur après validation par l’église.",
         "mine": "Mes demandes de prière",
         "another": "Faire une autre demande"
-      }
+      },
+      "recipient": "À qui l’adresser ?",
+      "recipientChurch": "Mon église",
+      "recipientChurchHint": "Le pasteur et l’équipe de l’église.",
+      "recipientIntercessors": "Les intercesseurs",
+      "recipientIntercessorsHint": "Des fidèles validés par Eclesify prient pour vous. L’église est facultative.",
+      "recipientBoth": "Les deux",
+      "recipientBothHint": "Mon église et les intercesseurs.",
+      "churchOptional": "Église (facultative)",
+      "noChurchOption": "Aucune église",
+      "consent": "J’accepte que des intercesseurs validés par Eclesify lisent le texte complet de ma demande. Mon numéro n’est jamais partagé ; si je reste anonyme, mon nom n’apparaît pas.",
+      "needsChurch": "Indisponible sans église.",
+      "intercessorsLink": "Vous souhaitez prier pour les autres ? Devenir intercesseur",
+      "trustIntercessors": "Votre demande est lue uniquement par des intercesseurs validés par Eclesify, avec votre accord. Elle n’est jamais publiée sans votre accord.",
+      "sentIntercessors": "Votre demande a été transmise aux intercesseurs. Dès que l’un d’eux s’engage à prier, vous le verrez dans « Mes demandes de prière ».",
+      "sentBoth": "{church} l’a reçue et elle a été transmise aux intercesseurs. Vous verrez ceux qui prient pour vous dans « Mes demandes de prière ».",
+      "leadIntercessors": "Confiez ce que vous portez. Des intercesseurs validés prieront pour vous.",
+      "leadBoth": "Confiez ce que vous portez. L’église et des intercesseurs prieront pour vous.",
+      "trustBoth": "Votre demande est lue par {who} et par des intercesseurs validés par Eclesify, avec votre accord. Elle n’est jamais publiée sans votre accord.",
+      "blocked": "Vous pourrez envoyer une nouvelle demande le {date}."
     },
     "wall": {
       "metaTitle": "Mur de prière",
@@ -1499,7 +1520,53 @@
       "reason": "Motif : {reason}",
       "retention": "Les demandes terminées sont supprimées automatiquement 6 mois après leur dernière activité.",
       "more": "Voir plus",
-      "loadError": "Vos demandes n’ont pas pu se charger."
+      "loadError": "Vos demandes n’ont pas pu se charger.",
+      "recipient": {
+        "church": "Adressée à : {church}",
+        "intercessors": "Adressée à : les intercesseurs",
+        "both": "Adressée à : {church} et les intercesseurs"
+      },
+      "intercessors": {
+        "title": "Ils prient pour vous",
+        "empty": "Aucun intercesseur ne s’est encore engagé à prier pour cette demande.",
+        "church": "Église : {church}",
+        "note": "Son mot : « {note} »",
+        "checkIns": "{count, plural, =0 {Pas encore de prière pointée} one {# prière pointée} other {# prières pointées}}",
+        "status": {
+          "ACTIVE": "Prie en ce moment",
+          "COMPLETED": "A fini de prier",
+          "WITHDRAWN": "S’est retiré"
+        },
+        "inactive": "Ce profil n’est plus actif.",
+        "report": "Signaler",
+        "reportTitle": "Pourquoi signalez-vous {name} ?",
+        "reasonLabel": "Motif du signalement",
+        "reasonHint": "Entre 3 et 500 caractères. Seule l’équipe Eclesify le lira.",
+        "send": "Envoyer le signalement",
+        "reported": "Merci, votre signalement a bien été reçu.",
+        "reasonInvalid": "Expliquez en quelques mots (3 à 500 caractères).",
+        "attendance": "{prayed, plural, =0 {0 prière} one {# prière} other {# prières}} sur {planned} prévues{rate, select, none {} other { ({rate} %)}} · {missed, plural, =0 {aucune manquée} one {# manquée} other {# manquées}}",
+        "showDetail": "Voir le détail jour par jour",
+        "hideDetail": "Masquer le détail",
+        "detailError": "Le détail n’a pas pu se charger.",
+        "slotState": {
+          "PRAYED": "prié",
+          "MISSED": "manqué",
+          "UPCOMING": "à venir"
+        },
+        "endReason": {
+          "ANSWERED": "Sujet exaucé",
+          "CLOSED": "Terminé",
+          "REQUEST_DELETED": "Demande supprimée",
+          "EXPIRED": "Terminé",
+          "WITHDRAWN": "S’est retiré",
+          "SUSPENDED": "Inactif"
+        }
+      },
+      "intercessorsCount": "{count}/{max} intercesseurs",
+      "deletedBlocked": "Demande supprimée. Vous pourrez envoyer une nouvelle demande le {date}.",
+      "deleteAnyway": "Supprimer quand même",
+      "blocked": "Vous pourrez envoyer une nouvelle demande le {date}."
     }
   },
   "Distress": {
@@ -1622,5 +1689,151 @@
     "copied": "Copié",
     "open": "Ouvrir",
     "checkAgain": "Vérifier à nouveau"
+  },
+  "Intercession": {
+    "metaTitle": "Espace intercesseur",
+    "title": "Espace intercesseur",
+    "lead": "Priez pour les demandes de fidèles qui vous les confient, à votre rythme.",
+    "guestTitle": "Connectez-vous pour devenir intercesseur",
+    "signIn": "Se connecter",
+    "loadError": "Votre espace n’a pas pu se charger. Réessayez dans un instant.",
+    "retry": "Réessayer",
+    "intro": {
+      "title": "Devenir intercesseur",
+      "text": "Des fidèles confient leurs demandes de prière aux intercesseurs. Après validation de votre profil par l’équipe Eclesify, vous pourrez choisir des sujets et vous engager à prier, avec les horaires qui vous conviennent.",
+      "point1": "Votre profil est validé par Eclesify avant d’être actif.",
+      "point2": "Vous lisez le texte complet des demandes, uniquement avec l’accord du fidèle : gardez-le dans la confidentialité.",
+      "point3": "Votre numéro n’est jamais partagé avec les fidèles."
+    },
+    "form": {
+      "applyTitle": "Ma candidature",
+      "editTitle": "Modifier mon profil",
+      "displayName": "Nom affiché",
+      "displayNameHint": "Le nom que verront les fidèles pour qui vous priez (non modifiable ensuite).",
+      "bio": "Présentation",
+      "bioPlaceholder": "Quelques mots sur vous et sur votre vie de prière…",
+      "photo": "Lien de votre photo (facultatif)",
+      "photoHint": "Une adresse https:// vers une image.",
+      "church": "Église (facultative)",
+      "noChurch": "Aucune église",
+      "counter": "{count} / {max}",
+      "submitApply": "Envoyer ma candidature",
+      "submitEdit": "Enregistrer",
+      "cancel": "Annuler",
+      "sending": "Envoi…",
+      "applied": "Candidature envoyée. Vous serez prévenu dès sa validation.",
+      "saved": "Profil enregistré.",
+      "errors": {
+        "nameRequired": "Indiquez le nom affiché (2 caractères au moins).",
+        "nameTooLong": "Le nom affiché ne peut pas dépasser 80 caractères.",
+        "bioTooLong": "La présentation ne peut pas dépasser 500 caractères.",
+        "photoInvalid": "Le lien de la photo doit commencer par https://."
+      }
+    },
+    "state": {
+      "PENDING": "Candidature en cours de validation",
+      "PENDINGText": "L’équipe Eclesify examine votre profil. Vous pouvez le compléter en attendant.",
+      "REJECTED": "Candidature non retenue",
+      "REJECTEDText": "Corrigez votre profil puis enregistrez : il repartira en validation.",
+      "SUSPENDED": "Profil suspendu",
+      "SUSPENDEDText": "Vous ne pouvez plus vous engager à prier tant que le profil est suspendu.",
+      "VERIFIED": "Profil validé",
+      "reason": "Motif : {reason}",
+      "edit": "Modifier mon profil"
+    },
+    "stats": "{active, plural, =0 {Aucun engagement en cours} one {# engagement en cours} other {# engagements en cours}} · {checkIns, plural, =0 {aucune prière pointée} one {# prière pointée} other {# prières pointées}}",
+    "tabs": {
+      "label": "Espace intercesseur",
+      "subjects": "Sujets à porter",
+      "commitments": "Mes engagements"
+    },
+    "subjects": {
+      "filter": "Besoin",
+      "all": "Tous les besoins",
+      "empty": "Aucun sujet à porter pour le moment",
+      "emptyText": "Revenez bientôt : de nouvelles demandes arrivent régulièrement.",
+      "anonymous": "Un fidèle",
+      "count": "{count} / {max} intercesseurs",
+      "full": "Complet",
+      "pray": "Je vais prier",
+      "prayed": "Déjà portée par l’église",
+      "more": "Voir plus",
+      "loadError": "Les sujets n’ont pas pu se charger."
+    },
+    "commit": {
+      "title": "Je vais prier",
+      "editTitle": "Modifier mon engagement",
+      "subject": "Sujet : {text}",
+      "mode": "Rythme",
+      "once": "Une fois",
+      "daily": "Chaque jour",
+      "days": "Nombre de jours (1 à 40)",
+      "times": "Heures de prière (1 à 3)",
+      "time": "Heure {n}",
+      "timeZone": "Heures en {zone}.",
+      "addTime": "Ajouter une heure",
+      "removeTime": "Retirer l’heure {n}",
+      "note": "Un mot pour le fidèle (facultatif)",
+      "notePlaceholder": "Ex. : « Je prie avec vous, courage ! »",
+      "counter": "{count} / {max}",
+      "submit": "Je m’engage à prier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "sending": "Envoi…",
+      "done": "Merci ! Le fidèle verra que vous priez pour lui.",
+      "updated": "Engagement modifié.",
+      "errors": {
+        "timeRequired": "Choisissez au moins une heure.",
+        "timeInvalid": "Choisissez de 1 à 3 heures valides.",
+        "timeDuplicate": "Chaque heure ne peut être choisie qu’une fois.",
+        "daysRange": "Le nombre de jours doit être compris entre 1 et 40.",
+        "noteTooLong": "Votre mot ne peut pas dépasser 280 caractères."
+      }
+    },
+    "slot": {
+      "once": "Une fois, à {times} ({zone})",
+      "daily": "Chaque jour pendant {days, plural, one {# jour} other {# jours}} à {times} ({zone})",
+      "zoneVowel": "{vowel, select, yes {heure d’{city}} other {heure de {city}}}"
+    },
+    "commitments": {
+      "active": "En cours",
+      "ended": "Terminés",
+      "empty": "Aucun engagement pour le moment",
+      "emptyText": "Choisissez un sujet dans « Sujets à porter » pour commencer.",
+      "status": {
+        "ACTIVE": "En cours",
+        "COMPLETED": "Terminé",
+        "WITHDRAWN": "Retiré"
+      },
+      "answered": "Exaucé",
+      "answeredText": "Ce sujet a été exaucé. Rendons grâce !",
+      "checkIns": "{count, plural, =0 {Pas encore de prière pointée} one {# prière pointée} other {# prières pointées}}",
+      "checkIn": "J’ai prié aujourd’hui",
+      "checkedIn": "Déjà pointé aujourd’hui",
+      "checkedInDone": "Prière pointée, merci !",
+      "edit": "Modifier",
+      "withdraw": "Me retirer",
+      "confirmWithdraw": "Vous retirer de ce sujet ? Le fidèle verra que vous ne priez plus pour lui.",
+      "confirmYes": "Oui, me retirer",
+      "cancel": "Annuler",
+      "withdrawn": "Vous êtes retiré de ce sujet.",
+      "until": "Jusqu’au {date}",
+      "loadError": "Vos engagements n’ont pas pu se charger.",
+      "checkInAt": "J’ai prié à {time}",
+      "slotPrayed": "{time} : prié",
+      "slotMissed": "{time} : manqué",
+      "slotUpcoming": "{time} : à venir (ouvre 30 min avant)",
+      "attendance": "{prayed} sur {planned} prévues{rate, select, none {} other { ({rate} %)}} · {missed, plural, =0 {aucune manquée} one {# manquée} other {# manquées}}",
+      "removed": "Sujet retiré par le fidèle",
+      "endReason": {
+        "ANSWERED": "Sujet exaucé",
+        "CLOSED": "Sujet clos",
+        "REQUEST_DELETED": "Sujet retiré par le fidèle",
+        "EXPIRED": "Période terminée",
+        "WITHDRAWN": "Vous vous êtes retiré",
+        "SUSPENDED": "Profil suspendu"
+      }
+    },
+    "stats_attendance": "Assiduité : {rate} %"
   }
 }

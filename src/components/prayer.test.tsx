@@ -247,6 +247,8 @@ describe("mur de prière", () => {
 const mine = (patch: Partial<MyPrayer> = {}): MyPrayer => ({
   id: "r1",
   organization: { id: "o1", name: "Église Source de Vie", slug: "esv" },
+  toIntercessors: false,
+  intercessors: [],
   need: null,
   text: "Priez pour ma mère",
   visibility: "PASTOR_ONLY",

@@ -158,11 +158,22 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^comments\/[\w-]+\/(like|report)$/, methods: ["PUT", "DELETE", "POST"] },
   // Prière : demandes privées du fidèle connecté et mur de prière (jamais la boîte de l'église)
   { re: /^me\/prayer-requests(\/churches)?$/, methods: ["GET", "POST"] },
+  { re: /^me\/prayer-requests\/eligibility$/, methods: ["GET"] },
+  // DELETE accepte ?confirm=true (suppression malgré des intercesseurs engagés)
   { re: /^me\/prayer-requests\/[\w-]+$/, methods: ["GET", "DELETE"] },
   { re: /^me\/prayer-requests\/[\w-]+\/(answered|close)$/, methods: ["POST"] },
   { re: /^prayer-wall(\/mine)?$/, methods: ["GET"] },
   { re: /^prayer-wall\/[\w-]+$/, methods: ["DELETE"] },
   { re: /^prayer-wall\/[\w-]+\/(pray|report)$/, methods: ["POST"] },
+  // Intercesseurs : profil du fidèle, sujets à porter, engagements (créneaux, pointage), signalement
+  { re: /^me\/intercessor$/, methods: ["GET", "POST", "PATCH"] },
+  { re: /^intercession\/requests$/, methods: ["GET"] },
+  { re: /^intercession\/requests\/[\w-]+$/, methods: ["GET"] },
+  { re: /^intercession\/requests\/[\w-]+\/commit$/, methods: ["POST"] },
+  { re: /^intercession\/commitments$/, methods: ["GET"] },
+  { re: /^intercession\/commitments\/[\w-]+$/, methods: ["PATCH", "DELETE"] },
+  { re: /^intercession\/commitments\/[\w-]+\/check-in$/, methods: ["POST"] },
+  { re: /^intercessors\/[\w-]+\/report$/, methods: ["POST"] },
   // Semences : création du paiement FineoPay, statut après le retour, « Mes semences » (le callback n'est jamais joignable d'ici)
   { re: /^seeds$/, methods: ["POST"] },
   { re: /^seeds\/[\w-]+$/, methods: ["GET"] },
