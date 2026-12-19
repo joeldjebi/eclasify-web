@@ -13,6 +13,7 @@ import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { NowPlaying } from "./NowPlaying";
 import { ProgressLine, Seekbar } from "./Seekbar";
 import { PipButton } from "./PipButton";
+import { AudioLangMenu } from "./AudioLang";
 import { SubtitleBinder, SubtitleMenu } from "./Subtitles";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
@@ -96,6 +97,9 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
         <div className={styles.right}>
           <span className={styles.hideMd}>
             <SpeedMenu />
+          </span>
+          <span className={styles.hideMd}>
+            <AudioLangMenu />
           </span>
           <span className={styles.hideMd}>
             <SubtitleMenu />

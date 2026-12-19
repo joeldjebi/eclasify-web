@@ -11,6 +11,7 @@ import { Icon } from "../Icon";
 import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { PipButton } from "./PipButton";
 import { Seekbar } from "./Seekbar";
+import { AudioLangMenu } from "./AudioLang";
 import { SubtitleMenu, TranscriptButton, TranscriptPanel } from "./Subtitles";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
@@ -143,6 +144,7 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
           <div className={styles.fullTools}>
             <TestimonyButton teachingId={t.id} dark />
             <SpeedMenu />
+            <AudioLangMenu />
             <SubtitleMenu />
             <TranscriptButton className={styles.fullSmall} />
             <SleepMenu />

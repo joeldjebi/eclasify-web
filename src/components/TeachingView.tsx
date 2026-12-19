@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- fond flouté de la pochette (lien signé déjà redimensionné) */
+import { dubbedLangs } from "@/lib/audio-tracks";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -223,6 +224,11 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
           <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label={tr("description")}>
             <p className={styles.descStats}>
               <ContentLangBadge language={t.language} />{" "}
+              {dubbedLangs(t).map((l) => (
+                <span key={l} className="faint">
+                  {tr("dubbed", { lang: l.toUpperCase() })}{" "}
+                </span>
+              ))}
               {t.subtitles && t.subtitles.length > 0 ? <span className="faint">{tr("subtitles", { langs: t.subtitles.map((s) => s.language.toUpperCase()).join(" · ") })} </span> : null}
               {[
                 t.listenCount ? tc("listens", { count: t.listenCount, n: formatCount(t.listenCount, locale) }) : null,

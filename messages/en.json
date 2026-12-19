@@ -976,7 +976,8 @@
     "episode": "Episode {n}",
     "showLess": "Show less",
     "showMore": "Show more",
-    "subtitles": "Subtitles {langs}"
+    "subtitles": "Subtitles {langs}",
+    "dubbed": "Dubbed {lang}"
   },
   "Cards": {
     "video": "Video",
@@ -1373,6 +1374,11 @@
       "transcript": "Transcript",
       "loading": "Loading the transcript…",
       "error": "The transcript could not load."
+    },
+    "audioLang": {
+      "menu": "Audio language",
+      "original": "(original)",
+      "dubbed": "(dubbed)"
     }
   },
   "AppError": {

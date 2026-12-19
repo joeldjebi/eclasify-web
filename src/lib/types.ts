@@ -97,6 +97,8 @@ export interface Teaching {
   hlsQualities?: HlsQuality[] | null;
   /** Sous-titres automatiques (fiche détaillée) ; vide ou absent si aucun */
   subtitles?: import("./subtitles").SubtitleTrack[];
+  /** Pistes audio (doublage humain), version originale en premier ; absent = l'original seul */
+  audioTracks?: import("./audio-tracks").AudioTrack[];
 }
 
 export interface HlsQuality {

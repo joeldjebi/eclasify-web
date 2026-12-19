@@ -15,7 +15,8 @@ export function useSubtitles() {
   const locale = useLocale();
   const saved = useSubtitlePref();
   const tracks = p.current?.subtitles ?? [];
-  const choice = resolveSubtitleChoice(tracks, p.current?.language, locale, saved);
+  // On compare avec la langue AUDIO jouée (doublage compris), pas avec la langue d'origine du message
+  const choice = resolveSubtitleChoice(tracks, p.audioLang ?? p.current?.language, locale, saved);
   return { tracks, choice, mode: p.mode, teachingId: p.current?.id ?? null };
 }
 

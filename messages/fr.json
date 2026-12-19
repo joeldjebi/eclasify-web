@@ -976,7 +976,8 @@
     "episode": "Épisode {n}",
     "showLess": "Afficher moins",
     "showMore": "Afficher plus",
-    "subtitles": "Sous-titres {langs}"
+    "subtitles": "Sous-titres {langs}",
+    "dubbed": "Doublé {lang}"
   },
   "Cards": {
     "video": "Vidéo",
@@ -1373,6 +1374,11 @@
       "transcript": "Transcription",
       "loading": "Chargement de la transcription…",
       "error": "La transcription n’a pas pu se charger."
+    },
+    "audioLang": {
+      "menu": "Langue audio",
+      "original": "(original)",
+      "dubbed": "(doublé)"
     }
   },
   "AppError": {

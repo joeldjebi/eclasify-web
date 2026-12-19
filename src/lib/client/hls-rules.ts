@@ -2,6 +2,7 @@
  * Règles de lecture HLS (pures, testables) : choix du moteur, source, plafond de qualité.
  * Contrat : eclasify-back/docs/playback-hls.md.
  */
+import { dubbedHlsUrl } from "../audio-tracks";
 import type { Teaching } from "../types";
 
 /** Réglage « Économie de data » du lecteur. */
@@ -38,7 +39,9 @@ export function isSafariBrowser(ua: string): boolean {
 }
 
 /** Lien HLS à lire pour ce mode : audio seul d'une vidéo = `audioHlsUrl`. */
-export function hlsUrlFor(t: Teaching, mode: "audio" | "video"): string | null {
+export function hlsUrlFor(t: Teaching, mode: "audio" | "video", audioLang?: string | null): string | null {
+  const dubbed = dubbedHlsUrl(t, mode, audioLang);
+  if (dubbed) return dubbed;
   if (t.mediaKind === "VIDEO") return (mode === "video" ? t.hlsUrl : t.audioHlsUrl) ?? null;
   return t.hlsUrl ?? null;
 }

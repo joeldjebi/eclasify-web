@@ -175,6 +175,15 @@ export function saveSubtitlePref(choice: SubtitleChoice) {
   write("ecl.subtitles", choice);
 }
 
+/** Langue audio choisie (« fr » ou « en »), globale ; null tant que le fidèle n'a rien choisi. */
+export function getAudioLangPref(): string | null {
+  const v = read<unknown>("ecl.audioLang", null);
+  return v === "fr" || v === "en" ? v : null;
+}
+export function saveAudioLangPref(lang: string) {
+  write("ecl.audioLang", lang);
+}
+
 /** Réglage « Économie de data » du lecteur (Auto par défaut). */
 export function getDataMode(): DataMode {
   const v = read<unknown>(K.dataMode, "auto");

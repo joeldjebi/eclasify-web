@@ -10,7 +10,7 @@
  *   échoue au démarrage, repli silencieux sur les fichiers m4a / mp4 d'avant (même position).
  *   Réglage « Économie de data » (Auto / Économie / Qualité max), mémorisé.
  */
-import { rt } from "@/i18n/runtime";
+import { rt, runtimeLocale } from "@/i18n/runtime";
 import { formatClock } from "../format";
 import {
   isFinished,
@@ -21,6 +21,7 @@ import {
   shouldSyncNow,
   SKIP_SEC,
 } from "../playback-rules";
+import { audioTracksOf, isAudioLang, originalLangOf, resolveAudioLang } from "../audio-tracks";
 import type { Teaching } from "../types";
 import type Hls from "hls.js";
 import { loadHls } from "./hls-loader";
@@ -37,7 +38,7 @@ import {
   type Engine,
 } from "./hls-rules";
 import { api, getSession } from "./session";
-import { getDataMode, getDeviceId, getHeardSec, getLocalProgress, saveDataMode, saveHeardSec, saveLocalProgress } from "./storage";
+import { getAudioLangPref, getDataMode, getDeviceId, getHeardSec, getLocalProgress, saveAudioLangPref, saveDataMode, saveHeardSec, saveLocalProgress } from "./storage";
 
 export type SleepTimer = { kind: "minutes"; endsAt: number; minutes: number } | { kind: "episode" } | null;
 
@@ -57,6 +58,8 @@ export interface PlayerState {
   error: string | null;
   /** Réglage « Économie de data » (mémorisé) */
   dataMode: DataMode;
+  /** Langue audio jouée (version originale ou doublage) ; null sans lecture */
+  audioLang: string | null;
   /** Moteur de lecture de la source en cours */
   engine: Engine | null;
   /** Variante HLS en cours de lecture (hls.js seulement) : hauteur 0 = audio */
@@ -84,6 +87,7 @@ let state: PlayerState = {
   notice: null,
   error: null,
   dataMode: "auto",
+  audioLang: null,
   engine: null,
   level: null,
 };
@@ -543,7 +547,8 @@ function fallbackDirect(el: HTMLMediaElement) {
   r.gen++;
   teardown(el);
   r.engine = "direct";
-  if (el === media()) set({ engine: "direct", level: null });
+  // Le fichier historique est la version originale : l'état le dit (jamais une langue silencieusement différente)
+  if (el === media()) set({ engine: "direct", level: null, audioLang: originalLangOf(t) });
   const url = directUrlFor(t, r.mode);
   if (!url) return;
   el.src = url;
@@ -566,7 +571,7 @@ export async function attachSource(el: HTMLMediaElement, t: Teaching, mode: "aud
   r.netRetries = 0;
   r.teaching = t;
   r.mode = mode;
-  const hlsUrl = hlsUrlFor(t, mode);
+  const hlsUrl = hlsUrlFor(t, mode, state.audioLang);
   const direct = directUrlFor(t, mode);
   let engine: Engine = "direct";
   let HlsCtor: typeof Hls | null = null;
@@ -680,6 +685,7 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
   let full = teaching;
   set({
     current: teaching,
+    audioLang: null,
     queue: opts.queue ? opts.queue.filter((q) => q.id !== teaching.id) : state.queue.filter((q) => q.id !== teaching.id),
     loading: true,
     error: null,
@@ -695,11 +701,12 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
     if (state.current?.id !== teaching.id) return;
   }
   const mode: "audio" | "video" = full.mediaKind === "VIDEO" && (full.videoUrl || full.hlsUrl) && !opts.audioOnly ? "video" : "audio";
-  if (!hlsUrlFor(full, mode) && !directUrlFor(full, mode)) {
+  const audioLang = resolveAudioLang(full, runtimeLocale(), getAudioLangPref());
+  if (!hlsUrlFor(full, mode, audioLang) && !directUrlFor(full, mode)) {
     set({ current: full, loading: false, error: rt("Player.noFile") });
     return;
   }
-  set({ current: full, mode });
+  set({ current: full, mode, audioLang });
   const el = media()!;
   el.playbackRate = state.rate;
   el.muted = state.muted;
@@ -808,7 +815,7 @@ export async function setAudioOnly(audioOnly: boolean) {
   from?.pause();
   set({ mode: nextMode, level: null });
   const to = media();
-  if (!to || (!hlsUrlFor(t, nextMode) && !directUrlFor(t, nextMode))) return;
+  if (!to || (!hlsUrlFor(t, nextMode, state.audioLang) && !directUrlFor(t, nextMode))) return;
   // L'autre élément est libéré : plus aucune donnée n'est téléchargée pour l'image
   if (from && from !== to) release(from);
   to.playbackRate = state.rate;
@@ -818,6 +825,29 @@ export async function setAudioOnly(audioOnly: boolean) {
   setTime({ position: pos });
   wantPlay = wasPlaying;
   if (wasPlaying) await to.play().catch(() => undefined);
+}
+
+/**
+ * « Langue audio » : mémorise le choix (global) et, si un message est en cours, recharge la source de cette langue
+ * à la même position, dans le même état (lecture/pause) et à la même vitesse. L'écoute en cours n'est pas recomptée.
+ */
+export async function setAudioLang(lang: string) {
+  if (!isAudioLang(lang)) return;
+  saveAudioLangPref(lang);
+  const t = state.current;
+  if (!t || lang === state.audioLang || !audioTracksOf(t).some((x) => x.language === lang)) return;
+  const el = media();
+  if (!el) return;
+  const pos = el.currentTime || time.position;
+  const wasPlaying = !el.paused || wantPlay;
+  el.pause();
+  set({ audioLang: lang, level: null });
+  el.playbackRate = state.rate;
+  const ok = await attachSource(el, t, state.mode, pos);
+  if (!ok || media() !== el || state.current?.id !== t.id) return;
+  setTime({ position: pos });
+  wantPlay = wasPlaying;
+  if (wasPlaying) await el.play().catch(() => undefined);
 }
 
 export async function next() {
@@ -844,7 +874,7 @@ export function close() {
     }
   }
   clearSleep();
-  set({ current: null, playing: false, loading: false, queue: [], error: null, engine: null, level: null });
+  set({ current: null, playing: false, loading: false, queue: [], error: null, engine: null, level: null, audioLang: null });
   setTime({ position: 0, duration: 0, buffered: 0 });
   if (typeof navigator !== "undefined" && "mediaSession" in navigator) navigator.mediaSession.metadata = null;
 }
