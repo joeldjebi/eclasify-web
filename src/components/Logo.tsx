@@ -1,24 +1,23 @@
-/* eslint-disable @next/next/no-img-element -- logos SVG statiques (brand/), pas d'optimisation utile */
+/* eslint-disable @next/next/no-img-element -- logos PNG statiques (brand/), déjà à la bonne taille */
 import Link from "next/link";
 
-/** Symbole Eclesify monochrome : noir sur fond clair, blanc sur fond sombre. */
+/** Symbole Eclesify en couleur (contour blanc : lisible sur fond clair comme sombre). */
 export function LogoMark({ size = 30 }: { size?: number }) {
-  const w = Math.round(size * (92 / 70.27));
+  const w = Math.round(size * (482 / 512));
   return (
     <span className="brand-swap" style={{ width: w, height: size }} aria-hidden="true">
-      <img className="brand-light" src="/brand/eclesify-symbole-noir.svg" alt="" width={w} height={size} />
-      <img className="brand-dark" src="/brand/eclesify-symbole-blanc.svg" alt="" width={w} height={size} />
+      <img src="/brand/eclesify-symbole.png" alt="" width={w} height={size} />
     </span>
   );
 }
 
-/** Lockup horizontal monochrome (symbole + logotype) : noir en clair, blanc en sombre. */
+/** Lockup horizontal compact (symbole + nom en Inter, encre de la charte) : nom foncé en clair, clair en sombre. */
 export function LogoImage({ height = 24 }: { height?: number }) {
-  const w = Math.round(height * (467.44 / 110.25));
+  const w = Math.round(height * (579 / 192));
   return (
     <span className="brand-swap" style={{ width: w, height }} aria-hidden="true">
-      <img className="brand-light" src="/brand/eclesify-horizontal-noir.svg" alt="" width={w} height={height} />
-      <img className="brand-dark" src="/brand/eclesify-horizontal-blanc.svg" alt="" width={w} height={height} />
+      <img className="brand-light" src="/brand/eclesify-horizontal-clair.png" alt="" width={w} height={height} />
+      <img className="brand-dark" src="/brand/eclesify-horizontal-sombre.png" alt="" width={w} height={height} />
     </span>
   );
 }

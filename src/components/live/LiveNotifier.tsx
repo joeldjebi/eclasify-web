@@ -29,7 +29,7 @@ export function LiveNotifier() {
       notified.add(ev.live.id);
       const c = notificationContent(ev.live);
       try {
-        const n = new Notification(c.title, { body: c.body, tag: c.tag, icon: ev.live.org.logoUrl ?? "/icon.svg" });
+        const n = new Notification(c.title, { body: c.body, tag: c.tag, icon: ev.live.org.logoUrl ?? "/icon-192.png" });
         n.onclick = () => {
           window.focus();
           router.push(c.url);
