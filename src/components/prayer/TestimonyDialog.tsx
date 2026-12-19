@@ -154,7 +154,6 @@ export function TestimonyDialog({
           <input type="checkbox" style={{ marginTop: 4 }} checked={form.publicConsent} onChange={(e) => patch({ publicConsent: e.target.checked })} />
           <span>{t("testimony.consent")}</span>
         </label>
-        {isMedia && form.publicConsent ? <p className={styles.hint}>{t("testimony.mediaReview")}</p> : null}
         {uploading ? (
           <p className={styles.hint} role="status">
             {ti("uploading")}
