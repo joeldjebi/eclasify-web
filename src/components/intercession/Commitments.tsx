@@ -10,6 +10,7 @@ import { EmptyState } from "../EmptyState";
 import styles from "../prayer/Prayer.module.css";
 import { CommitDialog } from "./CommitDialog";
 import { useSlotText } from "./useSlotText";
+import { PrayerTestimonyContent } from "../prayer/PrayerTestimonyContent";
 
 function Card({ c, timezone, onChange, onRemoved }: { c: Commitment; timezone: string; onChange: (c: Commitment) => void; onRemoved: (id: string) => void }) {
   const t = useTranslations("Intercession.commitments");
@@ -50,7 +51,7 @@ function Card({ c, timezone, onChange, onRemoved }: { c: Commitment; timezone: s
       {req?.answered && req.testimony ? (
         <div className={styles.section} data-testimony>
           <strong className={styles.label}>{t("testimony")}</strong>
-          <p className={styles.postText}>{req.testimony.text}</p>
+          <PrayerTestimonyContent text={req.testimony.text} format={req.testimony.format} media={req.testimony.media} who={req.testimony.displayName} />
           {req.testimony.thanksNote ? (
             <p className={styles.quote}>
               <strong>{t("thanks")} : </strong>

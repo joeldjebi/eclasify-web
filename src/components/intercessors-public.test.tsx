@@ -49,6 +49,24 @@ describe("annuaire des intercesseurs", () => {
     await waitFor(() => expect(api.mock.calls[1][0]).toBe("prayer-testimonies/t1/report"));
   });
 
+  it("note vocale et vidéo : lecteurs à la place du texte ; fichier en préparation annoncé", () => {
+    const media = (id: string, format: "VOICE" | "VIDEO", url: string | null) => ({ id, format, status: url ? ("READY" as const) : ("PROCESSING" as const), durationSec: 42, url });
+    render(
+      <PublicTestimonies
+        intercessorId="i1"
+        initial={[
+          { id: "v1", text: "", format: "VOICE", media: media("m1", "VOICE", "https://cdn.test/v.m4a"), displayName: "Marie", createdAt: "2026-12-02T00:00:00Z" },
+          { id: "v2", text: "", format: "VIDEO", media: media("m2", "VIDEO", "https://cdn.test/v.mp4"), displayName: "Paul", createdAt: "2026-12-02T00:00:00Z" },
+          { id: "v3", text: "", format: "VOICE", media: media("m3", "VOICE", null), displayName: "Rose", createdAt: "2026-12-02T00:00:00Z" },
+        ]}
+        nextCursor={null}
+      />,
+    );
+    expect(screen.getAllByTestId("voice-player")).toHaveLength(1);
+    expect(screen.getAllByTestId("video-card")).toHaveLength(1);
+    expect(screen.getByTestId("testimony-media-pending")).toBeTruthy();
+  });
+
   it("invité : pas de bouton « Signaler »", () => {
     session.status = "guest";
     render(<PublicTestimonies intercessorId="i1" initial={[{ id: "t1", text: "Premier témoignage", displayName: "Marie", createdAt: "2026-12-02T00:00:00Z" }]} nextCursor={null} />);

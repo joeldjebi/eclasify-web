@@ -3,6 +3,7 @@
  * (créneaux, validation du profil et de l'engagement), testées. Aucun texte affiché ici.
  */
 import type { Attendance, CommitmentMode, CommitmentStatus, EndReason, SlotState } from "./prayer";
+import type { TestimonyFormat, TestimonyMedia } from "./testimony";
 
 export const BIO_MAX = 500;
 export const NOTE_MAX = 280;
@@ -64,7 +65,7 @@ export interface Commitment {
   attendance?: Attendance;
   requestRemoved?: boolean;
   /** Nul quand le fidèle a supprimé sa demande */
-  request: (Subject & { answered: boolean; testimony?: { text: string; anonymous: boolean; displayName: string; thanksNote: string | null; createdAt: string } | null }) | null;
+  request: (Subject & { answered: boolean; testimony?: { text: string; format?: TestimonyFormat; media?: TestimonyMedia | null; anonymous: boolean; displayName: string; thanksNote: string | null; createdAt: string } | null }) | null;
 }
 
 /** Ville du fuseau : « Africa/Abidjan » → « Abidjan », « America/Port_of_Spain » → « Port of Spain ». */
@@ -179,7 +180,10 @@ export interface PublicIntercessor {
 
 export interface PublicTestimony {
   id: string;
+  /** Vide pour une note vocale ou une vidéo */
   text: string;
+  format?: TestimonyFormat;
+  media?: TestimonyMedia | null;
   displayName: string;
   createdAt: string;
 }

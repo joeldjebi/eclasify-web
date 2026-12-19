@@ -6,6 +6,7 @@ import { deleteTestimony, writeTestimony } from "@/lib/client/prayer";
 import { toast } from "@/lib/client/toast";
 import type { MyPrayer } from "@/lib/prayer";
 import styles from "./Prayer.module.css";
+import { PrayerTestimonyContent } from "./PrayerTestimonyContent";
 import { TestimonyDialog } from "./TestimonyDialog";
 
 /** Témoignage d'une demande exaucée : texte, statut de publication, modifier, supprimer ou « Écrire mon témoignage ». */
@@ -23,7 +24,7 @@ export function TestimonyBlock({ r, onChange }: { r: MyPrayer; onChange: (r: MyP
       <h2 className={styles.label}>{t("testimony.title")}</h2>
       {tm ? (
         <>
-          <p className={styles.postText}>{tm.text}</p>
+          <PrayerTestimonyContent text={tm.text} format={tm.format} media={tm.media} who={t("testimony.title")} />
           {tm.thanksNote ? <p className={styles.quote}>{t("testimony.thanksNote", { note: tm.thanksNote })}</p> : null}
           <p className={styles.note}>
             {statusKey ? t(`testimony.status.${statusKey}`) : ""}

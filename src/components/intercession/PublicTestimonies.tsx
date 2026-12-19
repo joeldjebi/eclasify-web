@@ -8,6 +8,7 @@ import { reportTestimony } from "@/lib/client/prayer";
 import { api } from "@/lib/client/session";
 import { toast } from "@/lib/client/toast";
 import type { PublicTestimony } from "@/lib/intercession";
+import { PrayerTestimonyContent } from "../prayer/PrayerTestimonyContent";
 import styles from "../prayer/Prayer.module.css";
 
 /** Témoignages publiés d'un intercesseur : pagination par curseur, « Signaler » si connecté. */
@@ -50,7 +51,7 @@ export function PublicTestimonies({ intercessorId, initial, nextCursor }: { inte
     <div className={styles.feed}>
       {items.map((x) => (
         <article key={x.id} className={styles.post}>
-          <p className={styles.postText}>{x.text}</p>
+          <PrayerTestimonyContent text={x.text} format={x.format} media={x.media} who={x.displayName} />
           <div className={styles.postFoot}>
             <span className={styles.postMeta}>
               <strong>{x.displayName}</strong>

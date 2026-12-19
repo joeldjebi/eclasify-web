@@ -3,6 +3,9 @@
  * et règles pures du formulaire (testées). Aucun texte affiché ici : les libellés viennent des
  * messages (espace « Prayer »).
  */
+
+import type { TestimonyFormat, TestimonyMedia } from "./testimony";
+
 export const PRAYER_TEXT_MAX = 500;
 export const WALL_TEXT_MAX = 280;
 
@@ -64,7 +67,10 @@ export type TestimonyStatus = "PENDING" | "APPROVED" | "REJECTED";
 /** Témoignage d'exaucement du fidèle (`status` nul : gardé privé, sans consentement de publication). */
 export interface PrayerTestimony {
   id: string;
+  /** Vide pour une note vocale ou une vidéo */
   text: string;
+  format?: TestimonyFormat;
+  media?: TestimonyMedia | null;
   anonymous: boolean;
   thanksNote: string | null;
   publicConsent: boolean;
@@ -84,19 +90,27 @@ export interface TestimonyForm {
   anonymous: boolean;
   thanksNote: string;
   publicConsent: boolean;
+  /** Écrit, note vocale ou vidéo (voix / vidéo : jamais anonyme, texte facultatif) */
+  format: TestimonyFormat;
+  /** Fichier déjà envoyé par /testimonies/media ; absent : le fichier joint est gardé */
+  mediaId?: string;
+  consentMedia?: boolean;
 }
 
 export const emptyTestimonyForm = (t?: PrayerTestimony | null): TestimonyForm => ({
-  text: t?.text ?? "",
+  text: t?.format && t.format !== "TEXT" ? "" : (t?.text ?? ""),
   anonymous: t?.anonymous ?? false,
   thanksNote: t?.thanksNote ?? "",
   publicConsent: t?.publicConsent ?? false,
+  format: t?.format ?? "TEXT",
 });
 
 export type TestimonyError = "textShort" | "textLong" | "thanksLong";
 
 /** `optional` : un texte vide est permis (« Marquer comme exaucée » sans témoignage). */
 export function validateTestimony(f: TestimonyForm, optional: boolean): TestimonyError | null {
+  // Voix ou vidéo : l'enregistrement et le consentement sont vérifiés par la fenêtre
+  if (f.format !== "TEXT") return f.thanksNote.trim().length > THANKS_MAX ? "thanksLong" : null;
   const len = f.text.trim().length;
   if (optional && len === 0) return null;
   if (len < TESTIMONY_MIN) return "textShort";
@@ -105,12 +119,17 @@ export function validateTestimony(f: TestimonyForm, optional: boolean): Testimon
   return null;
 }
 
-export const testimonyPayload = (f: TestimonyForm) => ({
-  text: f.text.trim(),
-  anonymous: f.anonymous,
-  ...(f.thanksNote.trim() ? { thanksNote: f.thanksNote.trim() } : {}),
-  publicConsent: f.publicConsent,
-});
+export const testimonyPayload = (f: TestimonyForm) => {
+  const media = f.format !== "TEXT";
+  return {
+    ...(media ? {} : { text: f.text.trim() }),
+    anonymous: media ? false : f.anonymous,
+    ...(f.thanksNote.trim() ? { thanksNote: f.thanksNote.trim() } : {}),
+    publicConsent: f.publicConsent,
+    format: f.format,
+    ...(media && f.mediaId ? { mediaId: f.mediaId, consentMedia: f.consentMedia === true } : {}),
+  };
+};
 
 export interface PrayerCreated {
   id: string;
