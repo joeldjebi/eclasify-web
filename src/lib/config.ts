@@ -12,7 +12,9 @@ export const SITE_URL = trimSlash(
 
 export const PRO_URL = process.env.NEXT_PUBLIC_PRO_URL || "https://pro.eclesify.com";
 
-export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || "";
+/** Identifiant de l'app sur l'App Store (bannière Safari « Ouvrir dans l'App Store »). */
+export const APP_STORE_ID = "6848227623";
+export const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || "https://apps.apple.com/app/eclesify/id6848227623";
 export const PLAY_STORE_URL = process.env.NEXT_PUBLIC_PLAY_STORE_URL || "";
 
 export const SITE_NAME = "Eclesify";

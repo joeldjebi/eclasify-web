@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { I18nBridge } from "@/components/I18nBridge";
 import { Providers, THEME_SCRIPT } from "@/components/Providers";
 import { OG_LOCALE, type Locale } from "@/i18n/config";
-import { SITE_NAME, SITE_URL } from "@/lib/config";
+import { APP_STORE_ID, SITE_NAME, SITE_URL } from "@/lib/config";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,6 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
     twitter: { card: "summary_large_image" },
     alternates: { canonical: "/" },
     formatDetection: { telephone: false },
+    // Bannière Safari sur iPhone : « Ouvrir » / « Obtenir » l'app sur l'App Store
+    itunes: { appId: APP_STORE_ID },
   };
 }
 

@@ -43,10 +43,12 @@ describe("en-tête et pied de page de la landing", () => {
     expect(en.getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("boutons des stores en anglais (bientôt disponibles)", () => {
+  it("boutons des stores en anglais : App Store publié, Google Play bientôt", () => {
     setTestLocale("en");
     render(<StoreButtons />);
-    expect(screen.getByLabelText("App Store: coming soon")).toBeTruthy();
-    expect(screen.getAllByText("Coming soon to").length).toBe(2);
+    const appStore = screen.getByRole("link", { name: /App Store/ });
+    expect(appStore.getAttribute("href")).toBe("https://apps.apple.com/app/eclesify/id6848227623");
+    expect(screen.getByLabelText("Google Play: coming soon")).toBeTruthy();
+    expect(screen.getAllByText("Coming soon to").length).toBe(1);
   });
 });
