@@ -149,6 +149,7 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^teachings\/[\w-]+\/testimonies$/, methods: ["GET"] },
   { re: /^testimonies\/(featured|charter)$/, methods: ["GET"] },
   // Témoignages V2 : droit de témoigner (80 % écoutés), séries, envoi de la note vocale ou de la vidéo
+  { re: /^teachings\/[\w-]+\/subtitles\/(fr|en)\.vtt$/, methods: ["GET"] },
   { re: /^teachings\/[\w-]+\/testimony-eligibility$/, methods: ["GET"] },
   { re: /^series\/[\w-]+\/testimony-eligibility$/, methods: ["GET"] },
   { re: /^series\/[\w-]+\/testimonies$/, methods: ["GET", "POST"] },

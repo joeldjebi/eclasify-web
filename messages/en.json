@@ -975,7 +975,8 @@
     "description": "Description",
     "episode": "Episode {n}",
     "showLess": "Show less",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "subtitles": "Subtitles {langs}"
   },
   "Cards": {
     "video": "Video",
@@ -1363,7 +1364,16 @@
     "levelAudio": "{kbps} kbps audio",
     "levelNow": "Now playing: {level}",
     "position": "Playback position",
-    "positionValue": "{position} of {duration}"
+    "positionValue": "{position} of {duration}",
+    "subtitles": {
+      "menu": "Subtitles",
+      "off": "Off",
+      "auto": "(automatic)",
+      "translated": "(automatic translation)",
+      "transcript": "Transcript",
+      "loading": "Loading the transcript…",
+      "error": "The transcript could not load."
+    }
   },
   "AppError": {
     "title": "Something went wrong",

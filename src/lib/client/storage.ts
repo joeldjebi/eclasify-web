@@ -3,6 +3,7 @@
  * visiteurs, recherches récentes, préférences. Jamais de jeton ici.
  */
 import { isDataMode, type DataMode } from "./hls-rules";
+import { isSubtitleChoice, type SubtitleChoice } from "../subtitles";
 import { newestProgress } from "../playback-rules";
 import { newVisitSeed, seedFromCookieString } from "../visit-seed";
 
@@ -163,6 +164,15 @@ let fallbackSeed: string | null = null;
 export function getVisitSeed(): string {
   const fromCookie = typeof document !== "undefined" ? seedFromCookieString(document.cookie) : null;
   return fromCookie ?? (fallbackSeed ??= newVisitSeed());
+}
+
+/** Choix des sous-titres mémorisé (« off », « fr » ou « en ») ; null tant que le fidèle n'a rien choisi. */
+export function getSubtitlePref(): SubtitleChoice | null {
+  const v = read<unknown>("ecl.subtitles", null);
+  return isSubtitleChoice(v) ? v : null;
+}
+export function saveSubtitlePref(choice: SubtitleChoice) {
+  write("ecl.subtitles", choice);
 }
 
 /** Réglage « Économie de data » du lecteur (Auto par défaut). */

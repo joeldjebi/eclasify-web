@@ -13,6 +13,7 @@ import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { NowPlaying } from "./NowPlaying";
 import { ProgressLine, Seekbar } from "./Seekbar";
 import { PipButton } from "./PipButton";
+import { SubtitleBinder, SubtitleMenu } from "./Subtitles";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
 
@@ -42,6 +43,7 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
   return (
     <>
       <TestimonyPromptWatcher />
+      <SubtitleBinder />
       {!full && !onPage ? (
         <div className={`${styles.promptFloat} ${withTabBar ? styles.promptFloatTabs : ""}`}>
           <TestimonyPromptCard teachingId={t.id} title={t.title} onChoose={launcher.open} />
@@ -94,6 +96,9 @@ export function PlayerBar({ withTabBar = true }: { withTabBar?: boolean }) {
         <div className={styles.right}>
           <span className={styles.hideMd}>
             <SpeedMenu />
+          </span>
+          <span className={styles.hideMd}>
+            <SubtitleMenu />
           </span>
           <span className={styles.hideMd}>
             <SleepMenu />

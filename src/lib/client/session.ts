@@ -111,6 +111,20 @@ export interface ApiOptions {
   signal?: AbortSignal;
 }
 
+/** Lecture d'un fichier texte (WebVTT) via le relais du BFF ; la session est facultative. */
+export async function apiText(path: string, signal?: AbortSignal): Promise<string> {
+  const token = await validToken();
+  let res: Response;
+  try {
+    res = await fetch(`/api/proxy/${path}`, { signal, headers: token ? { authorization: `Bearer ${token}` } : undefined, credentials: "same-origin" });
+  } catch (err) {
+    if ((err as Error)?.name === "AbortError") throw err;
+    throw new ApiError(0, {});
+  }
+  if (!res.ok) throw new ApiError(res.status, {});
+  return res.text();
+}
+
 /** Appel à l'API via le relais du BFF. `path` sans « / » initial, ex : `catalog/teachings?limit=5`. */
 export async function api<T>(path: string, opts: ApiOptions = {}): Promise<T> {
   const method = opts.method ?? "GET";

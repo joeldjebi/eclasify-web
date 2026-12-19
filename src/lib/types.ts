@@ -95,6 +95,8 @@ export interface Teaching {
   downloadUrl?: string | null;
   downloadSize?: number | null;
   hlsQualities?: HlsQuality[] | null;
+  /** Sous-titres automatiques (fiche détaillée) ; vide ou absent si aucun */
+  subtitles?: import("./subtitles").SubtitleTrack[];
 }
 
 export interface HlsQuality {

@@ -538,3 +538,11 @@ button {
     display: block !important;
   }
 }
+
+/* Sous-titres du lecteur vidéo (piste de texte native : plein écran et PiP) : fond semi-opaque lisible */
+video.ecl-video::cue {
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 1.1em;
+  line-height: 1.35;
+}

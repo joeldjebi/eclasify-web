@@ -975,7 +975,8 @@
     "description": "Description",
     "episode": "Épisode {n}",
     "showLess": "Afficher moins",
-    "showMore": "Afficher plus"
+    "showMore": "Afficher plus",
+    "subtitles": "Sous-titres {langs}"
   },
   "Cards": {
     "video": "Vidéo",
@@ -1363,7 +1364,16 @@
     "levelAudio": "son {kbps} kbit/s",
     "levelNow": "En cours : {level}",
     "position": "Position de lecture",
-    "positionValue": "{position} sur {duration}"
+    "positionValue": "{position} sur {duration}",
+    "subtitles": {
+      "menu": "Sous-titres",
+      "off": "Désactivés",
+      "auto": "(automatique)",
+      "translated": "(traduction automatique)",
+      "transcript": "Transcription",
+      "loading": "Chargement de la transcription…",
+      "error": "La transcription n’a pas pu se charger."
+    }
   },
   "AppError": {
     "title": "Un petit contretemps",

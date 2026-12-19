@@ -665,3 +665,28 @@ button.thumb:hover {
     width: 100%;
   }
 }
+
+/* Transcription (audio) : ligne en cours, puis les deux suivantes atténuées */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  background: var(--fill);
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+.transcriptNow {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.transcriptDim {
+  font-size: 16px;
+  line-height: 1.4;
+  opacity: 0.5;
+  white-space: pre-line;
+}

@@ -223,6 +223,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
           <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label={tr("description")}>
             <p className={styles.descStats}>
               <ContentLangBadge language={t.language} />{" "}
+              {t.subtitles && t.subtitles.length > 0 ? <span className="faint">{tr("subtitles", { langs: t.subtitles.map((s) => s.language.toUpperCase()).join(" · ") })} </span> : null}
               {[
                 t.listenCount ? tc("listens", { count: t.listenCount, n: formatCount(t.listenCount, locale) }) : null,
                 t.durationSec ? formatDuration(t.durationSec, locale) : null,

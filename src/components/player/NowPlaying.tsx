@@ -11,6 +11,7 @@ import { Icon } from "../Icon";
 import { DataSaverMenu, SleepMenu, SpeedMenu } from "./Menus";
 import { PipButton } from "./PipButton";
 import { Seekbar } from "./Seekbar";
+import { SubtitleMenu, TranscriptButton, TranscriptPanel } from "./Subtitles";
 import { VideoHost } from "./VideoHost";
 import styles from "./Player.module.css";
 
@@ -108,6 +109,7 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
           {launcher.sheet}
 
           <Seekbar dark />
+          <TranscriptPanel />
 
           <div className={styles.fullControls}>
             <button type="button" className={styles.fullCtl} onClick={() => skip(-15)} aria-label={tr("back15")}>
@@ -141,6 +143,8 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
           <div className={styles.fullTools}>
             <TestimonyButton teachingId={t.id} dark />
             <SpeedMenu />
+            <SubtitleMenu />
+            <TranscriptButton className={styles.fullSmall} />
             <SleepMenu />
             <DataSaverMenu />
             <PipButton className={styles.fullSmall} />
