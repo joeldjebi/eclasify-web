@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { uploadTestimonyMedia } from "@/lib/client/testimony";
 import { messageOf } from "@/lib/errors";
-import { emptyTestimonyForm, TESTIMONY_MAX, THANKS_MAX, validateTestimony, type PrayerTestimony, type TestimonyForm } from "@/lib/prayer";
+import { CITY_MAX, emptyTestimonyForm, TESTIMONY_MAX, THANKS_MAX, validateTestimony, type PrayerTestimony, type TestimonyForm } from "@/lib/prayer";
 import { TESTIMONY_FORMATS, type MediaFormat, type TestimonyFormat } from "@/lib/testimony";
 import { Icon, type IconName } from "../Icon";
 import { Dialog } from "../impact/Dialog";
@@ -143,6 +143,25 @@ export function TestimonyDialog({
           </label>
           <textarea id="tem-merci" className={styles.textarea} style={{ minHeight: 70 }} value={form.thanksNote} onChange={(e) => patch({ thanksNote: e.target.value })} />
           <span className={`${styles.counter} ${form.thanksNote.length > THANKS_MAX ? styles.counterOver : ""}`}>{t("testimony.counter", { count: form.thanksNote.length, max: THANKS_MAX })}</span>
+        </div>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="tem-ville">
+            {t("testimony.city")}
+          </label>
+          <input
+            id="tem-ville"
+            className="input"
+            type="text"
+            autoComplete="address-level2"
+            maxLength={CITY_MAX}
+            placeholder={t("testimony.cityPlaceholder")}
+            aria-describedby="tem-ville-aide"
+            value={form.city}
+            onChange={(e) => patch({ city: e.target.value })}
+          />
+          <span id="tem-ville-aide" className={styles.hint}>
+            {t("testimony.cityHelp")}
+          </span>
         </div>
         {!isMedia ? (
           <label className={styles.confirm}>

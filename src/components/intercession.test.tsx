@@ -527,10 +527,11 @@ describe("étape 2 : témoignage d'exaucement", () => {
     expect(within(dialog).getByRole("alert").textContent).toMatch(/au moins 10 caractères/);
     fireEvent.change(within(dialog).getByLabelText("Votre témoignage"), { target: { value: "Dieu a guéri ma mère" } });
     fireEvent.change(within(dialog).getByLabelText(/Un mot de remerciement/), { target: { value: "Merci à tous" } });
+    fireEvent.change(within(dialog).getByLabelText("Votre ville (facultatif)"), { target: { value: "Bouaké" } });
     fireEvent.click(within(dialog).getByLabelText(/J’accepte que mon témoignage soit publié/));
     fireEvent.click(within(dialog).getByRole("button", { name: "Marquer comme exaucée" }));
     await screen.findByText("En attente de validation");
-    expect(sent("me/prayer-requests/r1/answered", "POST")?.body).toEqual({ testimony: { text: "Dieu a guéri ma mère", anonymous: false, thanksNote: "Merci à tous", publicConsent: true, format: "TEXT" } });
+    expect(sent("me/prayer-requests/r1/answered", "POST")?.body).toEqual({ testimony: { text: "Dieu a guéri ma mère", anonymous: false, thanksNote: "Merci à tous", city: "Bouaké", publicConsent: true, format: "TEXT" } });
   });
 
   it("demande exaucée sans témoignage : « Écrire mon témoignage » ; avec témoignage refusé : motif, modifier, supprimer", async () => {

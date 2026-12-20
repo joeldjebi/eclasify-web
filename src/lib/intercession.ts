@@ -185,6 +185,8 @@ export interface PublicTestimony {
   format?: TestimonyFormat;
   media?: TestimonyMedia | null;
   displayName: string;
+  /** Ville facultative saisie par le fidèle */
+  city?: string | null;
   createdAt: string;
 }
 

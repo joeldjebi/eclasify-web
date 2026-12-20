@@ -55,6 +55,12 @@ export function PublicTestimonies({ intercessorId, initial, nextCursor }: { inte
           <div className={styles.postFoot}>
             <span className={styles.postMeta}>
               <strong>{x.displayName}</strong>
+              {x.city ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{x.city}</span>
+                </>
+              ) : null}
               <span aria-hidden="true">·</span>
               <time dateTime={x.createdAt}>{formatDate(x.createdAt, locale)}</time>
             </span>

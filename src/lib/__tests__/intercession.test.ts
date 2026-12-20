@@ -108,7 +108,7 @@ describe("étape 2 : liste blanche et témoignage", () => {
 
   it("validation du témoignage : facultatif vide, 10 à 1000 caractères", async () => {
     const { validateTestimony } = await import("../prayer");
-    const f = { text: "", anonymous: false, thanksNote: "", publicConsent: false, format: "TEXT" as const };
+    const f = { text: "", anonymous: false, thanksNote: "", city: "", publicConsent: false, format: "TEXT" as const };
     expect(validateTestimony(f, true)).toBeNull();
     expect(validateTestimony(f, false)).toBe("textShort");
     expect(validateTestimony({ ...f, text: "x".repeat(1001) }, true)).toBe("textLong");
@@ -117,11 +117,13 @@ describe("étape 2 : liste blanche et témoignage", () => {
 
   it("note vocale ou vidéo : texte facultatif, jamais anonyme, fichier et consentement envoyés", async () => {
     const { testimonyPayload, validateTestimony } = await import("../prayer");
-    const voice = { text: "", anonymous: true, thanksNote: " Merci ", publicConsent: true, format: "VOICE" as const, mediaId: "m1", consentMedia: true };
+    const voice = { text: "", anonymous: true, thanksNote: " Merci ", city: "", publicConsent: true, format: "VOICE" as const, mediaId: "m1", consentMedia: true };
     expect(validateTestimony(voice, false)).toBeNull();
-    expect(testimonyPayload(voice)).toEqual({ anonymous: false, thanksNote: "Merci", publicConsent: true, format: "VOICE", mediaId: "m1", consentMedia: true });
+    expect(testimonyPayload(voice)).toEqual({ anonymous: false, thanksNote: "Merci", city: null, publicConsent: true, format: "VOICE", mediaId: "m1", consentMedia: true });
     // Modification sans nouvel enregistrement : le fichier joint est gardé
-    expect(testimonyPayload({ ...voice, mediaId: undefined })).toEqual({ anonymous: false, thanksNote: "Merci", publicConsent: true, format: "VOICE" });
+    expect(testimonyPayload({ ...voice, mediaId: undefined })).toEqual({ anonymous: false, thanksNote: "Merci", city: null, publicConsent: true, format: "VOICE" });
+    // Ville : nettoyée ; vide, elle est effacée (null)
+    expect(testimonyPayload({ ...voice, city: "  Abidjan " }).city).toBe("Abidjan");
     expect(testimonyPayload({ ...voice, format: "TEXT", text: " Dieu a répondu ", anonymous: false })).toMatchObject({ text: "Dieu a répondu", format: "TEXT" });
   });
 });

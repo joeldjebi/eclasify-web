@@ -73,6 +73,8 @@ export interface PrayerTestimony {
   media?: TestimonyMedia | null;
   anonymous: boolean;
   thanksNote: string | null;
+  /** Ville facultative, affichée sous le témoignage publié */
+  city?: string | null;
   publicConsent: boolean;
   status: TestimonyStatus | null;
   rejectionReason: string | null;
@@ -84,11 +86,14 @@ export interface PrayerTestimony {
 export const TESTIMONY_MIN = 10;
 export const TESTIMONY_MAX = 1000;
 export const THANKS_MAX = 280;
+export const CITY_MAX = 60;
 
 export interface TestimonyForm {
   text: string;
   anonymous: boolean;
   thanksNote: string;
+  /** Ville facultative (≤ 60), affichée sous le témoignage publié */
+  city: string;
   publicConsent: boolean;
   /** Écrit, note vocale ou vidéo (voix / vidéo : jamais anonyme, texte facultatif) */
   format: TestimonyFormat;
@@ -101,6 +106,7 @@ export const emptyTestimonyForm = (t?: PrayerTestimony | null): TestimonyForm =>
   text: t?.format && t.format !== "TEXT" ? "" : (t?.text ?? ""),
   anonymous: t?.anonymous ?? false,
   thanksNote: t?.thanksNote ?? "",
+  city: t?.city ?? "",
   publicConsent: t?.publicConsent ?? false,
   format: t?.format ?? "TEXT",
 });
@@ -125,6 +131,8 @@ export const testimonyPayload = (f: TestimonyForm) => {
     ...(media ? {} : { text: f.text.trim() }),
     anonymous: media ? false : f.anonymous,
     ...(f.thanksNote.trim() ? { thanksNote: f.thanksNote.trim() } : {}),
+    // Vide : null, qui efface aussi une ville déjà enregistrée
+    city: f.city.trim().slice(0, CITY_MAX) || null,
     publicConsent: f.publicConsent,
     format: f.format,
     ...(media && f.mediaId ? { mediaId: f.mediaId, consentMedia: f.consentMedia === true } : {}),
