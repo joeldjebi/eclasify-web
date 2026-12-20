@@ -7,9 +7,10 @@ import { applyIntercessor, updateIntercessor } from "@/lib/client/intercession";
 import { toast } from "@/lib/client/toast";
 import { BIO_MAX, emptyProfileForm, NAME_MAX, validateProfile, type IntercessorProfile, type ProfileForm as Form } from "@/lib/intercession";
 import type { PrayerChurch } from "@/lib/prayer";
+import { AccountPhoto } from "../AccountPhoto";
 import styles from "../prayer/Prayer.module.css";
 
-/** Candidature (création) ou modification du profil (bio et photo seulement). */
+/** Candidature (création) ou modification du profil (bio seulement ; la photo est celle du compte). */
 export function ProfileForm({ profile, onSaved, onCancel }: { profile: IntercessorProfile | null; onSaved: (p: IntercessorProfile) => void; onCancel?: () => void }) {
   const t = useTranslations("Intercession.form");
   const creating = !profile;
@@ -59,13 +60,7 @@ export function ProfileForm({ profile, onSaved, onCancel }: { profile: Intercess
         <textarea id="int-bio" className={styles.textarea} style={{ minHeight: 110 }} value={form.bio} placeholder={t("bioPlaceholder")} onChange={(e) => patch({ bio: e.target.value })} />
         <span className={`${styles.counter} ${form.bio.length > BIO_MAX ? styles.counterOver : ""}`}>{t("counter", { count: form.bio.length, max: BIO_MAX })}</span>
       </div>
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="int-photo">
-          {t("photo")}
-        </label>
-        <input id="int-photo" className="input" type="url" inputMode="url" placeholder="https://" value={form.photoUrl} onChange={(e) => patch({ photoUrl: e.target.value })} />
-        <span className={styles.hint}>{t("photoHint")}</span>
-      </div>
+      <AccountPhoto />
       {creating && (churches.data?.items.length ?? 0) > 0 ? (
         <div className={styles.field}>
           <label className={styles.label} htmlFor="int-eglise">

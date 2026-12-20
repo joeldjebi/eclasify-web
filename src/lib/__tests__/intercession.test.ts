@@ -36,19 +36,17 @@ describe("destinataire de la demande de prière", () => {
 });
 
 describe("profil d'intercesseur", () => {
-  it("valide le nom, la présentation et la photo https", () => {
+  it("valide le nom, la présentation", () => {
     const f = { ...emptyProfileForm(), displayName: "Awa" };
     expect(validateProfile({ ...f, displayName: "A" }, true)).toBe("nameRequired");
     expect(validateProfile({ ...f, bio: "x".repeat(501) }, true)).toBe("bioTooLong");
-    expect(validateProfile({ ...f, photoUrl: "http://x.org/a.jpg" }, true)).toBe("photoInvalid");
-    expect(validateProfile({ ...f, photoUrl: "https://x.org/a.jpg" }, true)).toBeNull();
     expect(validateProfile({ ...f, displayName: "" }, false)).toBeNull();
   });
 
   it("corps de la candidature et de la modification", () => {
-    const f = { displayName: " Awa ", bio: " Je prie ", photoUrl: "", organizationId: "" };
+    const f = { displayName: " Awa ", bio: " Je prie ", organizationId: "" };
     expect(profileCreatePayload(f)).toEqual({ displayName: "Awa", bio: "Je prie" });
-    expect(profileUpdatePayload({ ...f, photoUrl: "https://x.org/a.jpg" })).toEqual({ bio: "Je prie", photoUrl: "https://x.org/a.jpg" });
+    expect(profileUpdatePayload(f)).toEqual({ bio: "Je prie" });
   });
 });
 

@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- photo https libre de l’intercesseur, hors domaines configurés */
+/* eslint-disable @next/next/no-img-element -- photo de l’intercesseur = selfie du compte, lien signé temporaire du stockage */
 "use client";
 import Link from "next/link";
 import { useTranslations } from "next-intl";

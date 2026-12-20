@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: i.displayName,
     description,
     alternates: { canonical: `/intercesseurs/${i.id}` },
-    openGraph: { type: "profile", title: i.displayName, description, images: i.photoUrl ? [{ url: i.photoUrl }] : undefined },
+    openGraph: { type: "profile", title: i.displayName, description },
   };
 }
 

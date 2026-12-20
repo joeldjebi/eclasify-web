@@ -26,7 +26,7 @@ const getServantTypes = vi.fn();
 const getServants = vi.fn();
 vi.mock("@/lib/api-server", () => ({ getServantTypes: (...a: unknown[]) => getServantTypes(...a), getServants: (...a: unknown[]) => getServants(...a) }));
 
-const session = { status: "authenticated" as "authenticated" | "guest", me: null };
+const session = { status: "authenticated" as "authenticated" | "guest", me: { firstName: "Jean", lastName: "Kouassi", avatarUrl: "https://cdn.test/moi.jpg" } as { firstName: string; lastName: string; avatarUrl: string | null } | null };
 const hookResult = (data: unknown) => ({ data, error: null, loading: false, reload: vi.fn(), setData: vi.fn() });
 const TYPES: ServantType[] = [
   { id: "t-pasteur", slug: "pasteur", name: "Pasteur", namePlural: "Pasteurs", iconKey: "book", count: 4 },
@@ -195,6 +195,10 @@ describe("demande depuis le profil", () => {
     fireEvent.change(screen.getByLabelText("Type de serviteur"), { target: { value: "t-prophete" } });
     fireEvent.change(screen.getByLabelText("Nom public"), { target: { value: "Prophète Jean K." } });
     fireEvent.change(screen.getByLabelText("Présentation"), { target: { value: "Bio" } });
+    expect(screen.queryByLabelText("Lien de votre photo (facultatif)")).toBeNull();
+    expect(screen.getByText(/C’est la photo de votre compte/)).toBeTruthy();
+    expect(document.querySelector('img[src="https://cdn.test/moi.jpg"]')).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Changer ma photo" }).getAttribute("href")).toBe("/profil");
     fireEvent.click(screen.getByRole("button", { name: "Envoyer ma demande" }));
     expect(screen.getByRole("alert").textContent).toMatch(/déclaration sur l’honneur/);
     expect(api.mock.calls.some((c) => c[0] === "me/servant")).toBe(false);
@@ -203,6 +207,7 @@ describe("demande depuis le profil", () => {
     await screen.findByText(/Dernière étape : envoyez votre identité/);
     const post = api.mock.calls.find((c) => c[0] === "me/servant" && c[1]?.method === "POST")![1] as { body: Record<string, unknown> };
     expect(post.body).toMatchObject({ typeId: "t-prophete", displayName: "Prophète Jean K.", bio: "Bio", noChurch: true });
+    expect(post.body).not.toHaveProperty("photoUrl");
     expect(screen.getByLabelText("Numéro de la pièce")).toBeTruthy();
   });
 

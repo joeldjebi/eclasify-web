@@ -267,17 +267,16 @@ const route = (routes: Record<string, unknown>) =>
   });
 
 describe("espace intercesseur : candidature", () => {
-  it("sans profil : présentation et candidature (nom, bio, photo https)", async () => {
+  it("sans profil : présentation et candidature (nom, bio, photo du compte)", async () => {
     route({ "GET me/intercessor": new ApiError(404, { message: "Aucun profil" }), "POST me/intercessor": profile({ status: "PENDING" }) });
     render(<IntercessionSpace />);
     expect(await screen.findByText("Devenir intercesseur")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Envoyer ma candidature" }));
     expect(screen.getByRole("alert").textContent).toMatch(/nom affiché/);
     fireEvent.change(screen.getByLabelText("Nom affiché"), { target: { value: "Awa Koné" } });
-    fireEvent.change(screen.getByLabelText("Lien de votre photo (facultatif)"), { target: { value: "http://x.org/a.jpg" } });
-    fireEvent.click(screen.getByRole("button", { name: "Envoyer ma candidature" }));
-    expect(screen.getByRole("alert").textContent).toMatch(/https/);
-    fireEvent.change(screen.getByLabelText("Lien de votre photo (facultatif)"), { target: { value: "" } });
+    expect(screen.queryByLabelText("Lien de votre photo (facultatif)")).toBeNull();
+    expect(screen.getByText(/C’est la photo de votre compte/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /ma photo/ }).getAttribute("href")).toBe("/profil");
     fireEvent.change(screen.getByLabelText("Présentation"), { target: { value: "Je prie chaque jour" } });
     fireEvent.change(screen.getByLabelText("Église (facultative)"), { target: { value: "o1" } });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer ma candidature" }));
@@ -295,7 +294,7 @@ describe("espace intercesseur : candidature", () => {
     fireEvent.change(screen.getByLabelText("Présentation"), { target: { value: "Une présentation plus complète" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(await screen.findByText("Candidature en cours de validation")).toBeTruthy();
-    expect(sent("me/intercessor", "PATCH")?.body).toEqual({ bio: "Une présentation plus complète", photoUrl: null });
+    expect(sent("me/intercessor", "PATCH")?.body).toEqual({ bio: "Une présentation plus complète" });
   });
 });
 

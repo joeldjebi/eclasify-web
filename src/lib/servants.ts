@@ -124,7 +124,6 @@ export interface ServantForm {
   displayName: string;
   bio: string;
   city: string;
-  photoUrl: string;
   links: Record<ServantLinkKey, string>;
   noChurch: boolean;
 }
@@ -136,12 +135,11 @@ export const emptyServantForm = (p?: MyServant | null): ServantForm => ({
   displayName: p?.displayName ?? "",
   bio: p?.bio ?? "",
   city: p?.city ?? "",
-  photoUrl: p?.photoUrl ?? "",
   links: { ...emptyLinks(), ...(p?.links ?? {}) },
   noChurch: false,
 });
 
-export type ServantError = "typeRequired" | "nameRequired" | "nameTooLong" | "bioTooLong" | "cityTooLong" | "photoInvalid" | "linkInvalid" | "declarationRequired";
+export type ServantError = "typeRequired" | "nameRequired" | "nameTooLong" | "bioTooLong" | "cityTooLong" | "linkInvalid" | "declarationRequired";
 
 export function validateServant(f: ServantForm, creating: boolean): ServantError | null {
   if (!f.typeId) return "typeRequired";
@@ -150,8 +148,6 @@ export function validateServant(f: ServantForm, creating: boolean): ServantError
   if (name.length > SERVANT_NAME_MAX) return "nameTooLong";
   if (f.bio.trim().length > SERVANT_BIO_MAX) return "bioTooLong";
   if (f.city.trim().length > SERVANT_CITY_MAX) return "cityTooLong";
-  const photo = f.photoUrl.trim();
-  if (photo && !/^https:\/\/\S+$/i.test(photo)) return "photoInvalid";
   for (const k of SERVANT_LINK_KEYS) {
     const v = f.links[k].trim();
     if (v && !safeExternalUrl(v)) return "linkInvalid";
@@ -168,18 +164,16 @@ export const servantCreatePayload = (f: ServantForm) => ({
   typeId: f.typeId,
   displayName: f.displayName.trim(),
   bio: f.bio.trim(),
-  ...(f.photoUrl.trim() ? { photoUrl: f.photoUrl.trim() } : {}),
   ...(f.city.trim() ? { city: f.city.trim() } : {}),
   links: cleanLinks(f.links),
   noChurch: true as const,
 });
 
-/** PATCH /me/servant : bio, photo, ville, réseaux ; nom et type seulement s'ils changent (ils repassent en vérification). */
+/** PATCH /me/servant : bio, ville, réseaux (la photo vient du compte) ; nom et type seulement s'ils changent (ils repassent en vérification). */
 export function servantUpdatePayload(f: ServantForm, current: MyServant) {
   const name = f.displayName.trim();
   return {
     bio: f.bio.trim(),
-    photoUrl: f.photoUrl.trim() || null,
     city: f.city.trim() || null,
     links: cleanLinks(f.links),
     ...(name !== current.displayName ? { displayName: name } : {}),

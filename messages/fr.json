@@ -1822,8 +1822,6 @@
       "displayNameHint": "Le nom que verront les fidèles pour qui vous priez (non modifiable ensuite).",
       "bio": "Présentation",
       "bioPlaceholder": "Quelques mots sur vous et sur votre vie de prière…",
-      "photo": "Lien de votre photo (facultatif)",
-      "photoHint": "Une adresse https:// vers une image.",
       "church": "Église (facultative)",
       "noChurch": "Aucune église",
       "counter": "{count} / {max}",
@@ -1836,8 +1834,7 @@
       "errors": {
         "nameRequired": "Indiquez le nom affiché (2 caractères au moins).",
         "nameTooLong": "Le nom affiché ne peut pas dépasser 80 caractères.",
-        "bioTooLong": "La présentation ne peut pas dépasser 500 caractères.",
-        "photoInvalid": "Le lien de la photo doit commencer par https://."
+        "bioTooLong": "La présentation ne peut pas dépasser 500 caractères."
       }
     },
     "state": {
@@ -2212,8 +2209,6 @@
       "reviewWarning": "Attention : changer le nom ou le type remet votre profil en vérification, et votre page sera masquée jusqu’à la validation.",
       "bio": "Présentation",
       "bioPlaceholder": "Quelques mots sur vous et sur votre ministère…",
-      "photo": "Lien de votre photo (facultatif)",
-      "photoHint": "Une adresse https:// vers une image.",
       "city": "Ville (facultatif)",
       "links": "Vos réseaux (facultatif)",
       "linksHint": "Adresses https:// uniquement.",
@@ -2239,7 +2234,6 @@
         "nameTooLong": "Le nom public ne peut pas dépasser 80 caractères.",
         "bioTooLong": "La présentation ne peut pas dépasser 1000 caractères.",
         "cityTooLong": "Le nom de la ville est trop long.",
-        "photoInvalid": "Le lien de la photo doit commencer par https://.",
         "linkInvalid": "Chaque lien doit commencer par https://.",
         "declarationRequired": "Cochez la déclaration sur l’honneur pour continuer."
       }
@@ -2304,5 +2298,11 @@
         "reused": "Votre identité d’intercesseur, déjà vérifiée, est reprise."
       }
     }
+  },
+  "AccountPhoto": {
+    "label": "Photo",
+    "hint": "C’est la photo de votre compte : elle s’affiche sur tous vos profils.",
+    "change": "Changer ma photo",
+    "add": "Ajouter ma photo"
   }
 }

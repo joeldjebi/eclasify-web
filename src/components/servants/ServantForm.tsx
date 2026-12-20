@@ -17,6 +17,7 @@ import {
   type ServantForm as Form,
   type ServantType,
 } from "@/lib/servants";
+import { AccountPhoto } from "../AccountPhoto";
 import styles from "../prayer/Prayer.module.css";
 
 /** Demande (création, avec la déclaration sur l'honneur) ou modification du profil de serviteur. */
@@ -92,13 +93,7 @@ export function ServantForm({ profile, onSaved, onCancel }: { profile: MyServant
         </label>
         <input id="srv-ville" className="input" value={form.city} maxLength={SERVANT_CITY_MAX + 20} onChange={(e) => patch({ city: e.target.value })} />
       </div>
-      <div className={styles.field}>
-        <label className={styles.label} htmlFor="srv-photo">
-          {t("photo")}
-        </label>
-        <input id="srv-photo" className="input" type="url" inputMode="url" placeholder="https://" value={form.photoUrl} onChange={(e) => patch({ photoUrl: e.target.value })} />
-        <span className={styles.hint}>{t("photoHint")}</span>
-      </div>
+      <AccountPhoto />
       <fieldset className={styles.field} style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className={styles.label}>{t("links")}</legend>
         {SERVANT_LINK_KEYS.map((k) => (

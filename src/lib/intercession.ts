@@ -83,18 +83,16 @@ export function listTimes(times: string[], locale: "fr" | "en"): string {
 export interface ProfileForm {
   displayName: string;
   bio: string;
-  photoUrl: string;
   organizationId: string;
 }
 
 export const emptyProfileForm = (p?: IntercessorProfile | null): ProfileForm => ({
   displayName: p?.displayName ?? "",
   bio: p?.bio ?? "",
-  photoUrl: p?.photoUrl ?? "",
   organizationId: p?.organization?.id ?? "",
 });
 
-export type ProfileError = "nameRequired" | "nameTooLong" | "bioTooLong" | "photoInvalid";
+export type ProfileError = "nameRequired" | "nameTooLong" | "bioTooLong";
 
 export function validateProfile(form: ProfileForm, creating: boolean): ProfileError | null {
   if (creating) {
@@ -103,8 +101,6 @@ export function validateProfile(form: ProfileForm, creating: boolean): ProfileEr
     if (name.length > NAME_MAX) return "nameTooLong";
   }
   if (form.bio.trim().length > BIO_MAX) return "bioTooLong";
-  const photo = form.photoUrl.trim();
-  if (photo && !/^https:\/\/\S+$/i.test(photo)) return "photoInvalid";
   return null;
 }
 
@@ -112,12 +108,11 @@ export function validateProfile(form: ProfileForm, creating: boolean): ProfileEr
 export const profileCreatePayload = (f: ProfileForm) => ({
   displayName: f.displayName.trim(),
   bio: f.bio.trim(),
-  ...(f.photoUrl.trim() ? { photoUrl: f.photoUrl.trim() } : {}),
   ...(f.organizationId ? { organizationId: f.organizationId } : {}),
 });
 
-/** PATCH /me/intercessor : seuls la bio et la photo se modifient. */
-export const profileUpdatePayload = (f: ProfileForm) => ({ bio: f.bio.trim(), photoUrl: f.photoUrl.trim() || null });
+/** PATCH /me/intercessor : seule la bio se modifie (la photo vient du compte, calculée par l'API). */
+export const profileUpdatePayload = (f: ProfileForm) => ({ bio: f.bio.trim() });
 
 // ── Engagement ─────────────────────────────────────────────────────────────────────────────────
 

@@ -52,9 +52,8 @@ describe("demande de serviteur", () => {
     expect(validateServant({ ...filled(), noChurch: false }, true)).toBe("declarationRequired");
     expect(validateServant(filled(), true)).toBeNull();
   });
-  it("refuse une présentation trop longue, une photo ou un lien non https", () => {
+  it("refuse une présentation trop longue ou un lien non https", () => {
     expect(validateServant({ ...filled(), bio: "x".repeat(1001) }, true)).toBe("bioTooLong");
-    expect(validateServant({ ...filled(), photoUrl: "http://x.test/a.jpg" }, true)).toBe("photoInvalid");
     const f = filled();
     expect(validateServant({ ...f, links: { ...f.links, website: "javascript:alert(1)" } }, true)).toBe("linkInvalid");
   });
@@ -71,7 +70,7 @@ describe("modification du profil", () => {
   it("n'envoie le nom et le type que s'ils changent, et prévient qu'il y aura une revérification", () => {
     const p = mine();
     const same = emptyServantForm(p);
-    expect(servantUpdatePayload(same, p)).toEqual({ bio: "Bio", photoUrl: null, city: "Abidjan", links: { facebook: "https://facebook.com/jean" } });
+    expect(servantUpdatePayload(same, p)).toEqual({ bio: "Bio", city: "Abidjan", links: { facebook: "https://facebook.com/jean" } });
     expect(needsReview(same, p)).toBe(false);
     const renamed = { ...same, displayName: "Jean Kouassi" };
     expect(servantUpdatePayload(renamed, p)).toMatchObject({ displayName: "Jean Kouassi" });
