@@ -6,9 +6,8 @@ import { messageOf } from "@/lib/errors";
 import { submitKyc } from "@/lib/client/offering";
 import { toast } from "@/lib/client/toast";
 import { validateKyc, type Kyc, type KycForm as Form } from "@/lib/offering";
+import { IdTypeSelect } from "../forms/IdTypeSelect";
 import styles from "../prayer/Prayer.module.css";
-
-const ID_TYPES = ["CNI", "PASSPORT", "DRIVER_LICENSE", "OTHER"] as const;
 
 /** Vérification d'identité : nom et prénoms, pièce, selfie (caméra frontale), envoyés en multipart. */
 export function KycForm({ onDone, onCancel }: { onDone: (k: Kyc) => void; onCancel: () => void }) {
@@ -61,13 +60,7 @@ export function KycForm({ onDone, onCancel }: { onDone: (k: Kyc) => void; onCanc
         <label className={styles.label} htmlFor="kyc-type">
           {t("idType")}
         </label>
-        <select id="kyc-type" className="input" value={form.idType} onChange={(e) => patch({ idType: e.target.value })}>
-          {ID_TYPES.map((k) => (
-            <option key={k} value={k}>
-              {t(`types.${k}`)}
-            </option>
-          ))}
-        </select>
+        <IdTypeSelect id="kyc-type" value={form.idType} onChange={(idType) => patch({ idType })} />
       </div>
       <div className={styles.field}>
         <label className={styles.label} htmlFor="kyc-numero">

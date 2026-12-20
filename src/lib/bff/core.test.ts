@@ -56,6 +56,9 @@ describe("liste blanche du relais", () => {
   it("autorise les serviteurs de Dieu (annuaire, suivi, signalement, demande, identité), rien d'autre", () => {
     const id = "3f2c9a1e-0000-4000-8000-000000000001";
     expect(isProxyAllowed("GET", "servant-types")).toBe(true);
+    expect(isProxyAllowed("GET", "countries/CI/cities")).toBe(true);
+    expect(isProxyAllowed("GET", "id-document-types")).toBe(true);
+    expect(isProxyAllowed("POST", "countries/CI/cities")).toBe(false);
     expect(isProxyAllowed("GET", "servants")).toBe(true);
     expect(isProxyAllowed("GET", "servants/prophete-jean-k")).toBe(true);
     expect(isProxyAllowed("POST", `servants/${id}/follow`)).toBe(true);

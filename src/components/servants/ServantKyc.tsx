@@ -6,9 +6,8 @@ import { messageOf } from "@/lib/errors";
 import { submitServantKyc } from "@/lib/client/servants";
 import { toast } from "@/lib/client/toast";
 import { validateKyc, type Kyc, type KycForm as Form } from "@/lib/offering";
+import { IdTypeSelect } from "../forms/IdTypeSelect";
 import styles from "../prayer/Prayer.module.css";
-
-const ID_TYPES = ["CNI", "PASSPORT", "DRIVER_LICENSE", "OTHER"] as const;
 
 /** Identité du serviteur : nom et prénoms, pièce, selfie, envoyés en multipart (même contrat que les intercesseurs). */
 export function ServantKyc({ onDone }: { onDone: (k: Kyc) => void }) {
@@ -62,13 +61,7 @@ export function ServantKyc({ onDone }: { onDone: (k: Kyc) => void }) {
         <label className={styles.label} htmlFor="srvk-type">
           {tk("idType")}
         </label>
-        <select id="srvk-type" className="input" value={form.idType} onChange={(e) => patch({ idType: e.target.value })}>
-          {ID_TYPES.map((k) => (
-            <option key={k} value={k}>
-              {tk(`types.${k}`)}
-            </option>
-          ))}
-        </select>
+        <IdTypeSelect id="srvk-type" value={form.idType} onChange={(idType) => patch({ idType })} />
       </div>
       <div className={styles.field}>
         <label className={styles.label} htmlFor="srvk-numero">

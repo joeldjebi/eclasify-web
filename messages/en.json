@@ -1972,7 +1972,10 @@
           "CNI": "National ID card",
           "PASSPORT": "Passport",
           "DRIVER_LICENSE": "Driver’s license",
-          "OTHER": "Other"
+          "OTHER": "Other",
+          "DRIVING_LICENSE": "Driver’s license",
+          "CONSULAR_CARD": "Consular card",
+          "ID_ATTESTATION": "Identity certificate"
         },
         "idNumber": "ID number",
         "selfie": "Selfie",
@@ -2304,5 +2307,10 @@
     "hint": "This is your account photo: it appears on all your profiles.",
     "change": "Change my photo",
     "add": "Add my photo"
+  },
+  "Places": {
+    "none": "—",
+    "other": "Other city…",
+    "otherLabel": "Your city name"
   }
 }

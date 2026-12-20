@@ -9,7 +9,6 @@ import {
   emptyServantForm,
   needsReview,
   SERVANT_BIO_MAX,
-  SERVANT_CITY_MAX,
   SERVANT_LINK_KEYS,
   SERVANT_NAME_MAX,
   validateServant,
@@ -17,6 +16,7 @@ import {
   type ServantForm as Form,
   type ServantType,
 } from "@/lib/servants";
+import { CitySelect } from "../forms/CitySelect";
 import { AccountPhoto } from "../AccountPhoto";
 import styles from "../prayer/Prayer.module.css";
 
@@ -91,7 +91,7 @@ export function ServantForm({ profile, onSaved, onCancel }: { profile: MyServant
         <label className={styles.label} htmlFor="srv-ville">
           {t("city")}
         </label>
-        <input id="srv-ville" className="input" value={form.city} maxLength={SERVANT_CITY_MAX + 20} onChange={(e) => patch({ city: e.target.value })} />
+        <CitySelect id="srv-ville" value={form.city} onChange={(city) => patch({ city })} />
       </div>
       <AccountPhoto />
       <fieldset className={styles.field} style={{ border: 0, padding: 0, margin: 0 }}>

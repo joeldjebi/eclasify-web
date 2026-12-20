@@ -138,7 +138,8 @@ export function forwardHeaders(incoming: Headers, extra: Record<string, string> 
  */
 const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^catalog(\/[\w\-./]*)?$/, methods: ["GET", "POST"] },
-  { re: /^countries(\/[A-Za-z]{2})?$/, methods: ["GET"] },
+  { re: /^countries(\/[A-Za-z]{2}(\/cities)?)?$/, methods: ["GET"] },
+  { re: /^id-document-types$/, methods: ["GET"] },
   { re: /^lives(\/[\w-]+)?$/, methods: ["GET"] },
   { re: /^organizations\/[\w-]+\/lives$/, methods: ["GET"] },
   { re: /^me\/(likes|follows|progress|history)(\/[\w\-/]*)?$/, methods: ["GET", "PUT", "DELETE"] },

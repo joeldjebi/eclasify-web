@@ -5,6 +5,7 @@ import { uploadTestimonyMedia } from "@/lib/client/testimony";
 import { messageOf } from "@/lib/errors";
 import { CITY_MAX, emptyTestimonyForm, TESTIMONY_MAX, THANKS_MAX, validateTestimony, type PrayerTestimony, type TestimonyForm } from "@/lib/prayer";
 import { TESTIMONY_FORMATS, type MediaFormat, type TestimonyFormat } from "@/lib/testimony";
+import { CitySelect } from "../forms/CitySelect";
 import { Icon, type IconName } from "../Icon";
 import { Dialog } from "../impact/Dialog";
 import impactStyles from "../impact/Impact.module.css";
@@ -146,17 +147,7 @@ export function TestimonyDialog({
           <label className={styles.label} htmlFor="tem-ville">
             {t("testimony.city")}
           </label>
-          <input
-            id="tem-ville"
-            className="input"
-            type="text"
-            autoComplete="address-level2"
-            maxLength={CITY_MAX}
-            placeholder={t("testimony.cityPlaceholder")}
-            aria-describedby="tem-ville-aide"
-            value={form.city}
-            onChange={(e) => patch({ city: e.target.value })}
-          />
+          <CitySelect id="tem-ville" value={form.city} onChange={(city) => patch({ city })} max={CITY_MAX} describedBy="tem-ville-aide" placeholder={t("testimony.cityPlaceholder")} />
           <span id="tem-ville-aide" className={styles.hint}>
             {t("testimony.cityHelp")}
           </span>
