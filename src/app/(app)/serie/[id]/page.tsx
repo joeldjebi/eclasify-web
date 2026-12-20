@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ContentLangBadge } from "@/components/ContentLangBadge";
 import { TeachingRow } from "@/components/Cards";
-import { Cover } from "@/components/Cover";
+import { Avatar, Cover } from "@/components/Cover";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { ShareButton } from "@/components/Engagement";
 import { PlayButton } from "@/components/PlayButton";
@@ -57,9 +57,16 @@ export default async function SeriesPage({ params }: Props) {
           </span>
           <h1 className={styles.profileName}>{s.title}</h1>
           <p className="muted">
-            <Link href={`/e/${s.branch.organization.slug}`} className="accent-text">
-              {s.branch.organization.name}
-            </Link>
+            {s.servant ? (
+              <Link href={`/serviteurs/${s.servant.slug}`} className="accent-text" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                <Avatar src={s.servant.photoUrl} name={s.servant.displayName} size={24} />
+                {s.servant.displayName} · {s.servant.type.name}
+              </Link>
+            ) : (
+              <Link href={`/e/${s.branch.organization.slug}`} className="accent-text">
+                {s.branch.organization.name}
+              </Link>
+            )}
             {" · "}
             {tc("episodes", { count: eps.length, n: formatCount(eps.length, locale) })}
             {total ? ` · ${formatDuration(total, locale)}` : ""}

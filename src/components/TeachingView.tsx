@@ -10,11 +10,13 @@ import { play, setAudioOnly, skip, toggle } from "@/lib/client/player";
 import { api } from "@/lib/client/session";
 import { getLocalProgress } from "@/lib/client/storage";
 import { resumePosition } from "@/lib/playback-rules";
+import { teachingOwner } from "@/lib/servants";
 import type { Teaching } from "@/lib/types";
 import { ContentLangBadge } from "./ContentLangBadge";
 import { Avatar, Cover, coverGradient } from "./Cover";
 import { CountText, FollowButton, LikeButton, ShareButton } from "./Engagement";
 import { Icon } from "./Icon";
+import { ReportTeaching } from "./ReportTeaching";
 import { HelpedButton } from "./impact/Impact";
 import { TestimonyButton, TestimonyPromptCard, useTestimonyLauncher } from "./impact/TestimonyPrompt";
 import { DataSaverMenu, SleepMenu, SpeedMenu } from "./player/Menus";
@@ -45,7 +47,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
     api<Teaching>(`catalog/teachings/${initial.id}`)
       .then((fresh) => alive && setT((old) => ({ ...old, likedByMe: fresh.likedByMe, likeCount: fresh.likeCount })))
       .catch(() => undefined);
-    if (initial.preacher) {
+    if (initial.preacher && !initial.servant) {
       api<{ followedByMe: boolean }>(`catalog/preachers/${initial.preacher.id}`)
         .then((pr) => alive && setPreacherFollowed(pr.followedByMe))
         .catch(() => undefined);
@@ -53,7 +55,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
     return () => {
       alive = false;
     };
-  }, [s.status, initial.id, initial.preacher]);
+  }, [s.status, initial.id, initial.preacher, initial.servant]);
 
   const local = mounted ? getLocalProgress(t.id) : null;
   const resumeAt = local ? resumePosition(local.positionSec, local.durationSec ?? t.durationSec) : 0;
@@ -67,6 +69,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
   };
 
   const org = t.branch.organization;
+  const owner = teachingOwner(t);
   const hasMedia = !!t.mediaKind;
   const launcher = useTestimonyLauncher(t.id);
 
@@ -177,25 +180,39 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
 
           <div className={styles.ownerRow}>
             <div className={styles.owner}>
-              <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ownerAvatar} aria-label={tr("seeOwner", { name: t.preacher?.name ?? org.name })}>
-                <Avatar src={t.preacher?.avatarUrl ?? org.logoUrl} name={t.preacher?.name ?? org.name} size={40} />
+              <Link href={owner.href} className={styles.ownerAvatar} aria-label={tr("seeOwner", { name: owner.name })}>
+                <Avatar src={owner.avatarUrl} name={owner.name} size={40} />
               </Link>
               <div className={styles.ownerText}>
-                <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ownerName}>
-                  {t.preacher?.name ?? org.name}
+                <Link href={owner.href} className={styles.ownerName}>
+                  {owner.name}
                 </Link>
                 <span className={styles.ownerMeta}>
-                  <Link href={`/e/${org.slug}`} className={styles.ownerChurch}>
-                    {org.name}
-                  </Link>
-                  <Icon name="verified" size={13} filled className="verified" title={tr("verifiedChurch")} />
+                  {owner.servant ? (
+                    <>
+                      <Link href={owner.href} className={styles.ownerChurch}>
+                        {owner.servant.type.name}
+                      </Link>
+                      <Icon name="verified" size={13} filled className="verified" title={tr("verifiedServant")} />
+                    </>
+                  ) : (
+                    <>
+                      <Link href={`/e/${org.slug}`} className={styles.ownerChurch}>
+                        {org.name}
+                      </Link>
+                      <Icon name="verified" size={13} filled className="verified" title={tr("verifiedChurch")} />
+                    </>
+                  )}
                   {followerCount !== null ? <span className={styles.ownerSubs}>· {tc("followers", { count: followerCount, n: formatCount(followerCount, locale) })}</span> : null}
                 </span>
               </div>
-              {t.preacher ? <FollowButton kind="preachers" id={t.preacher.id} followed={preacherFollowed ?? false} small /> : null}
-              <Link href={`/semer/${t.id}`} className="btn btn-primary btn-sm">
-                <Icon name="seed" size={18} /> {tr("sow")}
-              </Link>
+              {t.preacher && !t.servant ? <FollowButton kind="preachers" id={t.preacher.id} followed={preacherFollowed ?? false} small /> : null}
+              {/* Pas de semences pour un serviteur : l'argent ne pourrait pas être retiré */}
+              {t.servant ? null : (
+                <Link href={`/semer/${t.id}`} className="btn btn-primary btn-sm">
+                  <Icon name="seed" size={18} /> {tr("sow")}
+                </Link>
+              )}
             </div>
             <div className={styles.actions}>
               <TestimonyButton teachingId={t.id} />
@@ -235,7 +252,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
                 t.durationSec ? formatDuration(t.durationSec, locale) : null,
                 t.mediaKind ? tc(`mediaKind.${t.mediaKind}`) : null,
                 formatRelative(t.publishedAt, undefined, locale),
-                t.branch.city ?? t.branch.name,
+                t.servant ? null : t.branch.city ?? t.branch.name,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -266,6 +283,7 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
               </button>
             ) : null}
           </section>
+          <ReportTeaching teachingId={t.id} />
         </div>
       </div>
     </div>

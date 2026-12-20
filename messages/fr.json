@@ -515,6 +515,7 @@
     "like": "J'aime",
     "unlike": "Je n'aime plus",
     "viewPastor": "Voir le pasteur",
+    "viewServant": "Voir le serviteur",
     "viewChurch": "Voir l'église",
     "viewWho": "Voir {name}",
     "verified": "Église vérifiée"
@@ -951,6 +952,7 @@
     "showMore": "Afficher plus de commentaires"
   },
   "TeachingView": {
+    "verifiedServant": "Serviteur de Dieu validé",
     "watchTitle": "Regarder : {title}",
     "audioOnlyNote": "Lecture en audio seul · toucher pour revoir l'image",
     "back15": "Reculer de 15 secondes",
@@ -2194,7 +2196,12 @@
       "description": "{name}, {type} sur Eclesify.",
       "about": "Présentation",
       "links": "Ses réseaux",
-      "back": "Tous les serviteurs"
+      "back": "Tous les serviteurs",
+      "messages": "Messages",
+      "seriesPodcasts": "Séries & podcasts",
+      "noMessages": "Aucun message publié pour le moment.",
+      "statsMessages": "{count, plural, one {{n} message} other {{n} messages}}",
+      "episodes": "{count, plural, one {{n} épisode} other {{n} épisodes}}"
     },
     "church": {
       "title": "Vous dirigez ou prêchez dans l’église {church} : votre ministère passe par cette église.",
@@ -2312,5 +2319,18 @@
     "none": "—",
     "other": "Autre ville…",
     "otherLabel": "Nom de votre ville"
+  },
+  "TeachingReport": {
+    "button": "Signaler ce message",
+    "login": "Connectez-vous pour signaler ce message.",
+    "title": "Signaler ce message",
+    "reason": "Pourquoi signalez-vous ce message ?",
+    "invalid": "Expliquez en quelques mots (3 caractères au moins, 500 au plus).",
+    "send": "Envoyer le signalement",
+    "sending": "Envoi…",
+    "cancel": "Annuler",
+    "thanks": "Merci, votre signalement a bien été reçu.",
+    "sent": "Signalement envoyé",
+    "already": "Vous avez déjà signalé ce message."
   }
 }

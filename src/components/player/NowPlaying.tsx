@@ -94,15 +94,27 @@ export function NowPlaying({ onClose, onStop }: { onClose: () => void; onStop: (
           <div className={styles.fullMeta}>
             <h2 className={styles.fullTitle}>{t.title}</h2>
             <p className={styles.fullSub}>
-              {t.preacher ? (
-                <Link href={`/p/${t.preacher.id}`} onClick={onClose}>
-                  {t.preacher.name}
-                </Link>
-              ) : null}
-              {t.preacher ? " · " : null}
-              <Link href={`/e/${org.slug}`} onClick={onClose}>
-                {org.acronym ?? org.name}
-              </Link>
+              {t.servant ? (
+                <>
+                  <Link href={`/serviteurs/${t.servant.slug}`} onClick={onClose}>
+                    {t.servant.displayName}
+                  </Link>
+                  {" · "}
+                  {t.servant.type.name}
+                </>
+              ) : (
+                <>
+                  {t.preacher ? (
+                    <Link href={`/p/${t.preacher.id}`} onClick={onClose}>
+                      {t.preacher.name}
+                    </Link>
+                  ) : null}
+                  {t.preacher ? " · " : null}
+                  <Link href={`/e/${org.slug}`} onClick={onClose}>
+                    {org.acronym ?? org.name}
+                  </Link>
+                </>
+              )}
             </p>
           </div>
 

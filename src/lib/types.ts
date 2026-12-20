@@ -15,6 +15,16 @@ export interface OrgRef {
   logoUrl: string | null;
 }
 
+/** Serviteur de Dieu (profil solo) qui publie depuis sa chaîne ; absent ou null pour une église. */
+export interface TeachingServant {
+  id: string;
+  slug: string;
+  displayName: string;
+  photoUrl: string | null;
+  type: { id: string; slug: string; name: string; namePlural: string; iconKey: string };
+  verified: boolean;
+}
+
 export interface BranchRef {
   id: string;
   name: string;
@@ -60,6 +70,8 @@ export interface Teaching {
   commentsEnabled: boolean;
   branch: BranchRef;
   preacher: PreacherRef | null;
+  /** Serviteur de Dieu derrière le message (null/absent : message d'une église) */
+  servant?: TeachingServant | null;
   themes: ThemeRef[];
   likeCount: number;
   likedByMe: boolean;
@@ -198,6 +210,8 @@ export interface SeriesDetail {
   /** Langue de la série (facultatif, comme pour un message). */
   language?: ContentLanguage | null;
   branch: { id: string; name: string; organization: OrgRef };
+  /** Serviteur de Dieu derrière la série (null/absent : série d'une église) */
+  servant?: TeachingServant | null;
   coverUrl?: string | null;
   coverWideUrl?: string | null;
   /** Liens de partage créés pour la série (équipe exclue) */

@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/config";
+import { SeriesTile, TeachingCard, ratioFor } from "@/components/Cards";
 import { Avatar } from "@/components/Cover";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
+import { Grid } from "@/components/Shelf";
 import { Icon } from "@/components/Icon";
 import styles from "@/components/Page.module.css";
 import { ServantActions } from "@/components/servants/ServantActions";
 import { TypeBadge, VerifiedBadge } from "@/components/servants/ServantCard";
-import { getServant } from "@/lib/api-server";
-import { truncate } from "@/lib/format";
+import { getServant, getTeachings } from "@/lib/api-server";
+import { formatCount, truncate } from "@/lib/format";
 import { safeExternalUrl } from "@/lib/lives";
 import { SERVANT_LINK_KEYS, type ServantDetail } from "@/lib/servants";
 
@@ -47,6 +50,11 @@ export default async function ServiteurPage({ params }: Props) {
   if (!s) notFound();
   const t = await getTranslations("Servants.page");
   const tl = await getTranslations("Servants.form.link");
+  const locale = (await getLocale()) as Locale;
+  const messages = (await getTeachings({ servantId: s.id, limit: 24 }))?.items ?? [];
+  const playable = messages.filter((m) => m.mediaKind);
+  const ratio = ratioFor(messages);
+  const series = [...(s.series ?? []), ...(s.podcasts ?? [])];
   const links = SERVANT_LINK_KEYS.map((k) => ({ key: k, href: safeExternalUrl(s.links?.[k]) })).filter((l) => l.href);
   const place = [s.city, s.country.name].filter(Boolean).join(", ");
   return (
@@ -63,11 +71,40 @@ export default async function ServiteurPage({ params }: Props) {
           </span>
           <h1 className={styles.profileName}>{s.displayName}</h1>
           {place ? <p className="muted">{place}</p> : null}
+          {s.stats ? <p className="muted">{t("statsMessages", { count: s.stats.teachings, n: formatCount(s.stats.teachings, locale) })}</p> : null}
           <div className={styles.profileActions}>
             <ServantActions id={s.id} slug={s.slug} followers={s.followers} />
           </div>
         </div>
       </header>
+
+      <section id="messages" className="section" aria-labelledby="srv-messages">
+        <h2 id="srv-messages" className="section-title" style={{ marginBottom: 14 }}>
+          {t("messages")}
+        </h2>
+        {messages.length > 0 ? (
+          <Grid size={ratio === "wide" ? "wide" : "md"}>
+            {messages.map((m) => (
+              <TeachingCard key={m.id} teaching={m} ratio={ratio} queue={playable} />
+            ))}
+          </Grid>
+        ) : (
+          <p className="muted">{t("noMessages")}</p>
+        )}
+      </section>
+
+      {series.length > 0 ? (
+        <section id="series" className="section" aria-labelledby="srv-series">
+          <h2 id="srv-series" className="section-title" style={{ marginBottom: 14 }}>
+            {t("seriesPodcasts")}
+          </h2>
+          <Grid size="md">
+            {series.map((x) => (
+              <SeriesTile key={x.id} series={x} subtitle={t("episodes", { count: x.episodeCount, n: formatCount(x.episodeCount, locale) })} />
+            ))}
+          </Grid>
+        </section>
+      ) : null}
 
       {s.bio ? (
         <section className="section" aria-labelledby="srv-apropos">

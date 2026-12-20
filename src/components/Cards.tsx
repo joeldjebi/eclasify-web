@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { formatCount, formatDuration, seriesKind } from "@/lib/format";
+import { teachingOwner } from "@/lib/servants";
 import type { OrganizationCard, PreacherCard, PreacherRef, SeriesCard, Teaching } from "@/lib/types";
 import { ContentLangBadge } from "./ContentLangBadge";
 import { Avatar, Cover } from "./Cover";
@@ -34,6 +35,7 @@ export function TeachingCard({
   const locale = useLocale();
   const src = ratio === "wide" ? t.coverWideUrl ?? t.coverUrl : t.coverUrl ?? t.coverWideUrl;
   const dur = formatDuration(t.durationSec, locale);
+  const owner = teachingOwner(t);
   return (
     <article className={styles.card} data-ratio={ratio}>
       <Link href={`/t/${t.id}`} className={styles.cardLink} prefetch={false}>
@@ -55,8 +57,8 @@ export function TeachingCard({
         <h3 className={styles.title}>{t.title}</h3>
         <p className={styles.meta}>
           <ContentLangBadge language={t.language} className={styles.lang} />
-          {t.preacher?.name ?? t.branch.organization.name}
-          {t.preacher ? <> · {t.branch.organization.acronym ?? t.branch.organization.name}</> : null}
+          {owner.name}
+          {owner.meta ? <> · {owner.meta}</> : null}
         </p>
       </Link>
       <PlayButton teaching={t} queue={queue} className={styles.play} size={18} />
@@ -68,6 +70,7 @@ export function TeachingCard({
 export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Teaching; index?: number; queue?: Teaching[]; extra?: React.ReactNode }) {
   const locale = useLocale();
   const tc = useTranslations("Cards");
+  const owner = teachingOwner(t);
   return (
     <div className={styles.row}>
       {index !== undefined ? <span className={styles.rowIndex}>{index}</span> : null}
@@ -79,7 +82,7 @@ export function TeachingRow({ teaching: t, index, queue, extra }: { teaching: Te
         <span className={styles.rowTitle}>{t.title}</span>
         <span className={styles.meta}>
           <ContentLangBadge language={t.language} className={styles.lang} />
-          {t.preacher?.name ?? t.branch.organization.name} · {t.branch.organization.acronym ?? t.branch.organization.name}
+          {owner.name} · {owner.metaAlways}
           {t.durationSec ? ` · ${formatDuration(t.durationSec, locale)}` : ""}
           {t.mediaKind === "VIDEO" ? ` · ${tc("video")}` : ""}
         </span>

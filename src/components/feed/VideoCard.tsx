@@ -13,6 +13,7 @@ import { toast } from "@/lib/client/toast";
 import { SITE_URL } from "@/lib/config";
 import type { Teaching } from "@/lib/types";
 import { ContentLangBadge } from "../ContentLangBadge";
+import { teachingOwner } from "@/lib/servants";
 import { Cover } from "../Cover";
 import { useRequireAuth } from "../Engagement";
 import { Icon } from "../Icon";
@@ -140,14 +141,22 @@ export function CardMenu({ t }: { t: Teaching }) {
           <button type="button" role="menuitem" className={styles.menuItem} onClick={() => void share()}>
             <Icon name="share" size={20} /> {tc("share")}
           </button>
-          {t.preacher ? (
-            <Link role="menuitem" href={`/p/${t.preacher.id}`} className={styles.menuItem} prefetch={false}>
-              <Icon name="user" size={20} /> {tr("viewPastor")}
+          {t.servant ? (
+            <Link role="menuitem" href={`/serviteurs/${t.servant.slug}`} className={styles.menuItem} prefetch={false}>
+              <Icon name="user" size={20} /> {tr("viewServant")}
             </Link>
-          ) : null}
-          <Link role="menuitem" href={`/e/${org.slug}`} className={styles.menuItem} prefetch={false}>
-            <Icon name="church" size={20} /> {tr("viewChurch")}
-          </Link>
+          ) : (
+            <>
+              {t.preacher ? (
+                <Link role="menuitem" href={`/p/${t.preacher.id}`} className={styles.menuItem} prefetch={false}>
+                  <Icon name="user" size={20} /> {tr("viewPastor")}
+                </Link>
+              ) : null}
+              <Link role="menuitem" href={`/e/${org.slug}`} className={styles.menuItem} prefetch={false}>
+                <Icon name="church" size={20} /> {tr("viewChurch")}
+              </Link>
+            </>
+          )}
         </div>
       ) : null}
     </div>
@@ -164,9 +173,9 @@ export function VideoCard({ teaching: t, progress, priority, now, queue }: { tea
   const tc = useTranslations("Common");
   const full = useFullTranslator();
   const locale = useLocale();
-  const org = t.branch.organization;
-  const who = t.preacher?.name ?? org.name;
-  const church = t.preacher ? org.acronym ?? org.name : null;
+  const owner = teachingOwner(t);
+  const who = owner.name;
+  const church = owner.meta;
   const href = `/t/${t.id}`;
   return (
     <article className={styles.card}>
@@ -195,7 +204,7 @@ export function VideoCard({ teaching: t, progress, priority, now, queue }: { tea
             </Link>
           </h3>
           <p className={styles.meta}>
-            <Link href={t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`} className={styles.ellipsis} prefetch={false} aria-label={tv("viewWho", { name: who })}>
+            <Link href={owner.href} className={styles.ellipsis} prefetch={false} aria-label={tv("viewWho", { name: who })}>
               {who}
               {church ? ` · ${church}` : ""}
             </Link>
@@ -232,7 +241,7 @@ export function CompactCard({ teaching: t, active = false, index }: { teaching: 
   const tc = useTranslations("Common");
   const full = useFullTranslator();
   const locale = useLocale();
-  const org = t.branch.organization;
+  const owner = teachingOwner(t);
   return (
     <Link href={`/t/${t.id}`} className={styles.compact} prefetch={false} aria-current={active ? "true" : undefined}>
       {index !== undefined ? <span className={styles.compactIndex}>{active ? <Icon name="play" size={12} /> : index}</span> : null}
@@ -244,8 +253,8 @@ export function CompactCard({ teaching: t, active = false, index }: { teaching: 
         <span className={styles.compactTitle}>{t.title}</span>
         <span className={styles.metaSm}>
           <span className={styles.ellipsis}>
-            {t.preacher?.name ?? org.name}
-            {t.preacher ? ` · ${org.acronym ?? org.name}` : ""}
+            {owner.name}
+            {owner.meta ? ` · ${owner.meta}` : ""}
           </span>
           <Icon name="verified" size={12} filled className="verified" />
         </span>

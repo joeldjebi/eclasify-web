@@ -515,6 +515,7 @@
     "like": "Like",
     "unlike": "Unlike",
     "viewPastor": "View pastor",
+    "viewServant": "View the servant of God",
     "viewChurch": "View church",
     "viewWho": "View {name}",
     "verified": "Verified church"
@@ -951,6 +952,7 @@
     "showMore": "Show more comments"
   },
   "TeachingView": {
+    "verifiedServant": "Verified servant of God",
     "watchTitle": "Watch: {title}",
     "audioOnlyNote": "Playing audio only · tap to bring the picture back",
     "back15": "Back 15 seconds",
@@ -2194,7 +2196,12 @@
       "description": "{name}, {type} on Eclesify.",
       "about": "About",
       "links": "Their links",
-      "back": "All servants"
+      "back": "All servants",
+      "messages": "Messages",
+      "seriesPodcasts": "Series & podcasts",
+      "noMessages": "No message published yet.",
+      "statsMessages": "{count, plural, one {{n} message} other {{n} messages}}",
+      "episodes": "{count, plural, one {{n} episode} other {{n} episodes}}"
     },
     "church": {
       "title": "You lead or preach in the church {church}: your ministry goes through that church.",
@@ -2312,5 +2319,18 @@
     "none": "—",
     "other": "Other city…",
     "otherLabel": "Your city name"
+  },
+  "TeachingReport": {
+    "button": "Report this message",
+    "login": "Sign in to report this message.",
+    "title": "Report this message",
+    "reason": "Why are you reporting this message?",
+    "invalid": "Explain in a few words (at least 3 characters, at most 500).",
+    "send": "Send the report",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "thanks": "Thank you, your report has been received.",
+    "sent": "Report sent",
+    "already": "You have already reported this message."
   }
 }

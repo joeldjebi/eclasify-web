@@ -26,14 +26,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await load(id);
   const tr = await getTranslations("TeachingPage");
   if (!t) return { title: tr("notFound"), robots: { index: false } };
-  const by = [t.preacher?.name, t.branch.organization.name].filter(Boolean).join(" · ");
+  const by = t.servant ? t.servant.displayName : [t.preacher?.name, t.branch.organization.name].filter(Boolean).join(" · ");
   const video = t.mediaKind === "VIDEO";
   const fallback = by
     ? tr(video ? "descWatch" : "descListen", { title: t.title, by })
     : tr(video ? "descWatchNoBy" : "descListenNoBy", { title: t.title });
   const description = truncate(t.description || fallback, 180);
   return {
-    title: `${t.title}${t.preacher ? ` · ${t.preacher.name}` : ""}`,
+    title: `${t.title}${t.servant ? ` · ${t.servant.displayName}` : t.preacher ? ` · ${t.preacher.name}` : ""}`,
     description,
     alternates: { canonical: `/t/${t.id}` },
     openGraph: {
@@ -55,8 +55,13 @@ export default async function TeachingPage({ params }: Props) {
   const [series, comments, byPreacher, preacher, discover, impact, testimonies, books] = await Promise.all([
     t.series ? getSeries(t.series.id) : Promise.resolve(null),
     t.commentsEnabled ? getComments(t.id) : Promise.resolve(null),
-    t.preacher ? getTeachings({ preacherId: t.preacher.id, limit: 12 }) : getTeachings({ organizationId: t.branch.organization.id, limit: 12 }),
-    t.preacher ? getPreacher(t.preacher.id) : Promise.resolve(null),
+    t.servant
+      ? getTeachings({ servantId: t.servant.id, limit: 12 })
+      : t.preacher
+        ? getTeachings({ preacherId: t.preacher.id, limit: 12 })
+        : getTeachings({ organizationId: t.branch.organization.id, limit: 12 }),
+    // Un serviteur n'a pas de fiche pasteur : pas d'abonnés à lire ici
+    t.preacher && !t.servant ? getPreacher(t.preacher.id) : Promise.resolve(null),
     getTeachings({ seed: `suivre-${t.id.slice(0, 8)}`, limit: 16 }),
     // « Ce message m'a aidé » : résumé public et témoignages publiés (relus par l'église)
     getImpact(t.id),
@@ -88,8 +93,13 @@ export default async function TeachingPage({ params }: Props) {
     thumbnailUrl: t.coverWideUrl ?? t.coverUrl ?? `${SITE_URL}/opengraph-image.png`,
     duration: t.durationSec ? `PT${Math.round(t.durationSec)}S` : undefined,
     inLanguage: t.language ?? "fr",
-    author: t.preacher ? { "@type": "Person", name: t.preacher.name } : undefined,
-    publisher: { "@type": "Organization", name: t.branch.organization.name },
+    author: t.servant
+      ? { "@type": "Person", name: t.servant.displayName, url: `${SITE_URL}/serviteurs/${t.servant.slug}` }
+      : t.preacher
+        ? { "@type": "Person", name: t.preacher.name }
+        : undefined,
+    // Un serviteur publie seul : pas d'église éditrice
+    publisher: t.servant ? undefined : { "@type": "Organization", name: t.branch.organization.name },
   };
 
   return (

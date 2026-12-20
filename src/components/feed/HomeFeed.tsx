@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { formatDuration, seriesKind } from "@/lib/format";
+import { teachingOwner } from "@/lib/servants";
 import { FEED_PAGE_SIZE as PAGE_SIZE, gridColumns } from "@/lib/layout";
 import { capRow, withoutSeen } from "@/lib/rows";
 import { rotateBySeed } from "@/lib/visit-seed";
@@ -189,8 +190,7 @@ function RowSection({
 function FeatureCard({ t, kicker, priority, queue }: { t: Teaching; kicker: string; priority: boolean; queue: Teaching[] }) {
   const tc = useTranslations("Common");
   const locale = useLocale();
-  const org = t.branch.organization;
-  const who = t.preacher?.name ?? org.name;
+  const owner = teachingOwner(t);
   return (
     <article className={styles.feature}>
       <p className={styles.featureKicker}>{kicker}</p>
@@ -200,7 +200,7 @@ function FeatureCard({ t, kicker, priority, queue }: { t: Teaching; kicker: stri
         </Link>
       </h3>
       <p className={styles.featureSub}>
-        {[who, t.preacher ? org.acronym ?? org.name : null].filter(Boolean).join(" · ")}
+        {[owner.name, owner.meta].filter(Boolean).join(" · ")}
         <ContentLangBadge language={t.language} className={styles.langBadge} />
       </p>
       <div className={styles.featureArt}>

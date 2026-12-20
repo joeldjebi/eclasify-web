@@ -5,6 +5,7 @@
  */
 import type { IconName } from "@/components/Icon";
 import { safeExternalUrl } from "./lives";
+import type { ContentLanguage, SeriesType, Teaching, TeachingServant } from "./types";
 
 export const SERVANT_BIO_MAX = 1000;
 export const SERVANT_NAME_MIN = 2;
@@ -48,11 +49,28 @@ export interface ServantPage {
   limit: number;
 }
 
+/** Série ou podcast d'un serviteur (page publique). */
+export interface ServantSeries {
+  id: string;
+  title: string;
+  description: string | null;
+  type: SeriesType;
+  language?: ContentLanguage | null;
+  episodeCount: number;
+  coverUrl: string | null;
+  coverWideUrl: string | null;
+  coverSource?: string;
+}
+
 export interface ServantDetail extends ServantCard {
   bio: string;
   links: ServantLinks;
   following: boolean;
   isMine: boolean;
+  /** Absents d'une API plus ancienne */
+  series?: ServantSeries[];
+  podcasts?: ServantSeries[];
+  stats?: { followers: number; teachings: number };
 }
 
 export interface MyServant {
@@ -186,3 +204,47 @@ export const needsReview = (f: ServantForm, current: MyServant): boolean => f.di
 
 /** Identité à envoyer (ou à renvoyer si refusée). */
 export const identityNeeded = (p: MyServant): boolean => p.identity.status === null || p.identity.status === "REJECTED";
+
+// ── Qui publie un message (église ou serviteur de Dieu) ───────────────────────────────────────
+
+export interface TeachingOwner {
+  /** Nom à afficher (serviteur, sinon pasteur, sinon église) */
+  name: string;
+  avatarUrl: string | null;
+  /** Page à ouvrir : serviteur (/serviteurs/<slug>), pasteur (/p/<id>) ou église (/e/<slug>) ; jamais une page église pour un serviteur */
+  href: string;
+  /** Deuxième ligne (type du serviteur, ou église du pasteur) ; null pour une église sans pasteur */
+  meta: string | null;
+  /** Comme `meta`, mais l'église est donnée même sans pasteur */
+  metaAlways: string;
+  servant: TeachingServant | null;
+}
+
+export function teachingOwner(t: Pick<Teaching, "servant" | "preacher" | "branch">): TeachingOwner {
+  const org = t.branch.organization;
+  const church = org.acronym ?? org.name;
+  if (t.servant) {
+    return {
+      name: t.servant.displayName,
+      avatarUrl: t.servant.photoUrl,
+      href: `/serviteurs/${t.servant.slug}`,
+      meta: t.servant.type.name,
+      metaAlways: t.servant.type.name,
+      servant: t.servant,
+    };
+  }
+  return {
+    name: t.preacher?.name ?? org.name,
+    avatarUrl: t.preacher?.avatarUrl ?? org.logoUrl,
+    href: t.preacher ? `/p/${t.preacher.id}` : `/e/${org.slug}`,
+    meta: t.preacher ? church : null,
+    metaAlways: church,
+    servant: null,
+  };
+}
+
+/** Motif d'un signalement de message : 3 à 500 caractères (espaces retirés). */
+export function validReportReason(reason: string): boolean {
+  const n = reason.trim().length;
+  return n >= SERVANT_REASON_MIN && n <= SERVANT_REASON_MAX;
+}
