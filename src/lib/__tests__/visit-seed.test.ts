@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dailyShuffle } from "../impact";
 import { withoutSeen } from "../rows";
-import { isVisitSeed, newVisitSeed, resolveVisitSeed, rotateBySeed, seedFromCookieString, subSeed, VISIT_COOKIE, VISIT_IDLE_MS, VISIT_MAX_AGE_S } from "../visit-seed";
+import { isVisitSeed, newVisitSeed, resolveVisitSeed, rotateBySeed, shuffleBySeed, seedFromCookieString, subSeed, VISIT_COOKIE, VISIT_IDLE_MS, VISIT_MAX_AGE_S } from "../visit-seed";
 
 describe("graine de visite", () => {
   it("est au format attendu par l'API (seed : 1 à 64 lettres, chiffres, - et _)", () => {
@@ -72,5 +72,17 @@ describe("rangées voisines sans doublon", () => {
   });
   it("garde la rangée telle quelle s'il n'en resterait pas assez", () => {
     expect(withoutSeen(row(["a", "b", "c"]), ["a", "b"], 3).map((x) => x.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("« Pour ce que vous vivez » : thèmes mélangés par visite", () => {
+  const items = Array.from({ length: 12 }, (_, i) => `t${i}`);
+  it("même graine : même ordre ; autre graine : autre ordre ; aucun thème perdu", () => {
+    expect(shuffleBySeed(items, "abc")).toEqual(shuffleBySeed(items, "abc"));
+    const orders = new Set(["a", "b", "c", "d", "e", "f"].map((s) => shuffleBySeed(items, s).join(",")));
+    expect(orders.size).toBeGreaterThan(1);
+    expect([...shuffleBySeed(items, "abc")].sort()).toEqual([...items].sort());
+    expect(items[0]).toBe("t0"); // la liste d'origine n'est pas modifiée
+    expect(shuffleBySeed([], "x")).toEqual([]);
   });
 });

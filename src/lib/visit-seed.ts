@@ -51,3 +51,27 @@ export function rotateBySeed<T>(items: readonly T[], seed: string): T[] {
   const start = (h >>> 0) % items.length;
   return [...items.slice(start), ...items.slice(0, start)];
 }
+
+/**
+ * Mélange déterminé par la graine (Fisher-Yates) : ordre aléatoire, mais le même pour toute la
+ * visite (rendu serveur et navigateur identiques, onglets qui ne bougent pas en cours de visite).
+ */
+export function shuffleBySeed<T>(items: readonly T[], seed: string): T[] {
+  const out = [...items];
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  // mulberry32
+  let a = h >>> 0;
+  const rand = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}

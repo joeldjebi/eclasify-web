@@ -4,7 +4,7 @@ import { HomeFeed } from "@/components/feed/HomeFeed";
 import { FEED_PAGE_SIZE } from "@/lib/layout";
 import { visitSeed, getFeatured, getFeaturedTestimonies, getLives, getNeeds, getOrganizations, getRankings, getShortTeachings, getTeachings, getThemes } from "@/lib/api-server";
 import { ROW_MAX } from "@/lib/rows";
-import { subSeed } from "@/lib/visit-seed";
+import { shuffleBySeed, subSeed } from "@/lib/visit-seed";
 
 export const revalidate = 120;
 
@@ -35,8 +35,10 @@ export default async function Accueil() {
     getFeaturedTestimonies(10),
   ]);
 
-  // « Pour ce que vous vivez » : le premier onglet arrive avec la page (10 messages + 1 pour « Voir tout »)
-  const firstNeed = needs?.items[0];
+  // « Pour ce que vous vivez » : thèmes dans un ordre aléatoire, stable pendant la visite ; le premier
+  // onglet arrive avec la page (10 messages + 1 pour « Voir tout »)
+  const needList = shuffleBySeed(needs?.items ?? [], subSeed(seed, "besoins"));
+  const firstNeed = needList[0];
   const firstNeedPage = firstNeed ? await getTeachings({ theme: firstNeed.themeSlug, limit: ROW_MAX + 1, seed: subSeed(seed, firstNeed.themeSlug) }) : null;
 
   return (
@@ -53,7 +55,7 @@ export default async function Accueil() {
         featured={featured?.heroes?.length ? featured.heroes : featured?.hero ? [featured.hero] : []}
         recent={recent?.items ?? []}
         churches={churches?.items ?? []}
-        needs={needs?.items ?? []}
+        needs={needList}
         needsInitial={firstNeed && firstNeedPage ? { themeSlug: firstNeed.themeSlug, page: firstNeedPage } : null}
         testimonies={testimonies?.items ?? []}
         renderedAt={now.toISOString()}
