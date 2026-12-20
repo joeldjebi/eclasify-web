@@ -1627,8 +1627,9 @@
       "blocked": "Vous pourrez envoyer une nouvelle demande le {date}.",
       "answeredDialog": {
         "title": "Louez avec nous : demande exaucée",
-        "lead": "Vous pouvez laisser un témoignage, c’est facultatif. Laissez le texte vide pour simplement marquer la demande comme exaucée.",
-        "submit": "Marquer comme exaucée",
+        "lead": "Racontez ce que Dieu a fait : votre témoignage encouragera d’autres fidèles. Vous pouvez aussi marquer la demande exaucée sans témoignage.",
+        "submit": "Envoyer mon témoignage",
+        "skip": "Marquer exaucée sans témoignage",
         "cancel": "Annuler"
       },
       "testimony": {

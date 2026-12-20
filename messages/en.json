@@ -1627,8 +1627,9 @@
       "blocked": "You will be able to send a new request on {date}.",
       "answeredDialog": {
         "title": "Rejoice with us: request answered",
-        "lead": "You may leave a testimony; it is optional. Leave the text empty to simply mark the request as answered.",
-        "submit": "Mark as answered",
+        "lead": "Tell what God did: your testimony will encourage other believers. You can also mark the request as answered without a testimony.",
+        "submit": "Send my testimony",
+        "skip": "Mark as answered without a testimony",
         "cancel": "Cancel"
       },
       "testimony": {

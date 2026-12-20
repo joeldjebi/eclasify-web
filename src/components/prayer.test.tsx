@@ -284,11 +284,16 @@ describe("« Mes demandes de prière »", () => {
     expect(screen.getByText("L’église a prié")).toBeTruthy();
   });
 
-  it("marque une demande comme exaucée", async () => {
+  it("marque une demande comme exaucée : sans témoignage seulement par choix explicite", async () => {
     api.mockResolvedValueOnce({ items: [mine()], nextCursor: null }).mockResolvedValueOnce(mine({ status: "ANSWERED" }));
     render(<MyPrayers />);
     fireEvent.click(await screen.findByRole("button", { name: "Marquer comme exaucée" }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Marquer comme exaucée" }));
+    const dialog = screen.getByRole("dialog");
+    // Champ vide : « Envoyer mon témoignage » refuse au lieu de marquer en silence
+    fireEvent.click(within(dialog).getByRole("button", { name: "Envoyer mon témoignage" }));
+    expect(within(dialog).getByRole("alert").textContent).toMatch(/au moins 10 caractères/);
+    expect(api).toHaveBeenCalledTimes(1);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Marquer exaucée sans témoignage" }));
     await screen.findByText("Exaucée");
     expect(api).toHaveBeenLastCalledWith("me/prayer-requests/r1/answered", expect.objectContaining({ method: "POST", body: {} }));
   });

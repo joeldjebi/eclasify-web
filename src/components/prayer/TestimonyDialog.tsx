@@ -14,9 +14,10 @@ import styles from "./Prayer.module.css";
 const FORMAT_ICON: Record<TestimonyFormat, IconName> = { TEXT: "edit", VOICE: "mic", VIDEO: "video" };
 
 /**
- * Fenêtre du témoignage d'exaucement : écrit, note vocale ou vidéo. `optional` : rien à envoyer est
- * permis (marquer exaucée sans témoignage) ; `onSubmit` reçoit le formulaire (avec le fichier déjà
- * envoyé pour la voix et la vidéo), ou null si le fidèle n'a rien écrit ni enregistré.
+ * Fenêtre du témoignage d'exaucement : écrit, note vocale ou vidéo. `onSubmit` reçoit le formulaire
+ * (avec le fichier déjà envoyé pour la voix et la vidéo), ou null quand le fidèle choisit
+ * explicitement « Marquer exaucée sans témoignage » (mode `answer`) : un champ vide n'est jamais
+ * interprété comme un exaucement sans témoignage.
  */
 export function TestimonyDialog({
   mode,
@@ -39,7 +40,6 @@ export function TestimonyDialog({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const optional = mode === "answer";
   const isMedia = form.format !== "TEXT";
   // Modification : la voix ou la vidéo déjà envoyée est gardée tant qu'on n'en enregistre pas une autre
   const keepMedia = isMedia && !recorded && initial?.format === form.format && Boolean(initial?.media);
@@ -61,13 +61,11 @@ export function TestimonyDialog({
     if (!v) setConsentMedia(false);
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (e: React.FormEvent | null, skip = false) => {
+    e?.preventDefault();
     if (busy) return;
-    const empty = isMedia ? !recorded && !keepMedia : form.text.trim().length === 0;
-    const skip = optional && empty;
     if (!skip) {
-      const problem = validateTestimony(form, optional);
+      const problem = validateTestimony(form, false);
       if (problem) {
         setError(t(`testimony.errors.${problem}`));
         return;
@@ -187,6 +185,11 @@ export function TestimonyDialog({
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? t("testimony.saving") : mode === "answer" ? t("answeredDialog.submit") : t("testimony.save")}
           </button>
+          {mode === "answer" ? (
+            <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void submit(null, true)}>
+              {t("answeredDialog.skip")}
+            </button>
+          ) : null}
           <button type="button" className="btn btn-ghost" onClick={onClose}>
             {t("cancel")}
           </button>

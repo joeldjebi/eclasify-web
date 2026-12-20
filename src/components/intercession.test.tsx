@@ -523,14 +523,14 @@ describe("étape 2 : témoignage d'exaucement", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Marquer comme exaucée" }));
     const dialog = screen.getByRole("dialog");
     fireEvent.change(within(dialog).getByLabelText("Votre témoignage"), { target: { value: "court" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Marquer comme exaucée" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Envoyer mon témoignage" }));
     expect(within(dialog).getByRole("alert").textContent).toMatch(/au moins 10 caractères/);
     fireEvent.change(within(dialog).getByLabelText("Votre témoignage"), { target: { value: "Dieu a guéri ma mère" } });
     fireEvent.change(within(dialog).getByLabelText(/Un mot de remerciement/), { target: { value: "Merci à tous" } });
     fireEvent.change(within(dialog).getByLabelText("Votre ville (facultatif)"), { target: { value: "Bouaké" } });
     // Case de publication cochée par défaut
     expect((within(dialog).getByLabelText(/J’accepte que mon témoignage soit publié/) as HTMLInputElement).checked).toBe(true);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Marquer comme exaucée" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Envoyer mon témoignage" }));
     await screen.findByText("En attente de validation");
     expect(sent("me/prayer-requests/r1/answered", "POST")?.body).toEqual({ testimony: { text: "Dieu a guéri ma mère", anonymous: false, thanksNote: "Merci à tous", city: "Bouaké", publicConsent: true, format: "TEXT" } });
   });
