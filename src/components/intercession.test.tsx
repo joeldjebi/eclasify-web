@@ -82,7 +82,7 @@ describe("formulaire : destinataire et consentement", () => {
     const wall = screen.getByLabelText(/Partager aussi sur le mur de prière/) as HTMLInputElement;
     expect(wall.disabled).toBe(false);
     fireEvent.click(wall);
-    expect(screen.getByText(/Seul ce résumé est publié, après validation par l’équipe Eclesify\. Le texte complet reste réservé aux intercesseurs\./)).toBeTruthy();
+    expect(screen.getByText(/Seul ce résumé est publié sur le mur, tout de suite\. Le texte complet reste réservé aux intercesseurs\./)).toBeTruthy();
     fillText("Une demande pour les intercesseurs");
     fireEvent.click(screen.getByLabelText(CONSENT));
     submit();

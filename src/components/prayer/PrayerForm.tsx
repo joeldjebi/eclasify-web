@@ -78,7 +78,15 @@ export function PrayerForm({ preselected }: { preselected?: { id: string; name: 
                 ? t("sentBoth", { church: sent.church })
                 : t("sent.text", { church: sent.church })}
           </p>
-          {sent.result.wallPost ? <p className="muted">{t("sent.wallPending")}</p> : null}
+          {sent.result.wallPost ? (
+            <p className="muted">
+              {sent.result.wallPost.status === "APPROVED"
+                ? t("sent.wallPublished")
+                : sent.church
+                  ? t("sent.wallPending")
+                  : t("sent.wallPendingInter")}
+            </p>
+          ) : null}
           {sent.result.distress ? <DistressHelp lines={sent.result.helpLines} /> : null}
           <div className={styles.actions}>
             <Link href="/profil/prieres" className="btn btn-primary">

@@ -106,8 +106,17 @@ describe("formulaire « Demander la prière »", () => {
     expect(lastBody()).toMatchObject({ contactMe: true, contactChannel: "WHATSAPP" });
   });
 
+  it("mur : résumé retenu par les filtres, en attente de vérification par l’église", async () => {
+    api.mockResolvedValue(created({ wallPost: { id: "w2", status: "PENDING" } }));
+    render(<PrayerForm />);
+    fillText("Appelez-moi");
+    fireEvent.click(screen.getByLabelText(/Partager aussi sur le mur de prière/));
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer ma demande" }));
+    await screen.findByText("Votre version publique apparaîtra sur le mur après vérification par l’église.");
+  });
+
   it("mur : version publique pré-remplie et modifiable, seule celle-ci est envoyée", async () => {
-    api.mockResolvedValue(created({ wallPost: { id: "w1", status: "PENDING" } }));
+    api.mockResolvedValue(created({ wallPost: { id: "w1", status: "APPROVED" } }));
     render(<PrayerForm />);
     fillText("Texte privé détaillé");
     fireEvent.click(screen.getByLabelText(/Partager aussi sur le mur de prière/));
@@ -115,7 +124,7 @@ describe("formulaire « Demander la prière »", () => {
     expect(wall.value).toBe("Texte privé détaillé");
     fireEvent.change(wall, { target: { value: "Priez pour ma famille" } });
     fireEvent.click(screen.getByRole("button", { name: "Envoyer ma demande" }));
-    await screen.findByText(/apparaîtra sur le mur après validation/);
+    await screen.findByText("Votre version publique est déjà sur le mur de prière.");
     expect(lastBody()).toMatchObject({ text: "Texte privé détaillé", shareOnWall: true, wallText: "Priez pour ma famille" });
   });
 

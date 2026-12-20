@@ -262,7 +262,7 @@
           "paragraphs": [
             "Your prayer text is encrypted before being stored. Only the pastor and administrators of the church you chose (and the prayer team if you allow it) can read it, and every reading is logged. Eclesify does not read the content of your requests: we only see overall statistics. Your phone number is shared with the church only if you ask to be contacted.",
             "Completed requests (prayed for, answered or closed) are automatically deleted 6 months after their last activity; you can also delete a request at any time.",
-            "Nothing is published on the prayer wall without your consent: only the public version you write is shown, under your first name or \"Anonymous\", after your church approves it. You can withdraw it at any time."
+            "Nothing is published on the prayer wall without your consent: only the public version you write is shown, under your first name or \"Anonymous\". It appears right away; your church can remove it, and so can you, at any time."
           ]
         },
         {
@@ -1422,7 +1422,7 @@
       "call": "By phone call",
       "whatsapp": "On WhatsApp",
       "shareOnWall": "Also share on the prayer wall",
-      "shareOnWallHint": "A short public version, approved by your church before it appears. Your private request stays private.",
+      "shareOnWallHint": "A short public version, shown on the wall right away. Your private request stays private.",
       "wallText": "Public version",
       "wallTextHint": "Only this text will be published. Edit it freely (up to {max} characters).",
       "wallAnonymous": "Show “Anonymous” instead of my first name",
@@ -1444,7 +1444,9 @@
       "sent": {
         "title": "Your request has been sent",
         "text": "{church} has received it. You can follow what happens next in “My prayer requests”.",
-        "wallPending": "Your public version will appear on the wall once the church approves it.",
+        "wallPending": "Your public version will appear on the wall after a check by the church.",
+        "wallPendingInter": "Your public version will appear on the wall after a check by the Eclesify team.",
+        "wallPublished": "Your public version is already on the prayer wall.",
         "mine": "My prayer requests",
         "another": "Send another request"
       },
@@ -1467,7 +1469,7 @@
       "leadBoth": "Entrust what you are carrying. Your church and intercessors will pray for you.",
       "trustBoth": "Your request is read by {who} and by intercessors verified by Eclesify, with your consent. It is never published without your consent.",
       "blocked": "You will be able to send a new request on {date}.",
-      "shareOnWallHintIntercessors": "Only this summary is published, after validation by the Eclesify team. The full text stays reserved for intercessors.",
+      "shareOnWallHintIntercessors": "Only this summary is published on the wall, right away. The full text stays reserved for intercessors.",
       "anonymousHintIntercessors": "The intercessors will see “A believer”, without your name, your number or your photo.",
       "anonymousHintBoth": "The church and the intercessors will see “A believer”, without your name, your number or your photo."
     },
