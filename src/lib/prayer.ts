@@ -107,7 +107,7 @@ export const emptyTestimonyForm = (t?: PrayerTestimony | null): TestimonyForm =>
   anonymous: t?.anonymous ?? false,
   thanksNote: t?.thanksNote ?? "",
   city: t?.city ?? "",
-  publicConsent: t?.publicConsent ?? false,
+  publicConsent: t?.publicConsent ?? true, // coché par défaut, décochable
   format: t?.format ?? "TEXT",
 });
 
