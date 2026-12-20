@@ -146,6 +146,15 @@ export const getIntercessors = (p: Record<string, string | number | undefined> =
 
 export const getIntercessor = (id: string) => serverGet<import("./intercession").PublicIntercessorDetail>(`intercessors/${encodeURIComponent(id)}`, 300);
 
+/** Serviteurs de Dieu : types actifs (avec `nonEmpty`, seulement ceux qui ont des profils validés), annuaire, page publique. */
+export const getServantTypes = (opts: { nonEmpty?: boolean } = {}) =>
+  serverGet<import("./servants").ServantType[]>(`servant-types${opts.nonEmpty ? "?nonEmpty=true" : ""}`, 300);
+
+export const getServants = (p: Record<string, string | number | undefined> = {}) =>
+  serverGet<import("./servants").ServantPage>(`servants${qs(p)}`, 300);
+
+export const getServant = (slug: string) => serverGet<import("./servants").ServantDetail>(`servants/${encodeURIComponent(slug)}`, 300);
+
 export const getOrganizations = (p: Record<string, string | number | undefined> = {}) =>
   serverGet<Page<OrganizationCard>>(`catalog/organizations${qs(p)}`);
 

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getIntercessors, getOrganizations, getPreachers, getTeachings } from "@/lib/api-server";
+import { getIntercessors, getOrganizations, getPreachers, getServants, getTeachings } from "@/lib/api-server";
 import { SITE_URL } from "@/lib/config";
 
 export const revalidate = 3600;
@@ -18,16 +18,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/mur-de-priere`, changeFrequency: "daily", priority: 0.5 },
     { url: `${SITE_URL}/courts`, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE_URL}/intercesseurs`, changeFrequency: "weekly", priority: 0.4 },
+    { url: `${SITE_URL}/serviteurs`, changeFrequency: "weekly", priority: 0.5 },
     { url: `${SITE_URL}/pasteurs`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/cgu`, changeFrequency: "yearly", priority: 0.1 },
     { url: `${SITE_URL}/confidentialite`, changeFrequency: "yearly", priority: 0.1 },
     { url: `${SITE_URL}/suppression-compte`, changeFrequency: "yearly", priority: 0.1 },
   ];
-  const [teachings, preachers, orgs, intercessors] = await Promise.all([
+  const [teachings, preachers, orgs, intercessors, servants] = await Promise.all([
     getTeachings({ limit: 100, lang: "fr" }),
     getPreachers({ limit: 100, lang: "fr" }),
     getOrganizations({ limit: 100, lang: "fr" }),
     getIntercessors({ limit: 100, sort: "answered", lang: "fr" }),
+    getServants({ limit: 100, lang: "fr" }),
   ]);
   return [
     ...fixed,
@@ -39,6 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...(preachers?.items ?? []).map((p) => ({ url: `${SITE_URL}/p/${p.id}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...(intercessors?.items ?? []).map((i) => ({ url: `${SITE_URL}/intercesseurs/${i.id}`, changeFrequency: "weekly" as const, priority: 0.4 })),
+    ...(servants?.items ?? []).map((v) => ({ url: `${SITE_URL}/serviteurs/${v.slug}`, changeFrequency: "weekly" as const, priority: 0.5 })),
     ...(orgs?.items ?? []).map((o) => ({ url: `${SITE_URL}/e/${o.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
   ];
 }

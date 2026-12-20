@@ -635,7 +635,8 @@
       }
     },
     "pastors": "Pastors",
-    "churches": "Verified churches"
+    "churches": "Verified churches",
+    "servants": "Servants of God"
   },
   "Formats": {
     "title": "Formats",
@@ -1117,7 +1118,8 @@
     "favorites": "Favorites",
     "following": "Following",
     "seeds": "Seeds",
-    "purchases": "Purchases"
+    "purchases": "Purchases",
+    "servants": "Servants"
   },
   "Sidebar": {
     "signInPrompt": "Sign in to follow your pastors and catch their latest messages.",
@@ -1208,7 +1210,9 @@
     "signOut": "Sign out",
     "prayers": "My prayer requests",
     "intercession": "Intercessor space",
-    "offerings": "My offerings"
+    "offerings": "My offerings",
+    "servantApply": "Become a servant of God",
+    "servantSpace": "My servant space"
   },
   "Theme": {
     "toLight": "Switch to light appearance",
@@ -2156,6 +2160,149 @@
       "FAILED": "Failed",
       "EXPIRED": "Expired",
       "REFUNDED": "Refunded"
+    }
+  },
+  "Servants": {
+    "verified": "Verified",
+    "report": "Report",
+    "reportLogin": "Sign in to report this profile.",
+    "reportReason": "Why are you reporting this profile?",
+    "reportSend": "Send report",
+    "reported": "Thank you, your report has been received.",
+    "reportedShort": "Report sent",
+    "reasonInvalid": "Please explain in a few words (3 to 500 characters).",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "itsYourPage": "This is your page",
+    "directory": {
+      "title": "Servants of God",
+      "metaDescription": "Pastors, prophets and other servants of God verified by Eclesify: discover their profiles and follow them.",
+      "lead": "Servants of God verified by Eclesify. Follow those who do you good.",
+      "filters": "Filter by type",
+      "all": "All",
+      "search": "Search",
+      "searchPlaceholder": "Name of a servant",
+      "submit": "Search",
+      "count": "{count, plural, =0 {No servants} one {# servant} other {# servants}}",
+      "empty": "No servant found",
+      "emptyText": "Try other criteria.",
+      "coming": "Servants are coming",
+      "backSoon": "Come back in a moment."
+    },
+    "page": {
+      "notFound": "Servant not found",
+      "description": "{name}, {type} on Eclesify.",
+      "about": "About",
+      "links": "Their links",
+      "back": "All servants"
+    },
+    "church": {
+      "title": "You lead or preach in the church {church}: your ministry goes through that church.",
+      "titleAsk": "Your ministry goes through your church.",
+      "text": "Church leaders and preachers manage their ministry from the Eclesify Pro space, not with a servant profile.",
+      "cta": "Go to pro.eclesify.com"
+    },
+    "form": {
+      "applyTitle": "My request",
+      "editTitle": "Edit my profile",
+      "type": "Type of servant",
+      "typeChoose": "Choose…",
+      "displayName": "Public name",
+      "displayNameHint": "The name people will see, for example “Prophet John K.”.",
+      "reviewWarning": "Heads up: changing your name or type puts your profile back under review, and your page stays hidden until it is approved.",
+      "bio": "About you",
+      "bioPlaceholder": "A few words about you and your ministry…",
+      "photo": "Photo link (optional)",
+      "photoHint": "An https:// address pointing to an image.",
+      "city": "City (optional)",
+      "links": "Your links (optional)",
+      "linksHint": "https:// addresses only.",
+      "link": {
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "website": "Website"
+      },
+      "declaration": "I declare on my honor that I do not lead a church and do not preach in one.",
+      "counter": "{count} / {max}",
+      "submitApply": "Send my request",
+      "submitEdit": "Save",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "applied": "Request sent. Now send your identity.",
+      "saved": "Profile saved.",
+      "savedReview": "Profile saved. It goes back under review.",
+      "errors": {
+        "typeRequired": "Choose a type of servant.",
+        "nameRequired": "Enter your public name (at least 2 characters).",
+        "nameTooLong": "The public name cannot exceed 80 characters.",
+        "bioTooLong": "The description cannot exceed 1000 characters.",
+        "cityTooLong": "The city name is too long.",
+        "photoInvalid": "The photo link must start with https://.",
+        "linkInvalid": "Each link must start with https://.",
+        "declarationRequired": "Tick the declaration on honor to continue."
+      }
+    },
+    "kyc": {
+      "title": "Verify my identity",
+      "privacy": "This information is only used to verify your identity. It is never shown to the public.",
+      "sent": "Identity sent. Eclesify will review it."
+    },
+    "space": {
+      "metaTitle": "My servant space",
+      "guestTitle": "Servant of God",
+      "signIn": "Sign in",
+      "title": "Become a servant of God",
+      "lead": "For people who serve in ministry without a church registered on Eclesify.",
+      "titleMine": "My servant space",
+      "leadMine": "Your profile, your followers and your public page.",
+      "loadError": "Your space cannot be loaded right now.",
+      "retry": "Try again",
+      "intro": {
+        "title": "A page in your name",
+        "text": "Once the Eclesify team has verified you, you will have a public page and followers. Your identity is never shown."
+      },
+      "ask": {
+        "question": "Do you lead a church, or preach in one?",
+        "hint": "If so, your ministry goes through your church.",
+        "yes": "Yes",
+        "no": "No",
+        "back": "Back to the question"
+      },
+      "state": {
+        "PENDING": "Under review",
+        "PENDINGText": "The Eclesify team is reviewing your profile. You will be notified once it is approved.",
+        "VERIFIED": "Verified",
+        "VERIFIEDText": "Your page is public: people can follow you.",
+        "REJECTED": "Not approved",
+        "REJECTEDText": "Fix your profile then save: it will go back under review.",
+        "SUSPENDED": "Suspended",
+        "SUSPENDEDText": "Your profile is suspended."
+      },
+      "reason": "Reason: {reason}",
+      "followers": "{count, plural, =0 {No followers yet} one {# follower} other {# followers}}",
+      "publicPage": "See my public page",
+      "edit": "Edit my profile",
+      "sending": "Sending…",
+      "reactivationSent": "Request sent. Eclesify will review it.",
+      "suspended": {
+        "title": "Your profile is suspended",
+        "admin": "Your page is no longer visible. The reason is shown below.",
+        "church": "Your page is hidden because you lead or preach in a church. Your ministry now goes through that church.",
+        "churchName": "Church concerned: {church}.",
+        "proLink": "Manage my ministry on pro.eclesify.com",
+        "reactivate": "Request reactivation",
+        "requested": "Your reactivation request is being reviewed."
+      },
+      "identity": {
+        "title": "Identity",
+        "needed": "Last step: send your identity so your profile can be approved.",
+        "PENDING": "Identity awaiting review.",
+        "rejected": "Your identity was refused. Please send it again.",
+        "rejectedWithReason": "Your identity was refused: {reason}. Please send it again.",
+        "reused": "Your already verified intercessor identity is reused."
+      }
     }
   }
 }

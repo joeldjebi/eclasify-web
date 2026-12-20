@@ -152,6 +152,17 @@ export function Sidebar() {
               </li>
             );
           })}
+                  <li>
+            <Link
+              href="/serviteurs"
+              className={`${styles.sideLink} ${styles.navLink}`}
+              aria-current={isActive(pathname, "/serviteurs") ? "page" : undefined}
+              title={tn("servants")}
+            >
+              <Icon name="user" size={20} className={styles.sideIcon} />
+              <span className={styles.sideLabel}>{tn("servants")}</span>
+            </Link>
+          </li>
         </ul>
       </nav>
       <nav aria-labelledby="priere-t" className={styles.sideGroup}>

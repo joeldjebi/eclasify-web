@@ -194,6 +194,16 @@ const PROXY_RULES: { re: RegExp; methods: string[] }[] = [
   { re: /^intercession\/commitments\/[\w-]+$/, methods: ["PATCH", "DELETE"] },
   { re: /^intercession\/commitments\/[\w-]+\/check-in$/, methods: ["POST"] },
   { re: /^intercessors\/[\w-]+\/report$/, methods: ["POST"] },
+  // Serviteurs de Dieu (profils solo, sans église) : annuaire public, suivi, signalement, demande et identité (multipart : selfie)
+  { re: /^servant-types$/, methods: ["GET"] },
+  { re: /^servants$/, methods: ["GET"] },
+  { re: /^servants\/[\w-]+$/, methods: ["GET"] },
+  { re: /^servants\/[\w-]+\/follow$/, methods: ["POST", "DELETE"] },
+  { re: /^servants\/[\w-]+\/report$/, methods: ["POST"] },
+  { re: /^me\/servant$/, methods: ["GET", "POST", "PATCH"] },
+  { re: /^me\/servant\/eligibility$/, methods: ["GET"] },
+  { re: /^me\/servant\/reactivation$/, methods: ["POST"] },
+  { re: /^me\/servant\/kyc$/, methods: ["GET", "POST"] },
   // Semences : création du paiement FineoPay, statut après le retour, « Mes semences » (le callback n'est jamais joignable d'ici)
   { re: /^seeds$/, methods: ["POST"] },
   { re: /^seeds\/[\w-]+$/, methods: ["GET"] },

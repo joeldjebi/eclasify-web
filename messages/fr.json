@@ -635,7 +635,8 @@
       }
     },
     "pastors": "Pasteurs",
-    "churches": "Églises vérifiées"
+    "churches": "Églises vérifiées",
+    "servants": "Serviteurs de Dieu"
   },
   "Formats": {
     "title": "Formats",
@@ -1117,7 +1118,8 @@
     "favorites": "Favoris",
     "following": "Abonnements",
     "seeds": "Semences",
-    "purchases": "Achats"
+    "purchases": "Achats",
+    "servants": "Serviteurs"
   },
   "Sidebar": {
     "signInPrompt": "Connectez-vous pour suivre vos pasteurs et retrouver leurs nouveaux messages.",
@@ -1208,7 +1210,9 @@
     "signOut": "Se déconnecter",
     "prayers": "Mes demandes de prière",
     "intercession": "Espace intercesseur",
-    "offerings": "Mes offrandes"
+    "offerings": "Mes offrandes",
+    "servantApply": "Devenir serviteur de Dieu",
+    "servantSpace": "Mon espace serviteur"
   },
   "Theme": {
     "toLight": "Passer en apparence claire",
@@ -2156,6 +2160,149 @@
       "FAILED": "Échouée",
       "EXPIRED": "Expirée",
       "REFUNDED": "Remboursée"
+    }
+  },
+  "Servants": {
+    "verified": "Vérifié",
+    "report": "Signaler",
+    "reportLogin": "Connectez-vous pour signaler ce profil.",
+    "reportReason": "Pourquoi signalez-vous ce profil ?",
+    "reportSend": "Envoyer le signalement",
+    "reported": "Merci, votre signalement a bien été reçu.",
+    "reportedShort": "Signalement envoyé",
+    "reasonInvalid": "Expliquez en quelques mots (3 caractères au moins, 500 au plus).",
+    "sending": "Envoi…",
+    "cancel": "Annuler",
+    "itsYourPage": "C’est votre page",
+    "directory": {
+      "title": "Serviteurs de Dieu",
+      "metaDescription": "Pasteurs, prophètes et autres serviteurs de Dieu validés par Eclesify : découvrez leurs profils et suivez-les.",
+      "lead": "Des serviteurs de Dieu validés par Eclesify. Suivez ceux qui vous font du bien.",
+      "filters": "Filtrer par type",
+      "all": "Tous",
+      "search": "Rechercher",
+      "searchPlaceholder": "Nom d’un serviteur",
+      "submit": "Rechercher",
+      "count": "{count, plural, =0 {Aucun serviteur} one {# serviteur} other {# serviteurs}}",
+      "empty": "Aucun serviteur trouvé",
+      "emptyText": "Essayez d’autres critères.",
+      "coming": "Les serviteurs arrivent",
+      "backSoon": "Revenez dans un instant."
+    },
+    "page": {
+      "notFound": "Serviteur introuvable",
+      "description": "{name}, {type} sur Eclesify.",
+      "about": "Présentation",
+      "links": "Ses réseaux",
+      "back": "Tous les serviteurs"
+    },
+    "church": {
+      "title": "Vous dirigez ou prêchez dans l’église {church} : votre ministère passe par cette église.",
+      "titleAsk": "Votre ministère passe par votre église.",
+      "text": "Les responsables et prédicateurs d’une église gèrent leur ministère depuis l’espace Pro d’Eclesify, pas avec un profil de serviteur.",
+      "cta": "Aller sur pro.eclesify.com"
+    },
+    "form": {
+      "applyTitle": "Ma demande",
+      "editTitle": "Modifier mon profil",
+      "type": "Type de serviteur",
+      "typeChoose": "Choisir…",
+      "displayName": "Nom public",
+      "displayNameHint": "Le nom que verront les fidèles, par exemple « Prophète Jean K. ».",
+      "reviewWarning": "Attention : changer le nom ou le type remet votre profil en vérification, et votre page sera masquée jusqu’à la validation.",
+      "bio": "Présentation",
+      "bioPlaceholder": "Quelques mots sur vous et sur votre ministère…",
+      "photo": "Lien de votre photo (facultatif)",
+      "photoHint": "Une adresse https:// vers une image.",
+      "city": "Ville (facultatif)",
+      "links": "Vos réseaux (facultatif)",
+      "linksHint": "Adresses https:// uniquement.",
+      "link": {
+        "facebook": "Facebook",
+        "youtube": "YouTube",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "website": "Site web"
+      },
+      "declaration": "Je déclare sur l’honneur que je ne dirige aucune église et que je n’y prêche pas.",
+      "counter": "{count} / {max}",
+      "submitApply": "Envoyer ma demande",
+      "submitEdit": "Enregistrer",
+      "cancel": "Annuler",
+      "sending": "Envoi…",
+      "applied": "Demande envoyée. Envoyez maintenant votre identité.",
+      "saved": "Profil enregistré.",
+      "savedReview": "Profil enregistré. Il repart en vérification.",
+      "errors": {
+        "typeRequired": "Choisissez un type de serviteur.",
+        "nameRequired": "Indiquez votre nom public (2 caractères au moins).",
+        "nameTooLong": "Le nom public ne peut pas dépasser 80 caractères.",
+        "bioTooLong": "La présentation ne peut pas dépasser 1000 caractères.",
+        "cityTooLong": "Le nom de la ville est trop long.",
+        "photoInvalid": "Le lien de la photo doit commencer par https://.",
+        "linkInvalid": "Chaque lien doit commencer par https://.",
+        "declarationRequired": "Cochez la déclaration sur l’honneur pour continuer."
+      }
+    },
+    "kyc": {
+      "title": "Vérifier mon identité",
+      "privacy": "Ces informations ne servent qu’à vérifier votre identité. Elles ne sont jamais affichées aux fidèles.",
+      "sent": "Identité envoyée. Eclesify va la vérifier."
+    },
+    "space": {
+      "metaTitle": "Mon espace serviteur",
+      "guestTitle": "Serviteur de Dieu",
+      "signIn": "Se connecter",
+      "title": "Devenir serviteur de Dieu",
+      "lead": "Pour les personnes qui exercent un ministère sans église inscrite sur Eclesify.",
+      "titleMine": "Mon espace serviteur",
+      "leadMine": "Votre profil, vos abonnés et votre page publique.",
+      "loadError": "Impossible de charger votre espace pour le moment.",
+      "retry": "Réessayer",
+      "intro": {
+        "title": "Une page à votre nom",
+        "text": "Après vérification par l’équipe Eclesify, vous aurez une page publique et des abonnés. Votre identité n’est jamais affichée."
+      },
+      "ask": {
+        "question": "Dirigez-vous une église, ou y prêchez-vous ?",
+        "hint": "Si oui, votre ministère passe par votre église.",
+        "yes": "Oui",
+        "no": "Non",
+        "back": "Revenir à la question"
+      },
+      "state": {
+        "PENDING": "En vérification",
+        "PENDINGText": "L’équipe Eclesify examine votre profil. Vous serez prévenu dès sa validation.",
+        "VERIFIED": "Validé",
+        "VERIFIEDText": "Votre page est publique : les fidèles peuvent vous suivre.",
+        "REJECTED": "Non retenu",
+        "REJECTEDText": "Corrigez votre profil puis enregistrez : il repartira en vérification.",
+        "SUSPENDED": "Suspendu",
+        "SUSPENDEDText": "Votre profil est suspendu."
+      },
+      "reason": "Motif : {reason}",
+      "followers": "{count, plural, =0 {Aucun abonné pour le moment} one {# abonné} other {# abonnés}}",
+      "publicPage": "Voir ma page publique",
+      "edit": "Modifier mon profil",
+      "sending": "Envoi…",
+      "reactivationSent": "Demande envoyée. Eclesify va l’examiner.",
+      "suspended": {
+        "title": "Votre profil est suspendu",
+        "admin": "Votre page n’est plus visible. Le motif est indiqué ci-dessous.",
+        "church": "Votre page est masquée parce que vous dirigez une église ou y prêchez. Votre ministère passe désormais par cette église.",
+        "churchName": "Église concernée : {church}.",
+        "proLink": "Gérer mon ministère sur pro.eclesify.com",
+        "reactivate": "Demander la réactivation",
+        "requested": "Votre demande de réactivation est en cours d’examen."
+      },
+      "identity": {
+        "title": "Identité",
+        "needed": "Dernière étape : envoyez votre identité pour que votre profil soit validé.",
+        "PENDING": "Identité en attente de vérification.",
+        "rejected": "Votre identité a été refusée. Merci de la renvoyer.",
+        "rejectedWithReason": "Votre identité a été refusée : {reason}. Merci de la renvoyer.",
+        "reused": "Votre identité d’intercesseur, déjà vérifiée, est reprise."
+      }
     }
   }
 }

@@ -53,6 +53,27 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("DELETE", "catalog/teachings")).toBe(false);
     expect(isProxyAllowed("PATCH", "organizations/abc")).toBe(false);
   });
+  it("autorise les serviteurs de Dieu (annuaire, suivi, signalement, demande, identité), rien d'autre", () => {
+    const id = "3f2c9a1e-0000-4000-8000-000000000001";
+    expect(isProxyAllowed("GET", "servant-types")).toBe(true);
+    expect(isProxyAllowed("GET", "servants")).toBe(true);
+    expect(isProxyAllowed("GET", "servants/prophete-jean-k")).toBe(true);
+    expect(isProxyAllowed("POST", `servants/${id}/follow`)).toBe(true);
+    expect(isProxyAllowed("DELETE", `servants/${id}/follow`)).toBe(true);
+    expect(isProxyAllowed("POST", `servants/${id}/report`)).toBe(true);
+    expect(isProxyAllowed("GET", "me/servant")).toBe(true);
+    expect(isProxyAllowed("POST", "me/servant")).toBe(true);
+    expect(isProxyAllowed("PATCH", "me/servant")).toBe(true);
+    expect(isProxyAllowed("GET", "me/servant/eligibility")).toBe(true);
+    expect(isProxyAllowed("POST", "me/servant/reactivation")).toBe(true);
+    expect(isProxyAllowed("GET", "me/servant/kyc")).toBe(true);
+    expect(isProxyAllowed("POST", "me/servant/kyc")).toBe(true);
+    expect(isProxyAllowed("DELETE", "me/servant")).toBe(false);
+    expect(isProxyAllowed("POST", "servants")).toBe(false);
+    expect(isProxyAllowed("PATCH", `servants/${id}`)).toBe(false);
+    expect(isProxyAllowed("GET", "admin/servants")).toBe(false);
+    expect(isProxyAllowed("GET", "admin/servant-types")).toBe(false);
+  });
   it("autorise les semences du fidèle, jamais le callback de paiement", () => {
     const id = "3f2c9a1e-0000-4000-8000-000000000001";
     expect(isProxyAllowed("POST", "seeds")).toBe(true);

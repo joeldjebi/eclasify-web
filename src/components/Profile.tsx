@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { fullName } from "@/lib/format";
 import { ApiError, messageOf } from "@/lib/errors";
-import { useMounted, useSession } from "@/lib/client/hooks";
+import { useApi, useMounted, useSession } from "@/lib/client/hooks";
 import { api, logout, setMe } from "@/lib/client/session";
 import { getThemePref, type ThemePref } from "@/lib/client/storage";
 import { toast } from "@/lib/client/toast";
+import type { ServantEligibility } from "@/lib/servants";
 import type { Me } from "@/lib/types";
 import { Avatar } from "./Cover";
 import { EmptyState } from "./EmptyState";
@@ -289,6 +290,7 @@ export function Profile() {
   const t = useTranslations("Profile");
   const s = useSession();
   const router = useRouter();
+  const servant = useApi<ServantEligibility>(s.status === "authenticated" ? "me/servant/eligibility" : null);
   if (s.status === "unknown") return <div className="page" aria-busy="true" />;
   if (s.status === "guest" || !s.me) {
     return (
@@ -322,6 +324,9 @@ export function Profile() {
           </Link>
           <Link href="/intercession" className={styles.linkRow}>
             <Icon name="handHeart" /> {t("intercession")} <Icon name="chevronRight" size={18} />
+          </Link>
+          <Link href="/profil/serviteur" className={styles.linkRow}>
+            <Icon name="user" /> {t(servant.data?.hasProfile ? "servantSpace" : "servantApply")} <Icon name="chevronRight" size={18} />
           </Link>
           <button
             type="button"

@@ -5,9 +5,10 @@ import { ChurchTile, PreacherTile } from "@/components/Cards";
 import { coverGradient } from "@/components/Cover";
 import { Icon, type IconName } from "@/components/Icon";
 import { TitleLink } from "@/components/SeeAll";
+import { ServantListCard } from "@/components/servants/ServantCard";
 import { Grid } from "@/components/Shelf";
 import styles from "@/components/Page.module.css";
-import { getOrganizations, getPreachers, getThemes, visitSeed } from "@/lib/api-server";
+import { getOrganizations, getPreachers, getServants, getThemes, visitSeed } from "@/lib/api-server";
 import type { Locale } from "@/i18n/config";
 import { formatCount } from "@/lib/format";
 import { subSeed } from "@/lib/visit-seed";
@@ -29,10 +30,11 @@ const RANKINGS: { type: "trending" | "most_liked" | "most_shared" | "rising"; ic
 export default async function Explorer() {
   // Pasteurs et églises : ordre aléatoire de la visite (nouveau à chaque ouverture, stable pendant celle-ci)
   const seed = await visitSeed();
-  const [themes, preachers, orgs] = await Promise.all([
+  const [themes, preachers, orgs, servants] = await Promise.all([
     getThemes({ nonEmpty: true }),
     getPreachers({ limit: 48, seed: subSeed(seed, "pasteurs") }),
     getOrganizations({ limit: 60, seed: subSeed(seed, "eglises") }),
+    getServants({ limit: 6 }),
   ]);
   const [t, tc, tf, locale] = await Promise.all([getTranslations("Explorer"), getTranslations("Common"), getTranslations("Formats"), getLocale() as Promise<Locale>]);
   return (
@@ -109,6 +111,19 @@ export default async function Explorer() {
           ))}
         </div>
       </section>
+
+      {servants && servants.items.length > 0 ? (
+        <section id="serviteurs" className="section" aria-labelledby="serviteurs-t">
+          <h2 id="serviteurs-t" className="section-title" style={{ marginBottom: 14 }}>
+            <TitleLink href="/serviteurs">{t("servants")}</TitleLink>
+          </h2>
+          <ul style={{ padding: 0, margin: 0, display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))" }}>
+            {servants.items.map((sv) => (
+              <ServantListCard key={sv.id} s={sv} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {preachers && preachers.items.length > 0 ? (
         <section id="pasteurs" className="section" aria-labelledby="pasteurs-t">
