@@ -7,7 +7,7 @@ import { Icon } from "../Icon";
 import { Popover } from "./Menus";
 import styles from "./Player.module.css";
 
-/** Menu « Langue audio » : « Français (original) » / « English (doublé) » ; seulement s'il y a au moins deux pistes. */
+/** Menu « Langue audio » : « Français (original) » / « English (doublé) » (ou « (doublage automatique) ») ; seulement s'il y a au moins deux pistes. */
 export function AudioLangMenu({ up = true }: { up?: boolean }) {
   const t = useTranslations("Player.audioLang");
   const p = usePlayer();
@@ -32,7 +32,7 @@ export function AudioLangMenu({ up = true }: { up?: boolean }) {
                 close();
               }}
             >
-              {audioTrackText(tr, { original: t("original"), dubbed: t("dubbed") })}
+              {audioTrackText(tr, { original: t("original"), dubbed: t("dubbed"), automatic: t("automatic") })}
               {active === tr.language ? <Icon name="check" size={16} /> : null}
             </button>
           ))}

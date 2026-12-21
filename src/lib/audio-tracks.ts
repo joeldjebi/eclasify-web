@@ -1,5 +1,5 @@
 /**
- * Pistes audio d'un message (doublage humain) : types du contrat de l'API et résolution de la source (testées).
+ * Pistes audio d'un message (doublage humain ou automatique) : types du contrat de l'API et résolution de la source (testées).
  * Absent = seulement la version originale (hlsUrl / audioHlsUrl du message).
  */
 import type { ContentLanguage, Teaching } from "./types";
@@ -9,6 +9,8 @@ export interface AudioTrack {
   label: string;
   original: boolean;
   dubbed: boolean;
+  /** Doublage automatique : voix de synthèse (mention « Doublage automatique ») ; absent = voix enregistrée */
+  automatic?: boolean;
   hlsUrl?: string | null;
   audioHlsUrl?: string | null;
 }
@@ -46,9 +48,9 @@ export function resolveAudioLang(t: Parameters<typeof audioTracksOf>[0], siteLan
   return originalLangOf(t);
 }
 
-/** Libellé du menu : « Français (original) » / « English (doublé) ». */
-export function audioTrackText(track: AudioTrack, tr: { original: string; dubbed: string }): string {
-  return `${track.label} ${track.original ? tr.original : tr.dubbed}`;
+/** Libellé du menu : « Français (original) » / « English (doublé) » / « English (doublage automatique) ». */
+export function audioTrackText(track: AudioTrack, tr: { original: string; dubbed: string; automatic: string }): string {
+  return `${track.label} ${track.original ? tr.original : track.automatic ? tr.automatic : tr.dubbed}`;
 }
 
 /** Lien HLS d'une piste doublée selon le mode du lecteur ; null si la langue n'est pas doublée (→ original). */
@@ -62,4 +64,9 @@ export function dubbedHlsUrl(t: Pick<Teaching, "audioTracks" | "mediaKind">, mod
 /** Langues doublées (badge « Doublé EN » de la fiche). */
 export function dubbedLangs(t: Pick<Teaching, "audioTracks">): ContentLanguage[] {
   return (t.audioTracks ?? []).filter((x) => x.dubbed && !x.original).map((x) => x.language);
+}
+
+/** Versions doublées de la fiche : langue et voix de synthèse ou non (« Doublage automatique EN »). */
+export function dubbedVersions(t: Pick<Teaching, "audioTracks">): { language: ContentLanguage; automatic: boolean }[] {
+  return (t.audioTracks ?? []).filter((x) => x.dubbed && !x.original).map((x) => ({ language: x.language, automatic: x.automatic === true }));
 }

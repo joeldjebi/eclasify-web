@@ -980,7 +980,8 @@
     "showLess": "Afficher moins",
     "showMore": "Afficher plus",
     "subtitles": "Sous-titres {langs}",
-    "dubbed": "Doublé {lang}"
+    "dubbed": "Doublé {lang}",
+    "dubbedAutomatic": "Doublage automatique {lang}"
   },
   "Cards": {
     "video": "Vidéo",
@@ -1384,7 +1385,8 @@
     "audioLang": {
       "menu": "Langue audio",
       "original": "(original)",
-      "dubbed": "(doublé)"
+      "dubbed": "(doublé)",
+      "automatic": "(doublage automatique)"
     }
   },
   "AppError": {

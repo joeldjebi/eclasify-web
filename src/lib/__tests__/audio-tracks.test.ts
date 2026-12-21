@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { audioTrackText, audioTracksOf, dubbedHlsUrl, dubbedLangs, resolveAudioLang } from "../audio-tracks";
+import { audioTrackText, audioTracksOf, dubbedHlsUrl, dubbedLangs, dubbedVersions, resolveAudioLang } from "../audio-tracks";
 import { hlsUrlFor } from "../client/hls-rules";
 import { resolveSubtitleChoice, type SubtitleTrack } from "../subtitles";
 import type { Teaching } from "../types";
@@ -36,9 +36,13 @@ describe("pistes audio", () => {
     expect(dubbedHlsUrl(t({ audioTracks: undefined }), "video", "en")).toBeNull();
   });
   it("libellés et badge", () => {
-    expect(audioTrackText(dub, { original: "(original)", dubbed: "(doublé)" })).toBe("English (doublé)");
+    const labels = { original: "(original)", dubbed: "(doublé)", automatic: "(doublage automatique)" };
+    expect(audioTrackText(dub, labels)).toBe("English (doublé)");
+    expect(audioTrackText({ ...dub, automatic: true }, labels)).toBe("English (doublage automatique)");
     expect(dubbedLangs(t())).toEqual(["en"]);
     expect(dubbedLangs(t({ audioTracks: undefined }))).toEqual([]);
+    expect(dubbedVersions(t())).toEqual([{ language: "en", automatic: false }]);
+    expect(dubbedVersions(t({ audioTracks: [orig, { ...dub, automatic: true }] }))).toEqual([{ language: "en", automatic: true }]);
   });
   it("sous-titres par défaut : comparés à la langue audio jouée", () => {
     const subs = [{ language: "fr" }, { language: "en" }] as SubtitleTrack[];
