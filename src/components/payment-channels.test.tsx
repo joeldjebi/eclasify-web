@@ -58,7 +58,7 @@ const seedApi = (create: () => unknown, quote: (path: string) => unknown = () =>
     if (path === "seeds") return Promise.resolve().then(create);
     return Promise.resolve(seedRes());
   });
-const sowButton = () => screen.getByRole("button", { name: /^Semer/ }) as HTMLButtonElement;
+const sowButton = () => screen.getByRole("button", { name: /^Donner/ }) as HTMLButtonElement;
 
 describe("règles", () => {
   it("canaux seulement avec PSP et liste non vide ; instructions nettoyées", () => {

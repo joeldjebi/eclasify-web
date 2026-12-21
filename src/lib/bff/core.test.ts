@@ -77,7 +77,7 @@ describe("liste blanche du relais", () => {
     expect(isProxyAllowed("GET", "admin/servants")).toBe(false);
     expect(isProxyAllowed("GET", "admin/servant-types")).toBe(false);
   });
-  it("autorise les semences du fidèle, jamais le callback de paiement", () => {
+  it("autorise les dons du fidèle, jamais le callback de paiement", () => {
     const id = "3f2c9a1e-0000-4000-8000-000000000001";
     expect(isProxyAllowed("POST", "seeds")).toBe(true);
     expect(isProxyAllowed("GET", `seeds/${id}`)).toBe(true);

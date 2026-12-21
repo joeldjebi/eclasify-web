@@ -231,7 +231,7 @@ describe("liens et lecteur", () => {
     expect(isLiveId("../admin")).toBe(false);
   });
 
-  it("prépare la semence pendant un live, au bénéfice de son église", () => {
+  it("prépare le don pendant un live, au bénéfice de son église", () => {
     const t = liveSeedTarget(live({ id: "s" }));
     expect(t).toMatchObject({ orgName: "Église Grâce", kicker: "kickerLiveNow", backLabel: "backLiveNow", backHref: "/live/s" });
   });

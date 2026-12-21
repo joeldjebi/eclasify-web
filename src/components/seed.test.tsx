@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Semer : création du paiement puis redirection, page de retour (attente, réussi, échec). L'API est simulée. */
+/** Don : création du paiement puis redirection, page de retour (attente, réussi, échec). L'API est simulée. */
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/errors";
@@ -63,13 +63,13 @@ const quoteOf = (patch: Record<string, unknown> = {}) => ({
 const targetQ: SeedTarget = { ...target, branchId: "b1" };
 
 describe("SeedFlow : frais de service", () => {
-  it("PAYER : détail semence, frais, total, et bouton avec le total", async () => {
+  it("PAYER : détail du don, frais, total, et bouton avec le total", async () => {
     api.mockImplementation((path: string) => (path.startsWith("seeds/quote") ? Promise.resolve(quoteOf()) : Promise.resolve(seed())));
     render(<SeedFlow target={targetQ} country={country} />);
     await screen.findByText("Frais de service");
     expect(api).toHaveBeenCalledWith("seeds/quote?branchId=b1&amount=1000&type=SEED", expect.anything());
     expect(screen.getByText(/couvrent le paiement mobile/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Semer 1\u202f050/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Donner 1\u202f050/ })).toBeTruthy();
   });
 
   it("ORGANIZATION : pas de ligne de frais, total = prix, mention de l'église", async () => {
@@ -79,7 +79,7 @@ describe("SeedFlow : frais de service", () => {
     render(<SeedFlow target={targetQ} country={country} />);
     await screen.findByText("Les frais sont pris en charge par l'église.");
     expect(screen.queryByText("Frais de service")).toBeNull();
-    expect(screen.getByRole("button", { name: /^Semer 1\u202f000/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Donner 1\u202f000/ })).toBeTruthy();
   });
 
   it("frais payés par le fidèle : pas de ligne de frais, bouton au prix, mention de l'opérateur", async () => {
@@ -91,7 +91,7 @@ describe("SeedFlow : frais de service", () => {
     render(<SeedFlow target={targetQ} country={country} />);
     await screen.findByText("Des frais de l'opérateur de paiement peuvent s'ajouter sur la page de paiement.");
     expect(screen.queryByText("Frais de service")).toBeNull();
-    expect(screen.getByRole("button", { name: /^Semer 1\u202f000/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Donner 1\u202f000/ })).toBeTruthy();
   });
 
   it("mention absente quand les frais de service sont actifs ou que le champ manque", async () => {
@@ -109,7 +109,7 @@ describe("SeedFlow : frais de service", () => {
     await waitFor(() => expect(api).toHaveBeenCalled());
     await waitFor(() => expect(screen.queryByText("Calcul du total…")).toBeNull());
     expect(screen.queryByText("Frais de service")).toBeNull();
-    const btn = screen.getByRole("button", { name: /^Semer 1\u202f000/ }) as HTMLButtonElement;
+    const btn = screen.getByRole("button", { name: /^Donner 1\u202f000/ }) as HTMLButtonElement;
     expect(btn.disabled).toBe(false);
     fireEvent.click(btn);
     await waitFor(() => expect(assign).toHaveBeenCalled());
@@ -117,11 +117,11 @@ describe("SeedFlow : frais de service", () => {
 });
 
 describe("SeedFlow", () => {
-  it("crée la semence puis redirige vers la page de paiement FineoPay", async () => {
+  it("crée le don puis redirige vers la page de paiement FineoPay", async () => {
     api.mockResolvedValue(seed());
     render(<SeedFlow target={target} country={country} />);
     fireEvent.change(screen.getByLabelText(/Un mot pour le prédicateur/), { target: { value: "Merci" } });
-    fireEvent.click(screen.getByRole("button", { name: /^Semer/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Donner/ }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://pay.fineopay.test/c/1"));
     expect(api).toHaveBeenCalledWith("seeds", { method: "POST", auth: true, body: { teachingId: "m1", amount: 1000, message: "Merci", client: "web" } });
   });
@@ -129,14 +129,14 @@ describe("SeedFlow", () => {
   it("refuse un montant hors limites sans appeler l'API", () => {
     render(<SeedFlow target={target} country={country} />);
     fireEvent.change(screen.getByPlaceholderText("Autre montant"), { target: { value: "50" } });
-    expect((screen.getByRole("button", { name: /^Semer/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /^Donner/ }) as HTMLButtonElement).disabled).toBe(true);
     expect(api).not.toHaveBeenCalled();
   });
 
   it("renvoie un visiteur vers la connexion", () => {
     session.status = "guest";
     render(<SeedFlow target={target} country={country} />);
-    fireEvent.click(screen.getByRole("button", { name: /^Semer/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Donner/ }));
     expect(push).toHaveBeenCalledWith("/connexion?next=%2Fsemer%2Fm1");
     expect(api).not.toHaveBeenCalled();
   });
@@ -144,7 +144,7 @@ describe("SeedFlow", () => {
   it("montre l'erreur de l'API et reste sur la page", async () => {
     api.mockRejectedValue(new ApiError(502, { message: "Le paiement n’a pas pu être préparé." }));
     render(<SeedFlow target={target} country={country} />);
-    fireEvent.click(screen.getByRole("button", { name: /^Semer/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Donner/ }));
     await screen.findByRole("alert");
     expect(assign).not.toHaveBeenCalled();
   });
@@ -152,7 +152,7 @@ describe("SeedFlow", () => {
   it("en anglais", () => {
     setTestLocale("en");
     render(<SeedFlow target={target} country={country} />);
-    expect(screen.getByRole("button", { name: /^Sow/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Give/ })).toBeTruthy();
     expect(screen.getByText(/pick Orange Money/)).toBeTruthy();
   });
 });
@@ -168,12 +168,12 @@ describe("SeedResult", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(3100);
     });
-    await screen.findByText("Merci, votre semence est reçue");
+    await screen.findByText("Merci, votre don est reçu");
     expect(screen.getByText("REC-202612-ABCD2345")).toBeTruthy();
     expect(api).toHaveBeenCalledWith("seeds/s1", expect.objectContaining({ auth: true }));
   });
 
-  it("reçu avec frais : semence, frais de service, total payé", async () => {
+  it("reçu avec frais : don, frais de service, total payé", async () => {
     api.mockResolvedValue(
       seed({ status: "SUCCEEDED", paymentUrl: null, price: 1000, serviceFee: 50, total: 1050, feeBearer: "PAYER", paidAt: "2026-12-21T10:01:00Z",
         receipt: { number: "REC-1", issuedAt: "2026-12-21T10:01:00Z", amount: 1050, price: 1000, serviceFee: 50, currencySymbol: "FCFA", organization: "Église Source", target: "La grâce" } }),

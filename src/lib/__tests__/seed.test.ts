@@ -8,7 +8,7 @@ import type { Teaching } from "../types";
 const t = translatorFor(MESSAGES.fr, "fr", "Seed");
 const en = translatorFor(MESSAGES.en, "en", "Seed");
 
-describe("semence", () => {
+describe("don", () => {
   const ci = { minAmount: "100", maxAmount: "1000000" };
   it("valide le montant avec des messages doux", () => {
     expect(amountProblem(1000, ci, t)).toBeNull();
@@ -24,8 +24,8 @@ describe("semence", () => {
   it("cible d'un message : clés de libellés traduites par SeedFlow", () => {
     const target = teachingSeedTarget({ id: "m1", title: "Grâce", coverUrl: null, branch: { organization: { name: "Église" } } } as unknown as Teaching);
     expect(target).toMatchObject({ kicker: "kickerTeaching", backLabel: "backTeaching", backHref: "/t/m1" });
-    expect(t(target.kicker)).toBe("Semer pour ce message");
-    expect(en(target.kicker)).toBe("Sow a seed for this message");
+    expect(t(target.kicker)).toBe("Faire un don pour ce message");
+    expect(en(target.kicker)).toBe("Donate for this message");
   });
   it("cible : l'API reçoit le message ou le live, jamais l'église", () => {
     const target = teachingSeedTarget({ id: "m1", title: "Grâce", coverUrl: null, branch: { organization: { name: "Église" } } } as unknown as Teaching);
@@ -51,7 +51,7 @@ describe("safeNext (pas de redirection ouverte)", () => {
   });
 });
 
-describe("Mes semences : mois en cours", () => {
+describe("Mes dons : mois en cours", () => {
   const now = new Date(2026, 11, 16, 10, 0); // 16 décembre 2026 (heure locale)
   it("borne le mois à l'heure de l'appareil", () => {
     const r = currentMonthRange(now);

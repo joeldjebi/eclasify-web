@@ -245,7 +245,7 @@
             "Churches and pastors you follow: this may reveal a religious affiliation or belief, which is sensitive data. It is used only to run the app and personalize your feed, never for advertising and never shared with third parties.",
             "Usage: listening history and resume positions, likes. Purpose: let you pick up where you left off across devices and personalize recommendations.",
             "Content you publish: prayer requests, written, voice or video testimonies, comments. Purpose: deliver them to the church you choose or display them as you decide.",
-            "Seeds (donations): amount, recipient church, date and receipt. Payment is made with our provider FineoPay (mobile money): Eclesify neither receives nor stores any card or payment account number.",
+            "Donations: amount, recipient church, date and receipt. Payment is made with our provider FineoPay (mobile money): Eclesify neither receives nor stores any card or payment account number.",
             "Notifications: push notification token (Google Firebase Cloud Messaging), to send the alerts you have accepted.",
             "Audience measurement and security: an anonymous device identifier to count listens without inflating them, and IP address kept only as a non-readable fingerprint to limit abuse.",
             "Cookies (website): a protected technical cookie keeps your session open, another remembers your language. No advertising cookies."
@@ -282,7 +282,7 @@
             "Email delivery: Amen.",
             "Sign-in SMS delivery: MTarget.",
             "Push notifications: Google Firebase.",
-            "Seed payments: FineoPay."
+            "Donation payments: FineoPay."
           ]
         },
         {
@@ -299,7 +299,7 @@
             "Listening history, likes, follows: as long as the account is active.",
             "Completed prayer requests: 6 months after the last activity.",
             "SMS sign-in codes: a few minutes.",
-            "Seed receipts and payment ledger: kept without name or number for church accounting and our legal obligations.",
+            "Donation receipts and payment ledger: kept without name or number for church accounting and our legal obligations.",
             "After account deletion, comments remain displayed as \"Deleted comment\", with no author."
           ]
         },
@@ -351,7 +351,7 @@
         {
           "title": "1. Purpose",
           "paragraphs": [
-            "Eclesify lets you listen to and watch sermons published by verified churches, submit prayer requests, share testimonies and support churches through seeds (voluntary donations)."
+            "Eclesify lets you listen to and watch sermons published by verified churches, submit prayer requests, share testimonies and support churches through voluntary donations."
           ]
         },
         {
@@ -381,9 +381,9 @@
           ]
         },
         {
-          "title": "6. Seeds (donations)",
+          "title": "6. Donations",
           "paragraphs": [
-            "Seeds are voluntary donations paid to the recipient church you choose. Payment is processed by our provider FineoPay (mobile money); Eclesify stores no payment account number. A receipt is available. Except in the case of a proven technical error, a donation made is not refundable. Churches are solely responsible for how they use the funds received."
+            "Donations are voluntary and paid to the recipient church you choose. Payment is processed by our provider FineoPay (mobile money); Eclesify stores no payment account number. A receipt is available. Except in the case of a proven technical error, a donation made is not refundable. Churches are solely responsible for how they use the funds received."
           ]
         },
         {
@@ -477,7 +477,7 @@
       ],
       "keptTitle": "Data kept (anonymized)",
       "kept": [
-        "Seed receipts and the payment ledger, without your name, number or message, for church accounting and our legal obligations.",
+        "Donation receipts and the payment ledger, without your name, number or message, for church accounting and our legal obligations.",
         "Your comments remain displayed as \"Deleted comment\", with no visible author."
       ],
       "limitTitle": "Special case",
@@ -494,7 +494,7 @@
         "Listening history and resume positions: Library > History, delete one item, or \"Clear\" to erase everything (app).",
         "Notifications: turn them off in your phone settings."
       ],
-      "dataKept": "These partial deletions do not affect seed receipts or the payment ledger, kept without name or number for church accounting. For any data not listed, use \"Help and contact\".",
+      "dataKept": "These partial deletions do not affect donation receipts or the payment ledger, kept without name or number for church accounting. For any data not listed, use \"Help and contact\".",
       "moreTitle": "Learn more"
     }
   },
@@ -971,7 +971,7 @@
     "fileSoon": "The audio for this message is coming soon.",
     "seeOwner": "View {name}",
     "verifiedChurch": "Verified church",
-    "sow": "Sow",
+    "sow": "Donate",
     "comment": "Comment",
     "commentOne": "comment",
     "commentMany": "comments",
@@ -992,28 +992,28 @@
     "min": "The minimum amount is {amount}.",
     "max": "The maximum amount is {amount}.",
     "noCents": "Enter a whole amount, without cents.",
-    "kickerTeaching": "Sow a seed for this message",
-    "kickerLiveNow": "Sow a seed during this live",
-    "kickerLive": "Sow a seed for this live",
+    "kickerTeaching": "Donate for this message",
+    "kickerLiveNow": "Donate during this live",
+    "kickerLive": "Donate for this live",
     "backTeaching": "Back to listening",
     "backLiveNow": "Back to the live",
     "backLive": "Back to the live",
-    "metaTitle": "Sow a seed"
+    "metaTitle": "Donate"
   },
   "SeedFlow": {
     "amount": "Amount",
     "beneficiaryOf": "Going to {org}",
     "otherAmount": "Other amount",
     "wordForPreacher": "A word for the preacher (optional)",
-    "sow": "Sow",
-    "sowAmount": "Sow {amount}",
+    "sow": "Donate",
+    "sowAmount": "Give {amount}",
     "secure": "Secure payment by FineoPay",
     "methodsAtFineopay": "You will pick Orange Money, MTN MoMo, Moov, Wave or your card on the secure payment page.",
-    "signInFirst": "You will need to sign in to sow: your receipt will be kept in “My seeds”.",
+    "signInFirst": "You will need to sign in to donate: your receipt will be kept in “My donations”.",
     "redirecting": "Redirecting to payment…",
     "paymentUnavailable": "Payment isn't available right now. Please try again in a moment.",
     "quoteLabel": "Payment details",
-    "quoteSeed": "Seed",
+    "quoteSeed": "Donation",
     "quoteFee": "Service fee",
     "quoteTotal": "Total",
     "quoteLoading": "Working out the total…",
@@ -1023,16 +1023,16 @@
   },
   "SeedResult": {
     "checking": "Checking…",
-    "signInTitle": "Sign in to see your seed",
-    "signInText": "Your seed is linked to your account. Sign in to see its status and your receipt.",
+    "signInTitle": "Sign in to see your donation",
+    "signInText": "Your donation is linked to your account. Sign in to see its status and your receipt.",
     "signIn": "Sign in",
-    "pendingKicker": "Seed",
+    "pendingKicker": "Donation",
     "pendingTitle": "Waiting for payment confirmation",
     "pendingText": "This takes a few seconds. Keep this page open: it updates by itself.",
     "slowTitle": "Still waiting",
-    "slowText": "FineoPay hasn't confirmed your payment yet. If you did pay, your receipt will appear in “My seeds” as soon as it is confirmed.",
+    "slowText": "FineoPay hasn't confirmed your payment yet. If you did pay, your receipt will appear in “My donations” as soon as it is confirmed.",
     "checkAgain": "Check again",
-    "successTitle": "Thank you, your seed has been received",
+    "successTitle": "Thank you, your donation has been received",
     "blessing": "God bless you.",
     "receipt": "Receipt",
     "amount": "Amount",
@@ -1041,7 +1041,7 @@
     "date": "Date",
     "receiptNumber": "Receipt no.",
     "emailNote": "A receipt is also sent by email if your account has an email address.",
-    "mySeeds": "My seeds",
+    "mySeeds": "My donations",
     "failedTitle": "The payment didn't go through",
     "failedText": "Nothing was charged. You can try again.",
     "expiredText": "The request expired. Nothing was charged. You can try again.",
@@ -1050,7 +1050,7 @@
     "appTitle": "Return to the app",
     "appText": "Your payment is being checked. Go back to the Eclesify app: it will show your receipt.",
     "openApp": "Open the app",
-    "price": "Seed",
+    "price": "Donation",
     "serviceFee": "Service fee",
     "totalPaid": "Total paid"
   },
@@ -1081,7 +1081,7 @@
     "preacher": "Preacher",
     "verifiedChurch": "Verified church",
     "listen": "Listen",
-    "sow": "Sow",
+    "sow": "Donate",
     "sections": "Sections",
     "messages": "Messages",
     "series": "Series",
@@ -1094,7 +1094,7 @@
     "description": "Sermons from {name} on Eclesify.",
     "verifiedChurch": "Verified church",
     "listen": "Listen",
-    "sow": "Sow",
+    "sow": "Donate",
     "sections": "Sections",
     "lives": "Lives",
     "messages": "Messages",
@@ -1119,7 +1119,7 @@
     "recent": "Recent",
     "favorites": "Favorites",
     "following": "Following",
-    "seeds": "Seeds",
+    "seeds": "Donations",
     "purchases": "Purchases",
     "servants": "Servants"
   },
@@ -1133,7 +1133,7 @@
     "homeLink": "Eclesify, home",
     "closeMenu": "Close menu",
     "churchTitle": "Are you a church?",
-    "churchText": "Share your sermons and receive seeds from your members.",
+    "churchText": "Share your sermons and receive donations from your members.",
     "churchCta": "Register my church",
     "language": "Language",
     "legal": "Information",
@@ -1207,7 +1207,7 @@
     "guestTitle": "Your profile",
     "guestText": "Sign in to personalize your profile and keep your favorites on every device.",
     "signIn": "Sign in",
-    "mySeeds": "My seeds",
+    "mySeeds": "My donations",
     "signedOut": "You're signed out. See you soon!",
     "signOut": "Sign out",
     "prayers": "My prayer requests",
@@ -1233,17 +1233,17 @@
     "favoritesSignIn": "Like messages to find them here, on all your devices.",
     "favoritesEmptyTitle": "No favorites yet",
     "favoritesEmptyText": "Tap “Like” on a message to keep it here.",
-    "seedsSignIn": "Sign in to find your seeds and their receipts.",
+    "seedsSignIn": "Sign in to find your donations and their receipts.",
     "followingSignIn": "Follow your churches and pastors so you never miss a new message.",
     "followingEmptyTitle": "Not following anyone yet",
     "followingEmptyText": "Follow a church or a pastor to find their latest messages here.",
     "findChurch": "Find my church",
     "churches": "Churches",
     "pastors": "Pastors",
-    "seedsEmptyTitle": "No seeds this month",
-    "seedsEmptyText": "This month’s seeds will show up here along with their receipts.",
-    "seedsTotalMonth": "Total sown in {month}:",
-    "seedsLoadError": "Couldn't load your seeds.",
+    "seedsEmptyTitle": "No donations this month",
+    "seedsEmptyText": "This month’s donations will show up here along with their receipts.",
+    "seedsTotalMonth": "Total given in {month}:",
+    "seedsLoadError": "Couldn't load your donations.",
     "seedReceipt": "Receipt",
     "seedPending": "Pending",
     "seedFailed": "Not completed",
@@ -1309,7 +1309,7 @@
     "statusOn": "On {platform}",
     "statusEndedAgo": "Streamed on {platform} · ended {ago}",
     "statusStreamedOn": "Streamed on {platform}",
-    "sow": "Sow a seed",
+    "sow": "Donate",
     "openOn": "Open in {platform}",
     "notFoundTitle": "This live is no longer available",
     "notFoundText": "Its church may have taken it down. Upcoming lives show up on the home page.",
