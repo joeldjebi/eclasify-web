@@ -155,7 +155,7 @@ export function ShareButton({
   teachingId?: string;
   /** …ou série / podcast (`seriesKind` : formulation du texte partagé) */
   seriesId?: string;
-  seriesKind?: "series" | "podcast";
+  seriesKind?: "series" | "podcast" | "drama";
   title: string;
   count?: number;
   onShared?: () => void;

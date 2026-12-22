@@ -130,6 +130,6 @@ export function truncate(text: string | null | undefined, max = 160): string {
 }
 
 /** Type de série (clé de `Common.seriesType`). */
-export function seriesKind(type: string | null | undefined): "podcast" | "series" {
-  return type === "PODCAST" ? "podcast" : "series";
+export function seriesKind(type: string | null | undefined): "podcast" | "series" | "drama" {
+  return type === "PODCAST" ? "podcast" : type === "DRAMA" ? "drama" : "series";
 }

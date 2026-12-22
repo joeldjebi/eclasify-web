@@ -283,6 +283,11 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
 
           <section className={`${styles.desc} ${expanded ? styles.descOpen : ""}`} aria-label={tr("description")}>
             <p className={styles.descStats}>
+              {t.genre && t.genre !== "MESSAGE" ? (
+                <span className={styles.filmMeta}>
+                  {tc(`genre.${t.genre}`)} · {tc(`ageRating.${t.ageRating ?? "ALL"}`)}{" "}
+                </span>
+              ) : null}
               <ContentLangBadge language={t.language} />{" "}
               {dubbedVersions(t).map((v) => (
                 <span key={v.language} className="faint">

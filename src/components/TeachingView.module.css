@@ -375,3 +375,8 @@
     scrollbar-width: none;
   }
 }
+
+/* Film, documentaire, drama : genre et âge conseillé, en tête de la description */
+.filmMeta {
+  color: var(--label);
+}

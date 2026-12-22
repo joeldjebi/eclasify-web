@@ -49,7 +49,11 @@ export interface ThemeRef {
 }
 
 export type MediaKind = "AUDIO" | "VIDEO";
-export type SeriesType = "SERIES" | "PODCAST" | string;
+export type SeriesType = "SERIES" | "PODCAST" | "DRAMA" | string;
+/** Genre : message, ou film / documentaire / épisode de drama (vidéos des ministères). */
+export type ContentGenre = "MESSAGE" | "FILM" | "DOCUMENTARY" | "DRAMA";
+/** Âge conseillé d'un film, d'un documentaire ou d'un drama. */
+export type AgeRating = "ALL" | "AGE_12" | "AGE_16";
 /** Langue d'un contenu (enseignement, série). */
 export type ContentLanguage = "fr" | "en";
 
@@ -97,6 +101,12 @@ export interface Teaching {
    * message ; pas de lien de lecture Eclesify, de hors ligne, de doublage ni de sous-titres
    */
   youtube?: { videoId: string; url: string } | null;
+  /** Genre (absent d'une API plus ancienne : message) */
+  genre?: ContentGenre;
+  /** Âge conseillé (films, documentaires, dramas ; null sinon) */
+  ageRating?: AgeRating | null;
+  /** Affiche verticale 2:3 d'un film (null : la pochette) */
+  posterUrl?: string | null;
   coverUrl?: string | null;
   coverWideUrl?: string | null;
   coverSource?: string;

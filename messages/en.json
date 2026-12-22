@@ -8,7 +8,8 @@
     },
     "seriesType": {
       "series": "Series",
-      "podcast": "Podcast"
+      "podcast": "Podcast",
+      "drama": "Drama"
     },
     "mediaKind": {
       "AUDIO": "Audio",
@@ -30,7 +31,17 @@
     "pause": "Pause",
     "share": "Share",
     "signIn": "Sign in",
-    "soon": "Coming soon"
+    "soon": "Coming soon",
+    "genre": {
+      "FILM": "Film",
+      "DOCUMENTARY": "Documentary",
+      "DRAMA": "Drama"
+    },
+    "ageRating": {
+      "ALL": "All ages",
+      "AGE_12": "Not recommended under 12",
+      "AGE_16": "Not recommended under 16"
+    }
   },
   "Metadata": {
     "tagline": "Your church's preaching, wherever you go",

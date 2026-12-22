@@ -8,7 +8,8 @@
     },
     "seriesType": {
       "series": "Série",
-      "podcast": "Podcast"
+      "podcast": "Podcast",
+      "drama": "Drama"
     },
     "mediaKind": {
       "AUDIO": "Audio",
@@ -30,7 +31,17 @@
     "pause": "Pause",
     "share": "Partager",
     "signIn": "Se connecter",
-    "soon": "Bientôt"
+    "soon": "Bientôt",
+    "genre": {
+      "FILM": "Film",
+      "DOCUMENTARY": "Documentaire",
+      "DRAMA": "Drama"
+    },
+    "ageRating": {
+      "ALL": "Tout public",
+      "AGE_12": "Déconseillé aux moins de 12 ans",
+      "AGE_16": "Déconseillé aux moins de 16 ans"
+    }
   },
   "Metadata": {
     "tagline": "Les prédications de vos églises, partout avec vous",
