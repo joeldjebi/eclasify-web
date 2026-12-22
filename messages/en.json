@@ -952,6 +952,8 @@
     "showMore": "Show more comments"
   },
   "TeachingView": {
+    "youtubeNote": "Plays with the YouTube player",
+    "youtubeFrame": "YouTube video: {title}",
     "verifiedServant": "Verified servant of God",
     "watchTitle": "Watch: {title}",
     "audioOnlyNote": "Playing audio only · tap to bring the picture back",

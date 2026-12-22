@@ -92,6 +92,7 @@ export default async function TeachingPage({ params }: Props) {
     uploadDate: t.publishedAt ?? undefined,
     thumbnailUrl: t.coverWideUrl ?? t.coverUrl ?? `${SITE_URL}/opengraph-image.png`,
     duration: t.durationSec ? `PT${Math.round(t.durationSec)}S` : undefined,
+    embedUrl: t.youtube ? `https://www.youtube.com/embed/${t.youtube.videoId}` : undefined,
     inLanguage: t.language ?? "fr",
     author: t.servant
       ? { "@type": "Person", name: t.servant.displayName, url: `${SITE_URL}/serviteurs/${t.servant.slug}` }

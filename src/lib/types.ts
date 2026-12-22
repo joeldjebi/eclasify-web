@@ -92,6 +92,11 @@ export interface Teaching {
   language?: ContentLanguage | null;
   mediaKind: MediaKind | null;
   durationSec: number | null;
+  /**
+   * Vidéo YouTube (null/absent sinon) : lue avec le lecteur YouTube intégré, sur la fiche du
+   * message ; pas de lien de lecture Eclesify, de hors ligne, de doublage ni de sous-titres
+   */
+  youtube?: { videoId: string; url: string } | null;
   coverUrl?: string | null;
   coverWideUrl?: string | null;
   coverSource?: string;

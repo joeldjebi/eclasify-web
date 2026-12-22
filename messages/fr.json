@@ -952,6 +952,8 @@
     "showMore": "Afficher plus de commentaires"
   },
   "TeachingView": {
+    "youtubeNote": "Lu avec le lecteur YouTube",
+    "youtubeFrame": "Vidéo YouTube : {title}",
     "verifiedServant": "Serviteur de Dieu validé",
     "watchTitle": "Regarder : {title}",
     "audioOnlyNote": "Lecture en audio seul · toucher pour revoir l'image",

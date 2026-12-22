@@ -668,6 +668,13 @@ export interface PlayOptions {
 }
 
 export async function play(teaching: Teaching, opts: PlayOptions = {}) {
+  // Vidéo YouTube : elle se lit sur sa fiche, avec le lecteur YouTube intégré
+  if (teaching.youtube) {
+    pause();
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- module hors composant, sans routeur
+    if (window.location.pathname !== `/t/${teaching.id}`) window.location.assign(`/t/${teaching.id}`);
+    return;
+  }
   ensureElements();
   const prev = state.current;
   if (prev && prev.id === teaching.id) {
@@ -686,7 +693,7 @@ export async function play(teaching: Teaching, opts: PlayOptions = {}) {
   set({
     current: teaching,
     audioLang: null,
-    queue: opts.queue ? opts.queue.filter((q) => q.id !== teaching.id) : state.queue.filter((q) => q.id !== teaching.id),
+    queue: (opts.queue ?? state.queue).filter((q) => q.id !== teaching.id && !q.youtube),
     loading: true,
     error: null,
   });

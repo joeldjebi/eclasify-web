@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { actionLabel, formatClock, formatCount, formatDuration, formatRelative, seriesKind } from "@/lib/format";
 import { useMounted, usePlayer, useSession } from "@/lib/client/hooks";
-import { play, setAudioOnly, skip, toggle } from "@/lib/client/player";
+import { pause, play, setAudioOnly, skip, toggle } from "@/lib/client/player";
 import { api } from "@/lib/client/session";
 import { getLocalProgress } from "@/lib/client/storage";
 import { resumePosition } from "@/lib/playback-rules";
@@ -37,7 +37,10 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
   const [expanded, setExpanded] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const isCurrent = p.current?.id === t.id;
-  const isVideo = t.mediaKind === "VIDEO";
+  // Vidéo YouTube : lecteur YouTube intégré, chargé seulement quand le fidèle lance la vidéo
+  const youtubeId = t.youtube?.videoId ?? null;
+  const [youtubeOn, setYoutubeOn] = useState(false);
+  const isVideo = t.mediaKind === "VIDEO" || !!youtubeId;
   const showVideo = isCurrent && p.mode === "video";
 
   // Fidèle connecté : état personnel (J'aime) et abonnement au pasteur
@@ -60,7 +63,11 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
   const local = mounted ? getLocalProgress(t.id) : null;
   const resumeAt = local ? resumePosition(local.positionSec, local.durationSec ?? t.durationSec) : 0;
 
-  const start = () => void play(t, { queue: upNext });
+  const startYoutube = () => {
+    pause();
+    setYoutubeOn(true);
+  };
+  const start = youtubeId ? startYoutube : () => void play(t, { queue: upNext });
   const fullscreen = () => {
     const el = stageRef.current;
     if (!el) return;
@@ -81,7 +88,28 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
         >
           {/* Fond flouté dérivé de la pochette (toute la scène audio, commandes comprises) */}
           {!isVideo && (t.coverUrl ?? t.coverWideUrl) ? <img src={(t.coverUrl ?? t.coverWideUrl)!} alt="" aria-hidden="true" className={styles.audioBlur} /> : null}
-          {isVideo ? (
+          {youtubeId ? (
+            <div className={styles.screen}>
+              {youtubeOn ? (
+                <iframe
+                  className={styles.videoHost}
+                  src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&playsinline=1`}
+                  title={tr("youtubeFrame", { title: t.title })}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  style={{ border: 0, width: "100%", height: "100%" }}
+                />
+              ) : (
+                <button type="button" className={styles.poster} onClick={startYoutube} aria-label={tr("watchTitle", { title: t.title })}>
+                  <Cover src={t.coverWideUrl ?? t.coverUrl} title={t.title} ratio="wide" priority rounded={false} />
+                  <span className={styles.bigPlay}>
+                    <Icon name="play" size={34} />
+                  </span>
+                </button>
+              )}
+            </div>
+          ) : isVideo ? (
             <div className={styles.screen}>
               {showVideo ? (
                 <VideoHost priority={2} className={styles.videoHost} />
@@ -103,7 +131,22 @@ export function TeachingView({ teaching: initial, upNext, followerCount = null }
             </div>
           )}
 
-          {hasMedia ? (
+          {youtubeId ? (
+            youtubeOn ? null : (
+              <div className={styles.deck}>
+                <div className={styles.startRow}>
+                  <button type="button" className={`btn ${styles.startBtn}`} onClick={startYoutube}>
+                    <Icon name="play" size={18} />
+                    {tr("watch")}
+                  </button>
+                  <span className={styles.lightNote}>
+                    {t.durationSec ? `${formatDuration(t.durationSec, locale)} · ` : ""}
+                    {tr("youtubeNote")}
+                  </span>
+                </div>
+              </div>
+            )
+          ) : hasMedia ? (
             <div className={styles.deck}>
               {isCurrent ? (
                 <>
