@@ -115,7 +115,7 @@ export function LoginForm() {
               type="tel"
               inputMode="tel"
               autoComplete="tel-national"
-              placeholder={c?.phoneLength === 10 ? "07 00 00 00 00" : t("phonePlaceholder")}
+              placeholder={c?.iso2 === "FR" ? "06 12 34 56 78" : c?.phoneLength === 10 ? "07 00 00 00 00" : t("phonePlaceholder")}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^\d\s.+-]/g, ""))}
               required
